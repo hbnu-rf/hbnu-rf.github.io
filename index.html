@@ -289,6 +289,25 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .pp .plinks svg{width:26px;height:26px;flex:none}
 .pp .plinks .sch{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;box-shadow:0 10px 22px -14px var(--a2)}
 .pp .plinks .mine{border:1.5px solid var(--line);color:var(--ink);background:var(--soft)}
+.pp .plinks .rep{border:1.5px solid color-mix(in srgb,var(--a1) 55%,transparent);color:var(--ink);background:color-mix(in srgb,var(--a1) 10%,transparent)}
+.rp-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin:10px 0 22px}
+.rp-head h2{font-size:clamp(24px,3vw,32px);margin:0}.rp-head .muted{margin-top:4px}
+.rp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rp-tools button{min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.rp-tools button.on{background:var(--c2);color:#fff;border-color:var(--c2)}
+.rp-tools .pri{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;border-color:transparent}
+.rp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:30px}
+.rp-kpi div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft)}
+.rp-kpi b{display:block;font-family:var(--disp);font-size:34px;line-height:1.1;color:var(--acc)}
+.rp-kpi span{font-weight:700}.rp-kpi small{display:block;color:var(--ink2);font-size:13px;margin-top:4px;line-height:1.45}
+.rp h3{margin:28px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}.rp h3 .muted{font-weight:500}
+.rp ol{margin:0;padding-left:1.6em}.rp ol li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55}
+.rp ol li .v{color:var(--ink2);font-style:italic}
+.rp .tg{display:inline-block;font-size:12px;font-weight:700;padding:0 7px;border-radius:6px;margin-left:5px;background:var(--soft);border:1px solid var(--line);font-style:normal;white-space:nowrap}
+.rp .tg.q1{background:linear-gradient(135deg,var(--a3),var(--a1));color:#2b1f14;border-color:transparent}
+.rp .tg.ro{background:color-mix(in srgb,var(--a1) 18%,transparent);border-color:transparent;color:var(--a2)}
+.rp-note{font-size:13px;color:var(--ink2);margin-top:26px}
+@media print{.top,.nav,footer,.back,.rp-tools,.no-print{display:none!important}body{background:#fff!important;color:#000}.band{padding:0!important}.rp-kpi div{background:#fff}.rp ol li{break-inside:avoid}a{color:inherit;text-decoration:none}.rp .tg{border:1px solid #999;background:#fff!important;color:#000!important}}
 .pp dl{margin:18px 0 0;font-size:15px}.pp dt{color:var(--ink2);font-size:13px;margin-top:12px}.pp dd{margin:0}
 .cv li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .cv b{font-family:var(--disp);font-weight:500;color:var(--acc);margin-right:8px;white-space:nowrap}
@@ -609,6 +628,50 @@ document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)re
   const k=b.dataset.k,v=b.dataset.v;
   st[k]=v;if(k==='pk'){st.pr='all';st.jq='all'}if(k==='pr'&&v==='d')st.jq='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
 
+/* 교수별 최근 N년 실적 요약 (과제 제안서용) */
+const RP={n:5};
+const ROLE_KO={first:'제1저자',corr:'교신저자'};
+function drawReport(k){
+  const p=P[k],Y=new Date().getFullYear(),Y0=Y-RP.n+1,from=`${Y0}.01`;
+  const inY=x=>x.y&&x.y>=Y0&&x.y<=Y&&who(x.a).includes(k);
+  const J=PUBS.filter(x=>x.k==='j'&&inY(x)),JI=J.filter(x=>x.r==='i'),JD=J.filter(x=>x.r==='d');
+  const C=PUBS.filter(x=>x.k==='c'&&inY(x));
+  const PT=PUBS.filter(x=>x.k==='p'&&inY(x)).sort((a,b)=>(/등록/.test(b.v)-/등록/.test(a.v))||b.y-a.y);
+  const st_=x=>/등록/.test(x.v)?'등록':/출원/.test(x.v)?'출원':'';
+  const firstInv=x=>{const t=x.a.split(/\s*,\s*/);return t.length&&RX[k].test(t[0])};
+  const PJs=PJ.filter(x=>inPj(x,k)&&x[1]>=from&&x[0]<=NOW).sort((a,b)=>b[0].localeCompare(a[0]));
+  const PJsoon=PJ.filter(x=>inPj(x,k)&&x[0]>NOW).sort((a,b)=>a[0].localeCompare(b[0]));
+  const roleTags=x=>{const r=roleOf(x,k);if(!r)return [];return [r.first&&'제1저자',r.corr&&'교신저자'].filter(Boolean)};
+  const cntRole=(L,f)=>L.filter(x=>{const r=roleOf(x,k);return r&&f(r)}).length;
+  const lead=x=>x[4]===k;
+  const q=(L,v)=>L.filter(x=>x.q===v).length;
+  const tags=a=>a.map(([t,c])=>`<span class="tg ${c||''}">${esc(t)}</span>`).join('');
+  const pubLi=x=>{const tg=[];if(x.q&&x.q<='Q2')tg.push([`JCR ${x.q}${x.qy!==x.y?` (${x.qy} 기준)`:''}`,x.q==='Q1'?'q1':'']);roleTags(x).forEach(t=>tg.push([t,'ro']));
+    return `<li>${bold(x.a)}, "${esc(x.t)}," <span class="v">${esc(x.v||'')}</span>${x.v&&String(x.v).includes(x.y)?'':' '+x.y}${tags(tg)}</li>`};
+  const ptLi=x=>`<li>${bold(x.a)}, "${esc(x.t)}," <span class="v">${esc(x.v)}</span>${tags([[x.r==='i'?'국제':'국내',''],...(firstInv(x)?[['제1발명자','ro']]:[])])}</li>`;
+  const pjLi=x=>`<li><b>${x[0]} – ${x[1]}</b> · ${esc(x[2])} · ${esc(x[3])}${tags([[lead(x)?'연구책임자':'공동연구원',lead(x)?'ro':'']])}</li>`;
+  const sec=(t,L,f)=>L.length?`<h3>${t} <span class="muted">${L.length}건</span></h3><ol>${L.map(f).join('')}</ol>`:'';
+  const ptReg=PT.filter(x=>st_(x)==='등록').length;
+  $('prof-page').innerHTML=`<a class="back" href="#${k}">← ${p.ko} 교수 페이지</a>
+  <div class="rp">
+  <div class="rp-head"><div><h2>${p.ko} 교수 · 최근 ${RP.n}년 연구실적</h2><p class="muted">${Y0}년 1월 ~ ${Y}년 현재 · ${p.title}${p.dept?' · '+p.dept:''} · 국립한밭대학교</p></div>
+   <div class="rp-tools">${[3,5,10].map(n=>`<button data-rpn="${n}" class="${RP.n===n?'on':''}">${n}년</button>`).join('')}<button id="rp-copy">텍스트 복사</button><button class="pri" onclick="print()">인쇄 · PDF</button></div></div>
+  <div class="rp-kpi">
+   <div><b>${JI.length}</b><span>국제 저널</span><small>JCR Q1 ${q(JI,'Q1')} · Q2 ${q(JI,'Q2')}<br>제1저자 ${cntRole(JI,r=>r.first)} · 교신저자 ${cntRole(JI,r=>r.corr)}</small></div>
+   <div><b>${JD.length}</b><span>국내 저널</span><small>제1저자 ${cntRole(JD,r=>r.first)} · 교신저자 ${cntRole(JD,r=>r.corr)}</small></div>
+   <div><b>${C.length}</b><span>국제학회</span><small>제1저자 ${cntRole(C,r=>r.first)} · 교신저자 ${cntRole(C,r=>r.corr)}</small></div>
+   <div><b>${PT.length}</b><span>특허</span><small>등록 ${ptReg} · 출원 ${PT.length-ptReg}<br>국제 ${PT.filter(x=>x.r==='i').length} · 국내 ${PT.filter(x=>x.r==='d').length}</small></div>
+   <div><b>${PJs.length}</b><span>연구과제</span><small>연구책임자 ${PJs.filter(lead).length} · 공동연구원 ${PJs.filter(x=>!lead(x)).length}${PJsoon.length?`<br>진행 예정 ${PJsoon.length}건 별도`:''}</small></div>
+  </div>
+  ${sec('국제 저널',JI,pubLi)}${sec('국내 저널',JD,pubLi)}${sec('국제학회',C,pubLi)}${sec('특허',PT,ptLi)}${sec('연구과제 (수행 · 완료)',PJs,pjLi)}${sec('연구과제 (진행 예정)',PJsoon,pjLi)}
+  <p class="rp-note">기준: 연구실 홈페이지 등록 자료(기존 구글 사이트에서 매일 자동 동기화). 저자 역할은 저자 순서(맨 앞 = 제1저자)와 * 표시(교신저자)로 판단했고, JCR 사분위는 출판 연도 JCR의 분야 중 최고 순위입니다. 제출 전 원문과 대조해 주세요.</p></div>`;
+  const plain=()=>{const L=[`${p.ko} 교수 최근 ${RP.n}년 연구실적 (${Y0}.01 ~ ${Y} 현재)`,''];
+    const txt=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.tg').forEach(t=>t.textContent=` [${t.textContent}]`);return d.textContent.replace(/\s+/g,' ').trim()};
+    const add=(t,Ls,f)=>{if(!Ls.length)return;L.push(`[${t}] ${Ls.length}건`);Ls.forEach((x,i)=>L.push(`${i+1}. ${txt(f(x))}`));L.push('')};
+    add('국제 저널',JI,pubLi);add('국내 저널',JD,pubLi);add('국제학회',C,pubLi);add('특허',PT,ptLi);add('연구과제',PJs,pjLi);add('연구과제 (진행 예정)',PJsoon,pjLi);return L.join('\n')};
+  $('rp-copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(plain());b.textContent='복사됨 ✓'}catch(_){const t=document.createElement('textarea');t.value=plain();document.body.append(t);t.select();document.execCommand('copy');t.remove();b.textContent='복사됨 ✓'}setTimeout(()=>b.textContent='텍스트 복사',1800)};
+  document.querySelectorAll('[data-rpn]').forEach(b=>b.onclick=()=>{RP.n=+b.dataset.rpn;drawReport(k)});
+}
 function drawProf(k){
   const p=P[k];
   const pubs=PUBS.filter(x=>'jcp'.includes(x.k)&&x.y&&who(x.a).includes(k)).slice(0,8);
@@ -617,7 +680,8 @@ function drawProf(k){
   <div class="pp" style="margin-top:12px"><aside>${ava(`photos/${k}.jpg`,p.ini,p.ko+' 교수','max-width:240px','portrait')}
    <h2 style="margin-top:14px">${p.ko}</h2><p class="muted">${p.en}</p><p style="margin-top:6px">${p.title}${p.dept?' · '+p.dept:''}</p>
    <div class="plinks"><a class="sch" href="${esc(p.gs)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.7V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.3"/><path d="M22 9.5V15"/></svg><span>Google Scholar ↗<small>인용 · 전체 논문 목록</small></span></a>
-   <a class="mine" href="#publications" data-pf="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>연구실 성과에서 보기<small>저널 · 학회 · 특허 · 저자 역할</small></span></a></div>
+   <a class="mine" href="#publications" data-pf="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>연구실 성과에서 보기<small>저널 · 학회 · 특허 · 저자 역할</small></span></a>
+   <a class="rep" href="#${k}/report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>최근 5년 실적 요약<small>과제 제안용 · 복사 · PDF</small></span></a></div>
    <dl><dt>이메일</dt><dd><a href="mailto:${p.mail}">${p.mail}</a></dd><dt>전화</dt><dd>${p.tel}</dd><dt>연구실</dt><dd>${p.room}</dd></dl>
    <div class="tags" style="margin-top:18px">${p.interest.map(i=>`<span>${esc(i)}</span>`).join('')}</div></aside>
   <div><h3>경력 · 학력</h3><ul class="cv" style="margin:10px 0 32px">${p.cv.map(c=>`<li><b>${c[0]}</b>${esc(c[1])}</li>`).join('')}</ul>
@@ -658,11 +722,11 @@ document.documentElement.dataset.pal='bronze';
 /* router */
 const VIEWS=['home','research','faculty','people','publications','projects','news','gallery','contact'];
 function route(){
-  const h=location.hash.slice(1)||'home';
+  const [h,sub]=(location.hash.slice(1)||'home').split('/');
   const isProf=ORDER.includes(h), v=isProf?'prof':(VIEWS.includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll('.nav a').forEach(a=>{const t=a.getAttribute('href').slice(1);(t===v||(isProf&&t==='faculty'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  if(isProf)drawProf(h);
+  if(isProf)sub==='report'?drawReport(h):drawProf(h);
   if(v==='publications')drawPubs();
   if(v==='projects')drawPj();
   if(v==='gallery')drawGal();
