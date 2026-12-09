@@ -291,7 +291,8 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0}
 .chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bar.sub{margin-top:-10px}.bar.sub .chip{min-height:34px;font-size:14px}.bar.sub .lab{font-size:13px;color:var(--ink2);margin-right:4px}
+.bar.sub{margin-top:-10px}.bar.sub:empty{display:none}
+.role{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;background:color-mix(in srgb,var(--c4) 16%,transparent);color:var(--ic3)}.role.c{background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a2)}.role.f.c{background:var(--a1);color:#2b1f14}.bar.sub .chip{min-height:34px;font-size:14px}.bar.sub .lab{font-size:13px;color:var(--ink2);margin-right:4px}
 .bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 .pub{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
 .pub .y{font:700 16px var(--disp);color:var(--acc)}
@@ -305,6 +306,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
     <p class="counts" style="margin-top:14px" id="pub-counts"></p>
     <div class="bar" id="pub-bar"></div>
     <div class="bar sub" id="pub-bar2"></div>
+    <div class="bar sub" id="pub-bar3"></div>
     <div id="pub-list"></div>
   </div>
 </section>
@@ -535,10 +537,14 @@ $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.t
 $('pub-counts').innerHTML=`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
 
 /* filters */
-const st={pk:'all',pf:'all',jf:'all',pr:'all'};
+const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all'};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
-const pubRow=p=>`<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span></p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`;
+/* 저자 역할: 맨 앞 = 제1저자, 이름 뒤 * = 교신저자, 그 밖 = 공동저자 (저널·국제학회만) */
+const roleOf=(p,k)=>{if(!'jc'.includes(p.k)||!RX[k])return null;const t=p.a.replace(/\s+and\s+/g,', ').split(/\s*,\s*/).filter(Boolean);const i=t.findIndex(x=>RX[k].test(x));if(i<0)return null;return {first:i===0,corr:/\*/.test(t[i])}};
+const roleTxt=r=>!r?'':r.first&&r.corr?'제1 · 교신저자':r.first?'제1저자':r.corr?'교신저자':'공동저자';
+const roleIs=(r,v)=>v==='all'||(r&&(v==='first'?r.first:v==='corr'?r.corr:!r.first&&!r.corr));
+const pubRow=(p,rk)=>{const r=rk&&rk!=='all'?roleOf(p,rk):null;return `<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span>${r?`<span class="role${r.corr?' c':''}${r.first?' f':''}">${roleTxt(r)}</span>`:''}</p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`};
 const nm=k=>P[k]?P[k].ko:esc(k);
 const coOf=p=>[].concat(p[5]||[]);
 const inPj=(p,k)=>p[4]===k||coOf(p).includes(k);
@@ -555,12 +561,19 @@ function drawPubs(){
   const cnt=r=>base.filter(p=>r==='all'||p.r===r).length;
   if(regional){chips('pub-bar2','pr',[['all',`국제 · 국내 전체 ${cnt('all')}`],['i',`국제 ${cnt('i')}`],['d',`국내 ${cnt('d')}`]]);$('pub-bar2').insertAdjacentHTML('afterbegin','<span class="lab">구분</span>')}
   else{$('pub-bar2').innerHTML='';}
-  const rows=base.filter(p=>!regional||st.pr==='all'||p.r===st.pr);
+  let rows=base.filter(p=>!regional||st.pr==='all'||p.r===st.pr);
+  /* 교수를 고르면 저자 역할로 나눠 보기 (저널·국제학회) */
+  const roleOn=st.pf!=='all'&&['all','j','c'].includes(st.pk);
+  if(roleOn){const rs=rows.filter(p=>'jc'.includes(p.k));const rc=v=>rs.filter(p=>roleIs(roleOf(p,st.pf),v)).length;
+    chips('pub-bar3','ro',[['all',`역할 전체`],['first',`제1저자 ${rc('first')}`],['corr',`교신저자 ${rc('corr')}`],['co',`공동저자 ${rc('co')}`]]);
+    $('pub-bar3').insertAdjacentHTML('afterbegin',`<span class="lab">${P[st.pf].ko} 교수 역할</span>`);
+    if(st.ro!=='all')rows=rows.filter(p=>'jc'.includes(p.k)&&roleIs(roleOf(p,st.pf),st.ro));
+  }else{$('pub-bar3').innerHTML='';st.ro='all'}
   const empty='<p class="muted" style="padding:20px 0">해당 항목이 없습니다.</p>';
   const name={j:'저널',p:'특허'}[st.pk];
   if(regional&&st.pr==='all'){
-    $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+g.map(pubRow).join(''):''}).join('')||empty;
-  }else $('pub-list').innerHTML=rows.length?rows.map(pubRow).join(''):empty;
+    $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+g.map(x=>pubRow(x,st.pf)).join(''):''}).join('')||empty;
+  }else $('pub-list').innerHTML=rows.length?rows.map(x=>pubRow(x,st.pf)).join(''):empty;
 }
 function drawPj(){
   chips('pj-bar','jf',profOpts);
@@ -571,7 +584,7 @@ function drawPj(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
-  st[k]=v;if(k==='pk')st.pr='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
+  st[k]=v;if(k==='pk')st.pr='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
 
 function drawProf(k){
   const p=P[k];
@@ -583,7 +596,7 @@ function drawProf(k){
    <dl><dt>이메일</dt><dd><a href="mailto:${p.mail}">${p.mail}</a></dd><dt>전화</dt><dd>${p.tel}</dd><dt>연구실</dt><dd>${p.room}</dd><dt>논문</dt><dd><a href="${esc(p.gs)}" target="_blank" rel="noopener">Google Scholar ↗</a></dd></dl>
    <div class="tags" style="margin-top:18px">${p.interest.map(i=>`<span>${esc(i)}</span>`).join('')}</div></aside>
   <div><h3>경력 · 학력</h3><ul class="cv" style="margin:10px 0 32px">${p.cv.map(c=>`<li><b>${c[0]}</b>${esc(c[1])}</li>`).join('')}</ul>
-   <h3>최근 논문 · 특허</h3><div style="margin:6px 0 32px">${pubs.length?pubs.map(pubRow).join(''):'<p class="muted">추가 예정</p>'}</div>
+   <h3>최근 논문 · 특허</h3><div style="margin:6px 0 32px">${pubs.length?pubs.map(x=>pubRow(x,k)).join(''):'<p class="muted">추가 예정</p>'}</div>
    <h3>연구 과제 <span class="muted" style="font-weight:500">${pjs.length}건</span></h3>${pjTable(pjs)}</div></div>`;
 }
 
