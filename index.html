@@ -86,7 +86,8 @@ html{scroll-padding-top:72px}
 .hero-sc svg{width:100%;max-width:400px;height:auto;overflow:visible;touch-action:none}
 .sc-t{fill:#fff;font:600 21px "Space Grotesk","IBM Plex Sans KR",sans-serif}
 .hp{width:100%;max-width:420px;margin-top:6px}
-.hp-q{font-size:14px;opacity:.85;text-align:center;line-height:1.5}
+.hp-q{font-size:14px;opacity:.9;text-align:center;line-height:1.5}.hp-f{display:inline-block;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--a1) 30%,transparent);color:var(--a3);font-weight:700;font-size:13px}
+.hp-ck{display:block;width:100%;height:auto;margin:10px 0 0;overflow:visible}.hp-t{fill:#fff;fill-opacity:.85;font:600 12px "IBM Plex Sans KR",sans-serif}
 .hp-sl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
 .hp-sl label{display:block;font-size:13px}.hp-sl label span{display:flex;justify-content:space-between;opacity:.9}
 .hp-sl output{font-variant-numeric:tabular-nums;opacity:.8}
@@ -135,7 +136,8 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
     <div class="hero-sc">
       <svg id="hero-sc" viewBox="0 0 400 400" fill="none" role="img" aria-label="스미스 차트: 트랜지스터 5 Ω을 50 Ω에 정합"></svg>
       <div class="hp">
-        <p class="hp-q">직접 해보기 · <b>L</b>과 <b>C</b>를 움직여 점을 가운데 ◎(50 Ω)로 보내 보세요</p>
+        <p class="hp-q">직접 해보기 <span class="hp-f">2.4 GHz</span> · <b>L</b>과 <b>C</b>로 점을 가운데 ◎(50 Ω)에 보내 보세요</p>
+        <svg class="hp-ck" viewBox="0 0 420 78" fill="none" aria-label="정합 회로: 트랜지스터, 직렬 L, 병렬 C, 안테나" role="img"><g stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12v32l30-16z"/><path d="M40 28h37M133 28h182M315 28h70v-18M377 2l8 8 8-8M315 28v10M315 50v12M307 62h16"/></g><path d="M77 28c0-11 14-11 14 0s14-11 14 0 14-11 14 0 14-11 14 0" style="stroke:var(--a1)" stroke-width="2.6" stroke-linecap="round"/><path d="M301 38h28M301 50h28" style="stroke:var(--c5)" stroke-width="2.8" stroke-linecap="round"/><g id="hp-wv" style="stroke:var(--a3)" stroke-width="2" stroke-linecap="round" opacity=".3"><path d="M397 0q6 9 0 18"/><path d="M405 -5q10 14 0 28"/></g><text x="105" y="12" class="hp-t" text-anchor="middle" style="fill:var(--a1)">L</text><text x="337" y="48" class="hp-t" style="fill:var(--c5)">C</text><text x="24" y="64" class="hp-t" text-anchor="middle">트랜지스터</text><text x="24" y="77" class="hp-t" text-anchor="middle" style="fill-opacity:.6">5 Ω</text><text x="385" y="48" class="hp-t" text-anchor="middle">안테나</text><text x="385" y="61" class="hp-t" text-anchor="middle" style="fill-opacity:.6">50 Ω</text></svg>
         <div class="hp-sl"><label><span><b style="color:var(--a1)">L</b><output id="hp-lv"></output></span><input id="hp-L" type="range" min="0" max="2.5" step="0.01" value="0" aria-label="직렬 인덕터 L"></label><label><span><b style="color:var(--c5)">C</b><output id="hp-cv"></output></span><input id="hp-C" type="range" min="0" max="8" step="0.02" value="0" aria-label="병렬 커패시터 C"></label></div>
         <div class="hp-st"><span>안테나로 가는 출력</span><div class="hp-bar"><i id="hp-bar"></i></div><b id="hp-pw">33%</b></div>
         <p class="hp-msg" id="hp-msg" aria-live="polite"></p>
@@ -735,13 +737,14 @@ if(!RM&&matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){co
     <path id="hp-p1" style="stroke:var(--a1)" stroke-width="3.6" stroke-linecap="round"/><path id="hp-p2" style="stroke:var(--c5)" stroke-width="3.6" stroke-linecap="round"/>
     <circle id="hp-goal" cx="200" cy="200" r="15" stroke="#fff" stroke-width="2"/><circle cx="200" cy="200" r="3" fill="#fff"/><text x="222" y="190" class="sc-t">50 Ω</text>
     <circle cx="${S0[0]}" cy="${S0[1]}" r="6.5" style="fill:var(--a2);stroke:#fff" stroke-width="1.5"/><text x="${S0[0]+4}" y="${S0[1]+34}" class="sc-t" style="font-size:18px">트랜지스터 5 Ω</text>
+    <text x="26" y="30" class="sc-t" style="font-size:18px;fill:var(--a3)">f = 2.4 GHz</text><text x="26" y="52" class="sc-t" style="font-size:14px;fill-opacity:.65">(Wi-Fi · 블루투스 대역)</text>
     <circle id="hp-dot" r="8" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)"/>`;
   const box=hs.closest('.hero-sc');
   function draw(){const l=+Ls.value,c=+Cs.value,r=legs(l,c),m=Math.hypot(...r.g),pw=(1-m*m)*100,s11=20*Math.log10(Math.max(m,1e-5));
     $('hp-p1').setAttribute('d',l?P(r.a):'');$('hp-p2').setAttribute('d',c?P(r.b):'');
     const d=XY(r.g);$('hp-dot').setAttribute('cx',d[0]);$('hp-dot').setAttribute('cy',d[1]);
     $('hp-lv').textContent=l.toFixed(2)+' nH';$('hp-cv').textContent=c.toFixed(2)+' pF';
-    const pf=pw>=99.5?'100':String(Math.round(pw));$('hp-pw').textContent=pf+'%';$('hp-bar').style.width=pw+'%';
+    const pf=pw>=99.5?'100':String(Math.round(pw));$('hp-pw').textContent=pf+'%';$('hp-bar').style.width=pw+'%';$('hp-wv').setAttribute('opacity',(.2+.8*pw/100).toFixed(2));
     const ok=s11<=-20;box.classList.toggle('ok',ok);
     $('hp-goal').setAttribute('stroke-width',ok?4:2);$('hp-goal').style.stroke=ok?'var(--a3)':'#fff';
     $('hp-msg').innerHTML=ok?'정합 성공! 출력이 거의 다 안테나로 가요. <a href="#research">이런 회로를 연구해요 →</a>'
