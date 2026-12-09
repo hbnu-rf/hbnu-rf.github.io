@@ -480,7 +480,7 @@ const MEMBERS=window.D.members;
 
 
 const PUBS=window.D.pubs;
-const KIND={j:'저널',c:'학회',p:'특허',a:'수상',i:'초청강연',b:'저서'};
+const KIND={j:'저널',c:'국제학회',p:'특허',a:'수상',i:'초청강연',b:'저서'};
 
 /* 과제: [시작, 종료, 기관, 과제명, 책임자, [공동연구원...]] — data.js(자동 동기화)에서 읽음 */
 const PJ=window.D.projects;
@@ -521,7 +521,7 @@ const pubsOf=n=>{const rx=new RegExp([n,...(ALIAS[n]||[])].map(reEsc).join('|'),
 const pbtn=n=>{const c=pubsOf(n);return c.length?`<button class="pbtn" data-who="${esc(n)}">논문 · 성과 ${c.length} →</button>`:''};
 let pmFrom=null;
 function pmOpen(n){const L=pubsOf(n);const hx=new RegExp([n,...(ALIAS[n]||[])].map(reEsc).join('|'),'gi');pmFrom=document.activeElement;$('pm-t').textContent=`${n}의 논문 · 성과 (${L.length})`;
-  $('pm-l').innerHTML=[['j','저널'],['c','학회'],['p','특허'],['a','수상']].map(([k,t])=>{const r=L.filter(p=>p.k===k);return r.length?`<p class="grp">${t} · ${r.length}</p>`+r.map(x=>pubRow(x).replace(/(<p class="a">)(.*?)(<\/p>)/,(m,o,body,c)=>o+body.replace(hx,'<mark>$&</mark>')+c)).join(''):''}).join('');
+  $('pm-l').innerHTML=[['j','저널'],['c','국제학회'],['p','특허'],['a','수상']].map(([k,t])=>{const r=L.filter(p=>p.k===k);return r.length?`<p class="grp">${t} · ${r.length}</p>`+r.map(x=>pubRow(x).replace(/(<p class="a">)(.*?)(<\/p>)/,(m,o,body,c)=>o+body.replace(hx,'<mark>$&</mark>')+c)).join(''):''}).join('');
   $('pm').hidden=false;document.body.style.overflow='hidden';$('pm-x').focus()}
 function pmClose(){$('pm').hidden=true;document.body.style.overflow='';if(pmFrom)pmFrom.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)pmOpen(b.dataset.who)});
@@ -538,7 +538,7 @@ $('pub-counts').innerHTML=`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} �
 const st={pk:'all',pf:'all',jf:'all',pr:'all'};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
-const pubRow=p=>`<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.r==='i'?' · 국제':p.r==='d'?' · 국내':''}</span></p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`;
+const pubRow=p=>`<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span></p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`;
 const nm=k=>P[k]?P[k].ko:esc(k);
 const coOf=p=>[].concat(p[5]||[]);
 const inPj=(p,k)=>p[4]===k||coOf(p).includes(k);
@@ -547,17 +547,17 @@ const pjTable=rows=>rows.length?`<div><table class="stack"><thead><tr><th>기간
 const d0=new Date(),NOW=`${d0.getFullYear()}.${String(d0.getMonth()+1).padStart(2,'0')}`;
 const pjState=p=>p[0]>NOW?'soon':(p[1]>=NOW?'now':'done');
 function drawPubs(){
-  chips('pub-bar','pk',[['all','전체 종류'],['j','저널'],['c','학회'],['p','특허'],['a','수상'],['ib','강연·저서'],['prep','준비 중'],'|',...profOpts.map(o=>[o[0],o[1],'pf'])]);
+  chips('pub-bar','pk',[['all','전체 종류'],['j','저널'],['c','국제학회'],['p','특허'],['a','수상'],['ib','강연·저서'],['prep','준비 중'],'|',...profOpts.map(o=>[o[0],o[1],'pf'])]);
   const isPrep=p=>p.k==='j'&&!p.y;
   const base=PUBS.filter(p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf)));
-  /* 국제 · 국내 구분: 저널·학회·특허에 똑같이 적용 */
-  const regional='jcp'.includes(st.pk)&&st.pk.length===1;
+  /* 국제 · 국내 구분: 저널·특허에 적용 (학회는 국제학회만 싣는다) */
+  const regional=(st.pk==='j'||st.pk==='p');
   const cnt=r=>base.filter(p=>r==='all'||p.r===r).length;
   if(regional){chips('pub-bar2','pr',[['all',`국제 · 국내 전체 ${cnt('all')}`],['i',`국제 ${cnt('i')}`],['d',`국내 ${cnt('d')}`]]);$('pub-bar2').insertAdjacentHTML('afterbegin','<span class="lab">구분</span>')}
   else{$('pub-bar2').innerHTML='';}
   const rows=base.filter(p=>!regional||st.pr==='all'||p.r===st.pr);
   const empty='<p class="muted" style="padding:20px 0">해당 항목이 없습니다.</p>';
-  const name={j:'저널',c:'학회',p:'특허'}[st.pk];
+  const name={j:'저널',p:'특허'}[st.pk];
   if(regional&&st.pr==='all'){
     $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+g.map(pubRow).join(''):''}).join('')||empty;
   }else $('pub-list').innerHTML=rows.length?rows.map(pubRow).join(''):empty;
