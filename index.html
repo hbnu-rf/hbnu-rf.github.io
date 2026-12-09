@@ -81,45 +81,54 @@ html{scroll-padding-top:72px}
 .hero h1{font:700 clamp(44px,6.6vw,84px)/1 var(--disp);letter-spacing:-.025em;background:linear-gradient(100deg,#fff 30%,var(--c5) 60%,var(--a3) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero h1 span{-webkit-text-fill-color:#dbe7ff}
 .hero h1 span{display:block;font:500 clamp(17px,2vw,22px)/1.4 "IBM Plex Sans KR",sans-serif;letter-spacing:0;margin-top:14px;opacity:.85}
-/* 첫 화면 체험: 임피던스 정합 (L·C 손잡이로 스미스 차트의 점을 50 Ω으로) */
-.mlab{position:relative;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);backdrop-filter:blur(8px);border-radius:22px;padding:18px 20px 12px;box-shadow:0 30px 60px -40px #000}
-.mlab-h b{font-size:15px;letter-spacing:.02em;color:var(--a3)}.mlab-h p{font-size:14px;opacity:.85;margin-top:4px;line-height:1.55}
-.tgt-ic{color:#fff;font-weight:700}
-.mlab-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
-.mlab-sc{width:100%;height:auto;overflow:visible}
-.sc-t{fill:#fff;font:600 21px "Space Grotesk","IBM Plex Sans KR",sans-serif}.ck-t{fill:#fff;fill-opacity:.8;font:600 12px "IBM Plex Sans KR",sans-serif}
-#ml-dot{filter:drop-shadow(0 0 6px #fff);transition:r .3s}
-#ml-goal{transition:stroke .3s,stroke-width .3s}
-.mlab.ok #ml-goal{stroke:var(--a3);stroke-width:4;stroke-opacity:1}
-.ml-lab{font-size:13px;opacity:.8}
-.ml-big{font:700 44px/1.05 var(--disp);color:#fff}.ml-big b{font-weight:700}
-.ml-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0 8px}
-.ml-bar i{display:block;height:100%;width:65%;border-radius:inherit;background:linear-gradient(90deg,#ff9b8a,var(--a1));transition:width .15s}
-.mlab.near .ml-bar i{background:linear-gradient(90deg,var(--a1),var(--a3))}
-.mlab.ok .ml-bar i{background:linear-gradient(90deg,var(--a3),#fff)}
-.ml-sub{font-size:13px;opacity:.85}.ml-sub b{font-variant-numeric:tabular-nums}
-.ml-msg{min-height:2.9em;font-size:14px;font-weight:600;margin:8px 0 4px;line-height:1.45;color:var(--a3)}
-.ml-sl{display:block;margin-top:8px}.ml-sl span{display:flex;align-items:baseline;gap:6px;font-size:13px}.ml-sl output{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.9}
-.ml-sl input{width:100%;margin:4px 0 0;accent-color:var(--a1);height:28px;cursor:pointer}
-#ml-C{accent-color:var(--c5)}
-.ml-btn{display:flex;gap:8px;margin-top:8px}.ml-btn button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-.ml-btn button:hover{background:rgba(255,255,255,.16)}
-.mlab-ck{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
-#ml-wv,#ml-fw,#ml-rf,#ml-rft{transition:opacity .15s}
-/* 평소(닫힘): 정합된 궤적이 그려진 스미스 차트 + '직접 해보기' 버튼만. 누르면 체험 카드가 펼쳐짐 */
-.mlab:not(.open){background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
-.mlab:not(.open) .mlab-h,.mlab:not(.open) .mlab-r,.mlab:not(.open) .mlab-ck{display:none}
-.mlab:not(.open) .mlab-g{grid-template-columns:1fr;margin:0}
-.mlab:not(.open) .mlab-sc{max-width:430px;margin:0 auto}
-.mlab.open .ml-open,.mlab:not(.open) .m10{display:none}
-.mlab.open{animation:mlin .35s ease-out}@keyframes mlin{from{opacity:.3;transform:scale(.97)}}
+/* 첫 화면 그림: 정합 궤적이 그려진 스미스 차트 + '직접 해보기' 버튼 (누르면 RF 정합 실험실 창) */
+.hero-sc{display:flex;flex-direction:column;align-items:center}
+.hero-sc svg{width:100%;max-width:430px;height:auto;overflow:visible}
+.sc-t{fill:#fff;font:600 21px "Space Grotesk","IBM Plex Sans KR",sans-serif}
 .ml-open{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 0;min-height:48px;padding:8px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);backdrop-filter:blur(6px);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .2s,transform .2s}
-.ml-open small{font-weight:500;font-size:12.5px;opacity:.8}
-.ml-open:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
-#ml-x{float:right;width:34px;height:34px;margin:-6px -8px 0 8px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:15px;cursor:pointer}
-#ml-x:hover{background:rgba(255,255,255,.16)}
+.ml-open small{font-weight:500;font-size:12.5px;opacity:.8}.ml-open:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
 @media(min-width:761px){.hero .wrap{padding-top:44px}}
-@media(max-width:760px){.mlab{margin-bottom:96px}.mlab:not(.open){margin-bottom:84px}.mlab:not(.open) .mlab-sc{max-width:300px}.mlab-g{grid-template-columns:1fr}.mlab-sc{max-width:300px;margin:0 auto}}
+@media(max-width:760px){.hero-sc{margin-bottom:84px}.hero-sc svg{max-width:300px}}
+/* RF 정합 실험실 (팝업) */
+.mx{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(8,12,16,.62);backdrop-filter:blur(4px)}
+.mx[hidden]{display:none}
+.mx-box{position:relative;width:min(1080px,100%);max-height:calc(100vh - 36px);overflow:auto;border-radius:22px;padding:22px 24px 18px;color:#eef2f5;background:radial-gradient(700px 400px at 20% 0%,color-mix(in srgb,var(--c4) 35%,transparent),transparent 70%),linear-gradient(160deg,var(--c2),var(--c3));border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 80px -30px #000;animation:mxin .3s ease-out}
+@keyframes mxin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.mx-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:17px;cursor:pointer}
+.mx-x:hover{background:rgba(255,255,255,.16)}
+.mx-k{font-size:13px;letter-spacing:.08em;color:var(--a3);font-weight:700}
+.mx h3{font:700 clamp(21px,2.4vw,27px)/1.25 var(--disp);color:#fff;margin:2px 48px 6px 0}
+.mx-story{font-size:15px;opacity:.88;line-height:1.6;max-width:62em}
+.mx-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.mx-tabs button{min-height:42px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.mx-tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;border-color:transparent}
+.mx-tabs button.hint:not([aria-selected=true]){border-color:var(--a3);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 35%,transparent)}
+.mx-g{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:30px;align-items:start}
+.mx-sc{width:100%;height:auto;overflow:visible}
+.mx-r{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mx-lab{font-size:13px;opacity:.8}
+.mx-big{font:700 42px/1.05 var(--disp);color:#fff;font-variant-numeric:tabular-nums}.mx-big small{font-size:20px;margin-left:4px;opacity:.85}
+.mx-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.mx-bar i{display:block;height:100%;width:30%;border-radius:inherit;background:linear-gradient(90deg,#ff9b8a,var(--a1));transition:width .15s}
+.mx.near .mx-bar i{background:linear-gradient(90deg,var(--a1),var(--a3))}.mx.ok .mx-bar i{background:linear-gradient(90deg,var(--a3),#fff)}
+.mx-sub{font-size:13.5px;opacity:.85}.mx-sub b{font-variant-numeric:tabular-nums}
+.mx-msg{min-height:3em;font-size:15px;font-weight:600;line-height:1.5;color:var(--a3);margin:4px 0}
+.mx-msg a{color:#fff}
+.mx-sl{display:block}.mx-sl span{display:flex;align-items:baseline;gap:6px;font-size:13.5px}.mx-sl output{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.9}
+.mx-sl input{width:100%;margin:2px 0 0;height:30px;cursor:pointer;accent-color:var(--a1)}#mx-C{accent-color:var(--c5)}
+.mx-row{display:flex;flex-wrap:wrap;gap:8px}
+.mx-row button{flex:1;min-width:92px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.mx-row button:hover{background:rgba(255,255,255,.15)}
+.mx-row button[aria-pressed=true]{background:#fff;color:var(--c3);border-color:#fff}
+.mx-fq{width:100%;height:auto;margin-top:10px}.mx-l{min-width:0}
+.mx-ck{display:block;width:100%;height:auto;margin:18px 0 6px;overflow:visible}
+.ax{fill:#fff;fill-opacity:.7;font:500 14px "IBM Plex Sans KR",sans-serif}
+.ck-t{fill:#fff;fill-opacity:.85;font:600 12px "IBM Plex Sans KR",sans-serif}
+.mx-cta{display:none;gap:8px;flex-wrap:wrap;margin-top:6px}.mx.m2 .mx-cta{display:flex}
+.mx-cta a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.mx-cta a.pri{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;border-color:transparent}
+.mx .only1,.mx .only2{display:none}.mx.m1 .only1,.mx.m2 .only2{display:block}.mx.m2 .mx-row.only2{display:flex}
+@media(max-width:820px){.mx{padding:0}.mx-box{max-height:100vh;height:100%;border-radius:0;padding:18px 16px}.mx-g{grid-template-columns:1fr;gap:12px}.mx-sc{max-width:300px;margin:0 auto;display:block}.mx-big{font-size:36px}}
 .hero .lead{font-size:18px;margin-top:22px;max-width:34em;opacity:.95}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);transition:transform .2s,box-shadow .2s,background .2s}
@@ -152,55 +161,9 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
       <p class="lead">5G·6G·IoT와 위성통신을 위한 RF 송수신기와 RF 집적회로를 설계합니다. GaAs·GaN MMIC와 빔포밍 IC부터 양자컴퓨터용 극저온 Cryo-CMOS 회로까지 칩과 시스템을 함께 다룹니다.</p>
       <div class="cta"><a class="btn pri" href="#contact">대학원·학부연구생 모집</a><a class="btn" href="#research">연구 분야 보기</a></div>
     </div>
-    <div class="mlab" id="mlab">
-      <div class="mlab-h"><button id="ml-x" type="button" aria-label="체험 닫기">✕</button><b>직접 해보기 · 임피던스 정합</b><p>안테나(15 − j20 Ω)를 50 Ω 회로에 바로 연결하면 전력 일부가 되돌아와요. <b>L</b>과 <b>C</b> 손잡이를 움직여 흰 점을 가운데 <span class="tgt-ic">◎</span>로 보내 보세요.</p></div>
-      <div class="mlab-g">
-        <svg class="mlab-sc" viewBox="0 0 400 400" fill="none" role="img" aria-label="스미스 차트: 현재 입력 임피던스 위치">
-          <defs><clipPath id="uc"><circle cx="200" cy="200" r="180"/></clipPath>
-          <radialGradient id="gl" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-          <circle cx="200" cy="200" r="180" fill="url(#gl)"/>
-          <g stroke="#fff" stroke-opacity=".22" stroke-width="1" clip-path="url(#uc)">
-            <circle cx="230" cy="200" r="150"/><circle cx="260" cy="200" r="120"/><circle cx="290" cy="200" r="90"/><circle cx="320" cy="200" r="60"/><circle cx="350" cy="200" r="30"/>
-            <circle cx="380" cy="-700" r="900"/><circle cx="380" cy="-160" r="360"/><circle cx="380" cy="20" r="180"/><circle cx="380" cy="110" r="90"/><circle cx="380" cy="164" r="36"/>
-            <circle cx="380" cy="1100" r="900"/><circle cx="380" cy="560" r="360"/><circle cx="380" cy="380" r="180"/><circle cx="380" cy="290" r="90"/><circle cx="380" cy="236" r="36"/>
-            <line x1="20" y1="200" x2="380" y2="200"/>
-          </g>
-          <circle cx="200" cy="200" r="180" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
-          <circle class="m10" cx="200" cy="200" r="56.9" stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 5"/>
-          <text x="200" y="132" text-anchor="middle" class="sc-t m10" fill-opacity=".55" style="font-size:17px">−10 dB</text>
-          <circle id="ml-goal" cx="200" cy="200" r="16" stroke="#fff" stroke-width="2" stroke-opacity=".8"/><circle cx="200" cy="200" r="3" fill="#fff"/>
-          <text x="222" y="190" class="sc-t">50 Ω</text>
-          <path id="ml-p1" style="stroke:var(--a1)" stroke-width="3.2" stroke-linecap="round"/>
-          <path id="ml-p2" style="stroke:var(--c5)" stroke-width="3.2" stroke-linecap="round"/>
-          <circle id="ml-load" r="6.5" style="fill:var(--a2);stroke:#fff" stroke-width="1.5"/>
-          <text id="ml-load-t" class="sc-t">안테나</text>
-          <circle id="ml-dot" r="8" fill="#fff"/>
-        </svg>
-        <div class="mlab-r">
-          <p class="ml-lab">안테나로 전달되는 전력</p>
-          <p class="ml-big"><b id="ml-pw">65</b>%</p>
-          <div class="ml-bar"><i id="ml-bar"></i></div>
-          <p class="ml-sub">반사 S<sub>11</sub> <b id="ml-s11">−4.5</b> dB · |Γ| <b id="ml-g">0.59</b></p>
-          <p class="ml-msg" id="ml-msg" aria-live="polite"></p>
-          <label class="ml-sl"><span><b style="color:var(--a1)">L</b> 직렬 인덕터 <output id="ml-lv">0.00 nH</output></span><input id="ml-L" type="range" min="0" max="6" step="0.05" value="0"></label>
-          <label class="ml-sl"><span><b style="color:var(--c5)">C</b> 병렬 커패시터 <output id="ml-cv">0.00 pF</output></span><input id="ml-C" type="range" min="0" max="4" step="0.02" value="0"></label>
-          <div class="ml-btn"><button id="ml-ans" type="button">정답 보기</button><button id="ml-rst" type="button">처음으로</button></div>
-        </div>
-      </div>
-      <button id="ml-open" class="ml-open" type="button" aria-controls="mlab">▶ 직접 해보기<small>L·C로 임피던스를 50 Ω에 맞춰 보세요</small></button>
-      <svg class="mlab-ck" viewBox="0 0 560 92" fill="none" aria-hidden="true">
-        <g stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="34" cy="40" r="15"/><path d="M26 40q4-8 8 0t8 0"/><path d="M34 55v14M26 69h16M29 73h10"/>
-          <path d="M49 40h121M170 40v8M158 50h24M158 56h24M170 56v13M162 69h16"/>
-          <path d="M170 40h50"/><path d="M220 40c0-10 12-10 12 0s12-10 12 0 12-10 12 0 12-10 12 0" style="stroke:var(--a1)"/><path d="M268 40h132v-24M390 6l10 10 10-10"/>
-        </g>
-        <path d="M158 50h24M158 56h24" style="stroke:var(--c5)" stroke-width="2.4"/>
-        <g id="ml-wv" style="stroke:var(--a3)" stroke-width="2" stroke-linecap="round"><path d="M420 4q8 12 0 24"/><path d="M432 -2q12 18 0 36"/><path d="M444 -8q16 24 0 48"/></g>
-        <path id="ml-fw" d="M70 26h70l-7-5m7 5-7 5" style="stroke:var(--a3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path id="ml-rf" d="M370 58h-80l7-5m-7 5 7 5" stroke="#ff9b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="34" y="88" class="ck-t" text-anchor="middle">신호원 50 Ω</text><text x="105" y="18" class="ck-t" text-anchor="middle" style="fill:var(--a3)">입사파</text><text x="170" y="88" class="ck-t" text-anchor="middle">C</text><text x="244" y="62" class="ck-t" text-anchor="middle">L</text><text x="412" y="62" class="ck-t">안테나</text>
-        <text x="330" y="78" class="ck-t" id="ml-rft" text-anchor="middle" style="fill:#ffb4a6">반사파</text>
-      </svg>
+    <div class="hero-sc">
+      <svg id="hero-sc" viewBox="0 0 400 400" fill="none" role="img" aria-label="스미스 차트: 5 Ω 트랜지스터를 50 Ω에 정합하는 궤적"></svg>
+      <button id="ml-open" class="ml-open" type="button" aria-haspopup="dialog">▶ 직접 해보기<small>1분 RF 실험 · 임피던스 정합</small></button>
     </div>
   </div></div>
   <div class="wrap"><div class="stats" id="stats"></div></div>
@@ -321,6 +284,32 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
   </div>
 </section>
 <div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-labelledby="pm-t"><div class="pm-box"><header><h3 id="pm-t"></h3><button id="pm-x" aria-label="닫기">✕</button></header><div id="pm-l"></div></div></div>
+<div class="mx m1" id="mx" hidden role="dialog" aria-modal="true" aria-labelledby="mx-t"><div class="mx-box">
+  <button class="mx-x" id="mx-x" type="button" aria-label="닫기">✕</button>
+  <p class="mx-k">HBNU-RF LAB · 1분 RF 실험</p>
+  <h3 id="mx-t">임피던스 정합: 트랜지스터의 출력을 안테나까지 보내기</h3>
+  <p class="mx-story">전력증폭기(PA)의 GaN 트랜지스터는 <b>5 Ω</b>에서 가장 큰 출력을 내지만, 안테나와 케이블은 <b>50 Ω</b>이에요. 그냥 연결하면 출력의 <b>67%</b>가 반사돼 되돌아옵니다. 사이에 L(인덕터)과 C(커패시터)를 넣어 <b>스미스 차트의 점을 가운데 ◎(50 Ω)로</b> 옮기면 정합 성공!</p>
+  <div class="mx-tabs" role="tablist"><button id="mx-t1" role="tab" aria-selected="true" type="button">① 2.4 GHz에서 맞추기</button><button id="mx-t2" role="tab" aria-selected="false" type="button">② 단을 늘려 대역폭 넓히기</button></div>
+  <div class="mx-g">
+    <div class="mx-l"><svg class="mx-sc" id="mx-sc" viewBox="0 0 400 400" fill="none" role="img" aria-label="스미스 차트"></svg>
+  <svg class="mx-fq" id="mx-fq" viewBox="0 0 480 192" fill="none" role="img" aria-label="주파수에 따른 반사 S11 그래프"></svg></div>
+    <div class="mx-r">
+      <p class="mx-lab" id="mx-lab">안테나로 가는 출력 (2.4 GHz)</p>
+      <p class="mx-big" id="mx-big">33%</p>
+      <div class="mx-bar"><i id="mx-bar"></i></div>
+      <p class="mx-sub" id="mx-sub"></p>
+      <p class="mx-msg" id="mx-msg" aria-live="polite"></p>
+      <div class="only1">
+        <label class="mx-sl"><span><b style="color:var(--a1)">L</b> 직렬 인덕터 <output id="mx-lv"></output></span><input id="mx-L" type="range" min="0" max="2.5" step="0.01" value="0"></label>
+        <label class="mx-sl"><span><b style="color:var(--c5)">C</b> 병렬 커패시터 <output id="mx-cv"></output></span><input id="mx-C" type="range" min="0" max="8" step="0.02" value="0"></label>
+        <div class="mx-row" style="margin-top:6px"><button id="mx-ans" type="button">정답 보기</button><button id="mx-rst" type="button">처음으로</button></div>
+      </div>
+      <div class="mx-row only2" role="group" aria-label="정합 단 수"><button data-n="1" type="button" aria-pressed="true">1단</button><button data-n="2" type="button" aria-pressed="false">2단</button><button data-n="3" type="button" aria-pressed="false">3단</button></div>
+      <svg class="mx-ck" id="mx-ck" viewBox="0 0 640 110" fill="none" aria-hidden="true"></svg>
+      <div class="mx-cta"><a class="pri" href="#contact">이런 걸 해 보고 싶다면 · 학부연구생 모집</a><a href="#research">연구 분야 보기</a></div>
+    </div>
+  </div>
+</div></div>
 <style>
 .pbtn{margin-top:6px;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ic3) 40%,transparent);background:color-mix(in srgb,var(--c4) 8%,transparent);color:var(--ic3);font:700 13px inherit;font-family:inherit;cursor:pointer;transition:background .2s}
 .pbtn:hover{background:color-mix(in srgb,var(--c4) 18%,transparent)}
@@ -775,42 +764,110 @@ function reveal(root){if(!io)return;root.querySelectorAll('.sec-head,.topic,.rs,
 /* 터치 기기(마우스 없음): 연구 분야 그림이 화면에 처음 보이면 4초만 움직이고 멈춤 */
 if(!RM&&matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){const po=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const t=en.target;t.classList.add('play');setTimeout(()=>t.classList.remove('play'),4000);po.unobserve(t)}}),{threshold:[.6]});
   const watch=()=>document.querySelectorAll('.topic,.rs').forEach(t=>po.observe(t));watch();}
-/* 첫 화면 체험: L(직렬)·C(병렬) 정합 회로. 2.4 GHz, 안테나 15 − j20 Ω → 50 Ω */
-(function(){const W=2*Math.PI*2.4e9,ZL=[15,-20],Z0=50,SOL=[2.85,2.03];
-  const L=$('ml-L'),C=$('ml-C'),box=$('mlab');if(!L)return;
-  const inv=([a,b])=>{const d=a*a+b*b;return [a/d,-b/d]};
+/* RF 정합 실험실: 5 Ω(GaN 트랜지스터) → 50 Ω(안테나), 2.4 GHz.
+   ① L·C 손잡이로 1단 정합  ② 1·2·3단 자동 설계로 대역폭 비교 (목표 대역 2.0–2.8 GHz) */
+(function(){
+  const F0=2.4e9,R0=5,Z0=50,BAND=[2.0e9,2.8e9],SOL1=[0.995,3.98];
+  const cinv=([a,b])=>{const d=a*a+b*b;return [a/d,-b/d]};
   const gam=([r,x])=>{const dr=r+Z0,d=dr*dr+x*x,nr=r-Z0;return [(nr*dr+x*x)/d,(x*dr-nr*x)/d]};
-  const xy=g=>[200+180*g[0],200-180*g[1]];
-  const zAt=(l,c)=>{const z1=[ZL[0],ZL[1]+W*l*1e-9];const y=inv(z1);return inv([y[0],y[1]+W*c*1e-12])};
-  const pathOf=pts=>'M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
-  const [lx,ly]=xy(gam(ZL));$('ml-load').setAttribute('cx',lx);$('ml-load').setAttribute('cy',ly);
-  const lt=$('ml-load-t');lt.setAttribute('x',lx-12);lt.setAttribute('y',ly+30);lt.setAttribute('text-anchor','end');
-  let done=false;
-  function draw(){const l=+L.value,c=+C.value,N=48;
-    const p1=[],p2=[];for(let i=0;i<=N;i++)p1.push(xy(gam([ZL[0],ZL[1]+W*l*i/N*1e-9])));
-    for(let i=0;i<=N;i++)p2.push(xy(gam(zAt(l,c*i/N))));
-    $('ml-p1').setAttribute('d',l?pathOf(p1):'');$('ml-p2').setAttribute('d',c?pathOf(p2):'');
-    const g=gam(zAt(l,c)),m=Math.hypot(g[0],g[1]),pw=(1-m*m)*100,s11=20*Math.log10(Math.max(m,1e-4));
-    const [dx,dy]=xy(g);$('ml-dot').setAttribute('cx',dx);$('ml-dot').setAttribute('cy',dy);
-    const pf=pw>=99.95?'100':pw>=99.5?pw.toFixed(1):String(Math.round(pw));$('ml-pw').textContent=pf;$('ml-bar').style.width=pw+'%';
-    $('ml-s11').textContent=(s11<-40?'< −40':s11.toFixed(1).replace('-','−'));$('ml-g').textContent=m.toFixed(2);
-    $('ml-lv').textContent=l.toFixed(2)+' nH';$('ml-cv').textContent=c.toFixed(2)+' pF';
-    $('ml-wv').style.opacity=.15+.85*pw/100;$('ml-fw').style.opacity=.9;$('ml-rf').style.opacity=$('ml-rft').style.opacity=Math.min(1,m*m*2.2);
-    const ok=s11<=-20,near=!ok&&s11<=-10;box.classList.toggle('ok',ok);box.classList.toggle('near',near);
-    $('ml-msg').textContent=ok?`정합 완료! 전력의 ${pf}%가 안테나로 갑니다. 이게 RF 회로 설계의 출발점이에요.`
-      :near?'거의 다 왔어요! −10 dB 원 안으로 들어왔어요. 조금만 더 가운데로.'
-      :!l&&!c?`지금은 전력의 ${Math.round(100-pw)}%가 반사돼 신호원으로 되돌아가요.`
-      :'주황 L은 점을 원을 따라 돌리고, 하늘색 C는 다른 원을 따라 움직여요.';
-    if(ok&&!done){done=true}}
-  L.oninput=C.oninput=draw;
+  const XY=g=>[200+180*g[0],200-180*g[1]];
+  const mag=g=>Math.hypot(g[0],g[1]);
+  const dB=g=>20*Math.log10(Math.max(mag(g),1e-5));
+  const zin=(st,f)=>{const w=2*Math.PI*f;let z=[R0,0];for(const [l,c] of st){z=[z[0],z[1]+w*l];const y=cinv(z);z=cinv([y[0],y[1]+w*c])}return z};
+  const design=N=>{const w=2*Math.PI*F0,Rs=[...Array(N+1)].map((_,k)=>R0*(Z0/R0)**(k/N));return Rs.slice(1).map((r,k)=>{const q=Math.sqrt(r/Rs[k]-1);return [q*Rs[k]/w,q/r/w]})};
+  const D=[null,design(1),design(2),design(3)];
+  const P=pts=>pts.length?'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'):'';
+  /* 2.4 GHz에서 소자 하나씩 더해 가는 궤적: [L구간, C구간] 쌍 */
+  function legs(st){const w=2*Math.PI*F0,N=36,out=[];let z=[R0,0];
+    for(const [l,c] of st){const a=[],b=[];for(let i=0;i<=N;i++)a.push(XY(gam([z[0],z[1]+w*l*i/N])));z=[z[0],z[1]+w*l];
+      const y=cinv(z);for(let i=0;i<=N;i++)b.push(XY(gam(cinv([y[0],y[1]+w*c*i/N]))));z=cinv([y[0],y[1]+w*c]);out.push([a,b])}
+    return {out,end:XY(gam(z))}}
+  const GRID=id=>`<defs><clipPath id="${id}"><circle cx="200" cy="200" r="180"/></clipPath><radialGradient id="${id}g" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="200" cy="200" r="180" fill="url(#${id}g)"/>
+    <g stroke="#fff" stroke-opacity=".22" stroke-width="1" clip-path="url(#${id})"><circle cx="230" cy="200" r="150"/><circle cx="260" cy="200" r="120"/><circle cx="290" cy="200" r="90"/><circle cx="320" cy="200" r="60"/><circle cx="350" cy="200" r="30"/><circle cx="380" cy="-700" r="900"/><circle cx="380" cy="-160" r="360"/><circle cx="380" cy="20" r="180"/><circle cx="380" cy="110" r="90"/><circle cx="380" cy="164" r="36"/><circle cx="380" cy="1100" r="900"/><circle cx="380" cy="560" r="360"/><circle cx="380" cy="380" r="180"/><circle cx="380" cy="290" r="90"/><circle cx="380" cy="236" r="36"/><line x1="20" y1="200" x2="380" y2="200"/></g>
+    <circle cx="200" cy="200" r="180" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>`;
+  const START=XY(gam([R0,0]));
+  const legSVG=lg=>lg.map(([a,b])=>`<path d="${P(a)}" style="stroke:var(--a1)" stroke-width="3.4" stroke-linecap="round"/><path d="${P(b)}" style="stroke:var(--c5)" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+  /* 첫 화면 정지 그림 */
+  const hs=$('hero-sc');
+  if(hs){const g=legs(D[1]);hs.innerHTML=GRID('hsc')+legSVG(g.out)+`<circle cx="200" cy="200" r="15" style="stroke:var(--a3)" stroke-width="3.5"/><circle cx="200" cy="200" r="7" fill="#fff"/><text x="222" y="190" class="sc-t">50 Ω</text><circle cx="${START[0]}" cy="${START[1]}" r="7" style="fill:var(--a2);stroke:#fff" stroke-width="1.6"/><text x="${START[0]+8}" y="${START[1]+34}" class="sc-t" style="font-size:19px">트랜지스터 5 Ω</text>`}
+  const mx=$('mx');if(!mx)return;
+  const Ls=$('mx-L'),Cs=$('mx-C');let mode=1,N=1,lastFocus=null;
+  const fmt=n=>n.toLocaleString('ko-KR');
+  /* 주파수 응답 그래프: 1–4 GHz, 0 ~ −30 dB */
+  const fx=f=>40+(f-1e9)/3e9*420,fy=d=>14+Math.min(30,Math.max(0,-d))/30*146;
+  function bw(st){const s=f=>dB(gam(zin(st,f)));if(s(F0)>-10)return [0,F0,F0];let lo=F0,hi=F0;while(lo>0.6e9&&s(lo-5e6)<=-10)lo-=5e6;while(hi<6e9&&s(hi+5e6)<=-10)hi+=5e6;return [hi-lo,lo,hi]}
+  function freqSVG(st,band){const pts=[];for(let i=0;i<=210;i++){const f=1e9+i*3e9/210;pts.push([fx(f),fy(dB(gam(zin(st,f))))])}
+    const [b,lo,hi]=bw(st);let h='';
+    if(band)h+=`<rect x="${fx(BAND[0])}" y="14" width="${fx(BAND[1])-fx(BAND[0])}" height="146" fill="#fff" fill-opacity=".08"/><text x="${(fx(BAND[0])+fx(BAND[1]))/2}" y="174" text-anchor="middle" class="ax" style="fill:var(--a3);fill-opacity:1">목표 대역</text>`;
+    for(const d of [0,-10,-20,-30])h+=`<line x1="40" x2="460" y1="${fy(d)}" y2="${fy(d)}" stroke="#fff" stroke-opacity="${d===-10?.55:.12}" ${d===-10?'stroke-dasharray="4 4"':''}/><text x="34" y="${fy(d)+4}" text-anchor="end" class="ax">${d}</text>`;
+    for(const g of [1,2,3,4])h+=`<text x="${fx(g*1e9)}" y="${band?188:176}" text-anchor="${g===4?'end':g===1?'start':'middle'}" class="ax">${g} GHz</text>`;
+    if(b>0)h+=`<line x1="${fx(lo)}" x2="${fx(hi)}" y1="${fy(-10)-6}" y2="${fy(-10)-6}" style="stroke:var(--a3)" stroke-width="2.5"/><text x="${(fx(lo)+fx(hi))/2}" y="${fy(-10)-11}" text-anchor="middle" class="ax" style="fill:var(--a3);fill-opacity:1;font-weight:700">대역폭 ${fmt(Math.round(b/1e6))} MHz</text>`;
+    h+=`<path d="${P(pts)}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><text x="462" y="${fy(-10)+14}" text-anchor="end" class="ax">반사 10% 선</text><text x="44" y="9" class="ax">반사 S₁₁ (dB)</text>`;
+    $('mx-fq').innerHTML=h;return b}
+  /* 회로 그림: PA → [직렬 L, 병렬 C] × n → 안테나 */
+  function circuitSVG(st,refl){const n=st.length,x0=96,x1=540,w=(x1-x0)/n,y=46;let h=`<g stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 26v40l40-20z"/><path d="M60 46h${x0-60}"/><path d="M${x1} 46h46v-24M576 12l10 10 10-10"/></g>
+      <text x="40" y="86" class="ck-t" text-anchor="middle">GaN PA</text><text x="40" y="102" class="ck-t" text-anchor="middle" style="fill-opacity:.6">5 Ω</text>
+      <text x="586" y="70" class="ck-t" text-anchor="middle">안테나</text><text x="586" y="86" class="ck-t" text-anchor="middle" style="fill-opacity:.6">50 Ω</text>
+      <g style="stroke:var(--a3)" stroke-width="2" stroke-linecap="round" opacity="${(.15+.85*(1-refl)).toFixed(2)}"><path d="M606 6q8 12 0 24"/><path d="M617 0q12 18 0 36"/><path d="M628 -6q16 24 0 48"/></g>`;
+    st.forEach((_,k)=>{const a=x0+k*w,lx=a+w*.12,lw=Math.min(52,w*.42),cx=a+w*.78;
+      h+=`<path d="M${a} ${y}H${lx}" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`;
+      const turns=4,tw=lw/turns;let coil=`M${lx} ${y}`;for(let t=0;t<turns;t++)coil+=`c0 -10 ${tw} -10 ${tw} 0`;
+      h+=`<path d="${coil}" style="stroke:var(--a1)" stroke-width="2.4" stroke-linecap="round"/><path d="M${lx+lw} ${y}H${a+w}" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`;
+      h+=`<path d="M${cx} ${y}v10M${cx-11} ${y+10}h22M${cx-11} ${y+16}h22M${cx} ${y+16}v12M${cx-8} ${y+28}h16" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/><path d="M${cx-11} ${y+10}h22M${cx-11} ${y+16}h22" style="stroke:var(--c5)" stroke-width="2.6"/>`;
+      h+=`<text x="${lx+lw/2}" y="${y-14}" class="ck-t" text-anchor="middle" style="fill:var(--a1)">L${n>1?k+1:''}</text><text x="${cx+16}" y="${y+18}" class="ck-t" style="fill:var(--c5)">C${n>1?k+1:''}</text>`});
+    h+=`<path d="M78 30h54l-6-5m6 5-6 5" style="stroke:var(--a3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="105" y="22" class="ck-t" text-anchor="middle" style="fill:var(--a3)">출력</text>
+      <g opacity="${Math.min(1,refl*1.6).toFixed(2)}"><path d="M150 82H90l6-5m-6 5 6 5" stroke="#ff9b8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="120" y="102" class="ck-t" text-anchor="middle" style="fill:#ffb4a6">반사 ${Math.round(refl*100)}%</text></g>`;
+    $('mx-ck').innerHTML=h}
+  function smith(st,locus){const g=legs(st);let h=GRID('msc');
+    h+=`<circle cx="200" cy="200" r="56.9" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 5"/><text x="200" y="279" text-anchor="middle" class="sc-t" style="font-size:16px;fill-opacity:.6">반사 10% 원</text>`;
+    if(locus){const pts=[];for(let i=0;i<=60;i++)pts.push(XY(gam(zin(st,BAND[0]+i*(BAND[1]-BAND[0])/60))));
+      h+=`<path d="${P(pts)}" stroke="#fff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round" fill="none" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.5))"/>`;
+      const e0=pts[0],e1=pts[pts.length-1];h+=`<text x="${e0[0]+10}" y="${e0[1]+6}" class="sc-t" style="font-size:15px">2.0</text><text x="${e1[0]+10}" y="${e1[1]+6}" class="sc-t" style="font-size:15px">2.8 GHz</text>`}
+    const m=mag(gam(zin(st,F0)));
+    h+=legSVG(g.out)+`<circle cx="200" cy="200" r="15" stroke="#fff" stroke-width="${m<.1?4:2}" style="stroke:${m<.1?'var(--a3)':'#fff'}"/><circle cx="200" cy="200" r="3" fill="#fff"/><text x="222" y="190" class="sc-t">50 Ω</text>
+      <circle cx="${START[0]}" cy="${START[1]}" r="6.5" style="fill:var(--a2);stroke:#fff" stroke-width="1.5"/><text x="${START[0]+6}" y="${START[1]+32}" class="sc-t" style="font-size:17px">5 Ω</text>
+      ${locus?'':`<circle cx="${g.end[0]}" cy="${g.end[1]}" r="8" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)"/>`}`;
+    $('mx-sc').innerHTML=h}
+  function draw(){
+    if(mode===1){const l=+Ls.value,c=+Cs.value,st=[[l*1e-9,c*1e-12]],g=gam(zin(st,F0)),m=mag(g),pw=(1-m*m)*100,s=dB(g);
+      $('mx-lv').textContent=l.toFixed(2)+' nH';$('mx-cv').textContent=c.toFixed(2)+' pF';
+      smith(st,false);freqSVG(st,false);circuitSVG(st,m*m);
+      const pf=pw>=99.95?'100':pw>=99.5?pw.toFixed(1):String(Math.round(pw));
+      $('mx-lab').textContent='안테나로 가는 출력 (2.4 GHz)';$('mx-big').innerHTML=pf+'<small>%</small>';$('mx-bar').style.width=pw+'%';
+      $('mx-sub').innerHTML=`반사 S<sub>11</sub> <b>${s<-40?'< −40':s.toFixed(1).replace('-','−')}</b> dB · 반사되는 전력 <b>${(m*m*100).toFixed(m*m<.01?1:0)}%</b>`;
+      const ok=s<=-20,near=!ok&&s<=-10;mx.classList.toggle('ok',ok);mx.classList.toggle('near',near);$('mx-t2').classList.toggle('hint',ok);
+      $('mx-msg').innerHTML=ok?`정합 성공! 출력의 ${pf}%가 안테나로 가요. 그런데 이 정합, 2.4 GHz가 아닌 다른 주파수에서도 될까요? 아래 그래프를 보고 <b>② 단을 늘려 대역폭 넓히기</b>로 가 보세요.`
+        :near?'거의 다 왔어요! 반사 10% 원 안으로 들어왔어요. 조금만 더 가운데로.'
+        :(!l&&!c)?'지금은 출력의 67%가 반사돼 트랜지스터로 되돌아가요. L 손잡이부터 움직여 보세요.'
+        :!c?'L을 키우면 점이 원을 따라 위로 올라가요. 이제 C로 가운데까지 내려 보세요.'
+        :'주황 L은 "저항이 같은 원", 하늘색 C는 "컨덕턴스가 같은 원"을 따라 점을 옮겨요. 가운데 ◎가 목표!';
+    }else{const st=D[N];smith(st,true);const b=freqSVG(st,true);
+      let worst=-99;for(let i=0;i<=80;i++)worst=Math.max(worst,dB(gam(zin(st,BAND[0]+i*(BAND[1]-BAND[0])/80))));
+      const refl=Math.pow(10,worst/10);circuitSVG(st,refl);
+      $('mx-lab').textContent='−10 dB 대역폭 (반사 10% 이하인 주파수 폭)';$('mx-big').innerHTML=fmt(Math.round(b/1e6))+'<small>MHz</small>';$('mx-bar').style.width=Math.min(100,b/2e9*100)+'%';
+      $('mx-sub').innerHTML=`목표 대역 2.0–2.8 GHz에서 최대 반사 <b>${Math.round(refl*100)}%</b> · 최소 출력 <b>${Math.round(100-refl*100)}%</b>`;
+      const ok=worst<=-10;mx.classList.toggle('ok',ok);mx.classList.toggle('near',false);
+      $('mx-msg').innerHTML=N===1?'1단 정합은 2.4 GHz 근처에서만 잘 맞아요. 목표 대역 양 끝에서는 반사가 커져요(스미스 차트의 흰 곡선이 원 밖으로). <b>2단</b>을 눌러 보세요.'
+        :N===2?'5 Ω → 16 Ω → 50 Ω, 두 번에 나눠 천천히 바꾸니 대역폭이 약 3배! 목표 대역 최대 반사가 21% → 7%로 줄어 전체가 반사 10% 원 안에 들어왔어요.'
+        :'3단은 목표 대역 안 반사가 7% → 3%로 더 줄었지만, −10 dB 대역폭은 거의 그대로예요. 단을 늘릴수록 효과는 줄고 부품·손실·크기는 늘어요. 이 균형을 찾는 게 RF 회로 설계!';
+      document.querySelectorAll('#mx [data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N))}
+  }
+  function setMode(k){mode=k;mx.classList.toggle('m1',k===1);mx.classList.toggle('m2',k===2);$('mx-t1').setAttribute('aria-selected',k===1);$('mx-t2').setAttribute('aria-selected',k===2);draw()}
+  Ls.oninput=Cs.oninput=draw;
+  document.querySelectorAll('#mx [data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;draw()});
+  $('mx-t1').onclick=()=>setMode(1);$('mx-t2').onclick=()=>setMode(2);
   const RMx=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function go(tl,tc){if(RMx){L.value=tl;C.value=tc;return draw()}const l0=+L.value,c0=+C.value,t0=performance.now();
-    const f=t=>{const k=Math.min((t-t0)/1100,1),e=1-Math.pow(1-k,3);L.value=l0+(tl-l0)*e;C.value=c0+(tc-c0)*e;draw();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-  $('ml-ans').onclick=()=>go(...SOL);$('ml-rst').onclick=()=>go(0,0);
-  const setLC=(l,c)=>{L.value=l;C.value=c;draw()};
-  $('ml-open').onclick=()=>{box.classList.add('open');setLC(0,0);L.focus({preventScroll:true})};
-  $('ml-x').onclick=()=>{box.classList.remove('open');setLC(...SOL);$('ml-open').focus({preventScroll:true})};
-  setLC(...SOL);})();
+  function go(tl,tc){if(RMx){Ls.value=tl;Cs.value=tc;return draw()}const l0=+Ls.value,c0=+Cs.value,t0=performance.now();
+    const f=t=>{const k=Math.min((t-t0)/1100,1),e=1-Math.pow(1-k,3);Ls.value=l0+(tl-l0)*e;Cs.value=c0+(tc-c0)*e;draw();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+  $('mx-ans').onclick=()=>go(...SOL1);$('mx-rst').onclick=()=>go(0,0);
+  function open(){lastFocus=document.activeElement;mx.hidden=false;document.body.style.overflow='hidden';Ls.value=0;Cs.value=0;N=1;setMode(1);Ls.focus({preventScroll:true})}
+  function close(){mx.hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+  $('ml-open').onclick=open;$('mx-x').onclick=close;
+  mx.addEventListener('click',e=>{if(e.target===mx)close();if(e.target.closest('.mx-cta a'))close()});
+  addEventListener('keydown',e=>{if(!mx.hidden&&e.key==='Escape')close()});
+})();
 let counted=false;
 function countUp(){if(counted)return;counted=true;document.querySelectorAll('#stats b').forEach(b=>{const n=+b.textContent;if(RM||!n)return;const t0=performance.now();const f=t=>{const k=Math.min((t-t0)/1400,1);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const hdr=document.querySelector('.top');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>8),{passive:true});
