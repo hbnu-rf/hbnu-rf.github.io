@@ -353,6 +353,8 @@ def main():
     local = json.load(open(local_path, encoding='utf-8'))
     D = {}
     D['pubs'] = publications()
+    for x in D['pubs']:  # 수동 보정(예: 출판일이 사이트에 없는 저서)
+        x.update(ov.get('pub_fix', {}).get(x['t'], {}))
     D['projects'] = projects()
     D['news'], D['sem'] = home()
     D['sem'] = D['sem'] or ov.get('sem_fallback', [])
