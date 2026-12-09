@@ -291,6 +291,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0}
 .chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar.sub{margin-top:-10px}.bar.sub .chip{min-height:34px;font-size:14px}.bar.sub .lab{font-size:13px;color:var(--ink2);margin-right:4px}
 .bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 .pub{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
 .pub .y{font:700 16px var(--disp);color:var(--acc)}
@@ -303,6 +304,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
     <h2>연구 성과</h2>
     <p class="counts" style="margin-top:14px" id="pub-counts"></p>
     <div class="bar" id="pub-bar"></div>
+    <div class="bar sub" id="pub-bar2"></div>
     <div id="pub-list"></div>
   </div>
 </section>
@@ -530,10 +532,10 @@ $('alumni').innerHTML=grp.map(g=>`<p class="grp">${g}${g==='박사'?' 졸업':g=
 $('members').innerHTML=groups.map(g=>`<p class="grp">${g}</p><div class="mgrid">${MEMBERS.filter(m=>m[0]===g).map(m=>`<div class="mcard">${ava(`photos/members/${slug(m[2])}.jpg`,m[1].slice(-2),m[1])}<div><b>${esc(m[1])}</b> <span class="small muted">${esc(m[2])}</span><p>${esc(m[3])}</p><p>${esc(m[4])}</p>${pbtn(m[1])}</div></div>`).join('')}</div>`).join('');
 $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.title}</b><br>${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</div>`}).join('');
 {const c=(k,r)=>PUBS.filter(p=>p.k===k&&(!r||p.r===r)&&(k!=='j'||p.y)).length;
-$('pub-counts').innerHTML=`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국내 ${c('p','d')} · 국제 ${c('p','i')})</span><span>수상 <b>${c('a')}</b></span>`;}
+$('pub-counts').innerHTML=`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
 
 /* filters */
-const st={pk:'all',pf:'all',jf:'all'};
+const st={pk:'all',pf:'all',jf:'all',pr:'all'};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
 const pubRow=p=>`<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.r==='i'?' · 국제':p.r==='d'?' · 국내':''}</span></p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`;
@@ -547,8 +549,18 @@ const pjState=p=>p[0]>NOW?'soon':(p[1]>=NOW?'now':'done');
 function drawPubs(){
   chips('pub-bar','pk',[['all','전체 종류'],['j','저널'],['c','학회'],['p','특허'],['a','수상'],['ib','강연·저서'],['prep','준비 중'],'|',...profOpts.map(o=>[o[0],o[1],'pf'])]);
   const isPrep=p=>p.k==='j'&&!p.y;
-  const rows=PUBS.filter(p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf)));
-  $('pub-list').innerHTML=rows.length?rows.map(pubRow).join(''):'<p class="muted" style="padding:20px 0">해당 항목이 없습니다.</p>';
+  const base=PUBS.filter(p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf)));
+  /* 국제 · 국내 구분: 저널·학회·특허에 똑같이 적용 */
+  const regional='jcp'.includes(st.pk)&&st.pk.length===1;
+  const cnt=r=>base.filter(p=>r==='all'||p.r===r).length;
+  if(regional){chips('pub-bar2','pr',[['all',`국제 · 국내 전체 ${cnt('all')}`],['i',`국제 ${cnt('i')}`],['d',`국내 ${cnt('d')}`]]);$('pub-bar2').insertAdjacentHTML('afterbegin','<span class="lab">구분</span>')}
+  else{$('pub-bar2').innerHTML='';}
+  const rows=base.filter(p=>!regional||st.pr==='all'||p.r===st.pr);
+  const empty='<p class="muted" style="padding:20px 0">해당 항목이 없습니다.</p>';
+  const name={j:'저널',c:'학회',p:'특허'}[st.pk];
+  if(regional&&st.pr==='all'){
+    $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+g.map(pubRow).join(''):''}).join('')||empty;
+  }else $('pub-list').innerHTML=rows.length?rows.map(pubRow).join(''):empty;
 }
 function drawPj(){
   chips('pj-bar','jf',profOpts);
@@ -559,7 +571,7 @@ function drawPj(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
-  st[k]=v;k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
+  st[k]=v;if(k==='pk')st.pr='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
 
 function drawProf(k){
   const p=P[k];
