@@ -292,7 +292,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bar.sub{margin-top:-10px}.bar.sub:empty{display:none}
-.role{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;background:color-mix(in srgb,var(--c4) 16%,transparent);color:var(--ic3)}.role.c{background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a2)}.role.f.c{background:var(--a1);color:#2b1f14}.jq{font-size:12px;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:6px;margin-left:6px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--a1) 55%,transparent);color:var(--a2);cursor:help}.jq.q1{background:linear-gradient(135deg,var(--a3),var(--a1));border-color:transparent;color:#2b1f14}.jq.q3,.jq.q4{border-color:color-mix(in srgb,var(--ink2) 35%,transparent);color:var(--ink2)}.jq small{font-weight:600;opacity:.8;margin-left:3px}.bar.sub .sep{display:inline-block;width:1px;height:20px;background:color-mix(in srgb,var(--ink2) 30%,transparent);margin:0 6px;vertical-align:middle}
+.role{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;background:color-mix(in srgb,var(--c4) 16%,transparent);color:var(--ic3)}.role.c{background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a2)}.role.f.c{background:var(--a1);color:#2b1f14}.jq{font-size:12px;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:6px;margin-left:6px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--a1) 55%,transparent);color:var(--a2);cursor:help}.jq.q1{background:linear-gradient(135deg,var(--a3),var(--a1));border-color:transparent;color:#2b1f14}.jq small{font-weight:600;opacity:.8;margin-left:3px}.bar.sub .sep{display:inline-block;width:1px;height:20px;background:color-mix(in srgb,var(--ink2) 30%,transparent);margin:0 6px;vertical-align:middle}
 .bar.sub .chip{min-height:34px;font-size:14px}.bar.sub .lab{font-size:13px;color:var(--ink2);margin-right:4px}
 .bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 .pub{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
@@ -545,8 +545,8 @@ const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
 const roleOf=(p,k)=>{if(!'jc'.includes(p.k)||!RX[k])return null;const t=p.a.replace(/\s+and\s+/g,', ').split(/\s*,\s*/).filter(Boolean);const i=t.findIndex(x=>RX[k].test(x));if(i<0)return null;return {first:i===0,corr:/\*/.test(t[i])}};
 const roleTxt=r=>!r?'':r.first&&r.corr?'제1 · 교신저자':r.first?'제1저자':r.corr?'교신저자':'공동저자';
 const roleIs=(r,v)=>v==='all'||(r&&(v==='first'?r.first:v==='corr'?r.corr:!r.first&&!r.corr));
-/* JCR 사분위 태그: 국제 저널만. 출판 연도 JCR이 아직 없으면 최근 연도 기준 표시 */
-const jcrTag=p=>!p.q?'':`<span class="jq ${p.q.toLowerCase()}" title="JCR ${p.qy} JIF 사분위 (학술지가 속한 분야 중 최고 순위 기준)">JCR ${p.q}${p.qy!==p.y?`<small>· ${p.qy} 기준</small>`:''}</span>`;
+/* JCR 사분위 태그: 국제 저널 중 Q1·Q2만 표시. 출판 연도 JCR이 아직 없으면 최근 연도 기준 표시 */
+const jcrTag=p=>!p.q||p.q>'Q2'?'':`<span class="jq ${p.q.toLowerCase()}" title="JCR ${p.qy} JIF 사분위 (학술지가 속한 분야 중 최고 순위 기준)">JCR ${p.q}${p.qy!==p.y?`<small>· ${p.qy} 기준</small>`:''}</span>`;
 const pubRow=(p,rk)=>{const r=rk&&rk!=='all'?roleOf(p,rk):null;return `<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span>${jcrTag(p)}${r?`<span class="role${r.corr?' c':''}${r.first?' f':''}">${roleTxt(r)}</span>`:''}</p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`};
 const nm=k=>P[k]?P[k].ko:esc(k);
 const coOf=p=>[].concat(p[5]||[]);
