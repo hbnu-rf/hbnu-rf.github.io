@@ -206,7 +206,7 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 .prof .mono{width:200px;max-width:70%}
 .prof .info{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;width:100%}
 .prof .info .tags{justify-content:center}
-.prof .go{margin-top:auto}
+.prof .golinks{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}.prof .go.gs{color:var(--ic3)}
 .prof::after{content:"";position:absolute;inset:0 0 auto;height:150px;z-index:-1;background:radial-gradient(240px 140px at 50% 0,color-mix(in srgb,var(--c4) 16%,transparent),transparent),radial-gradient(160px 120px at 100% 0,color-mix(in srgb,var(--a1) 12%,transparent),transparent)}
 .prof{isolation:isolate}
 .prof h3{font-size:22px}
@@ -420,15 +420,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={
- dhlee:{ko:'이동호',en:'Dong-Ho Lee',ini:'DL',title:'교수',dept:'',mail:'dhlee@hanbat.ac.kr',tel:'042-821-1748',room:'N4-306',
+ dhlee:{ko:'이동호',en:'Dong-Ho Lee',ini:'DL',title:'교수',dept:'모바일융합공학과',gs:'https://scholar.google.com/citations?user=ahSi9zcAAAAJ&hl=ko',mail:'dhlee@hanbat.ac.kr',tel:'042-821-1748',room:'N4-306',
   interest:['RF 전력증폭기','마이크로파 모듈','초음파 응용','레이더 시스템'],
-  cv:[['2010–','국립한밭대학교 교수'],['2009–2010','Skyworks Solutions, PA·FEM 설계'],['2007–2009','Georgia Tech, Microwaves Applications Group'],['2007','KAIST 전기및전자공학 박사'],['2002','KAIST 석사'],['2000','KAIST 학사']]},
- ghjeong:{ko:'정광현',en:'Gwanghyeon Jeong',ini:'GJ',title:'부교수',dept:'반도체시스템공학과',mail:'gh.jeong@hanbat.ac.kr',tel:'042-828-8823',room:'N8-204-3',
+  cv:[['2010–','국립한밭대학교 교수'],['2009–2010','Skyworks Solutions, PA·FEM 설계'],['2007–2009','Georgia Tech, Microwaves Applications Group'],['2007','KAIST 전기 및 전자공학 박사'],['2002','KAIST 전기 및 전자공학 석사'],['2000','KAIST 전기 및 전자공학 학사']]},
+ ghjeong:{ko:'정광현',en:'Gwanghyeon Jeong',ini:'GJ',title:'부교수',dept:'반도체시스템공학과',gs:'https://scholar.google.com/citations?user=cKZYedQAAAAJ&hl=ko',mail:'gh.jeong@hanbat.ac.kr',tel:'042-828-8823',room:'N8-204-3',
   interest:['차세대 무선통신용 RF 회로·시스템','GaAs·GaN 전력증폭기','CMOS PA 선형화','RF 신호 기반 결함 진단'],
-  cv:[['2026–','국립한밭대학교 부교수'],['2024–2026','국립한밭대학교 조교수'],['2021–2024','한남대학교 조교수'],['2018–2021','국방과학연구소 연구원'],['2018','KAIST 전기및전자공학 박사'],['2014','KAIST 석사'],['2012','KAIST 학사']]},
- jhlee:{ko:'이재훈',en:'Jaehun Lee',ini:'JL',title:'조교수',dept:'반도체시스템공학과',mail:'jh.lee@hanbat.ac.kr',tel:'042-828-8826',room:'N8-204-4',
+  cv:[['2026–','국립한밭대학교 부교수'],['2024–2026','국립한밭대학교 조교수'],['2021–2024','한남대학교 조교수'],['2018–2021','국방과학연구소 연구원'],['2018','KAIST 전기 및 전자공학 박사'],['2014','KAIST 전기 및 전자공학 석사'],['2012','KAIST 전기 및 전자공학 학사']]},
+ jhlee:{ko:'이재훈',en:'Jaehun Lee',ini:'JL',title:'조교수',dept:'반도체시스템공학과',gs:'https://scholar.google.com/citations?user=NUBn3rMAAAAJ&hl=ko',mail:'jh.lee@hanbat.ac.kr',tel:'042-828-8826',room:'N8-204-4',
   interest:['6G·위성 탑재체용 GaAs·GaN MMIC','CMOS RF 송수신기','밀리미터파 IC'],
-  cv:[['2026–','국립한밭대학교 조교수'],['2013–2026','삼성전자 System LSI, 셀룰러·커넥티비티 RFIC, TRx1 파트장'],['2023','KAIST 전기및전자공학 박사'],['2013','KAIST 석사'],['2011','KAIST 학사']]}
+  cv:[['2026–','국립한밭대학교 조교수'],['2013–2026','삼성전자 System LSI, 셀룰러·커넥티비티 RFIC, TRx1 파트장'],['2023','KAIST 전기 및 전자공학 박사'],['2013','KAIST 전기 및 전자공학 석사'],['2011','KAIST 전기 및 전자공학 학사']]}
 };
 const ORDER=['dhlee','ghjeong','jhlee'];
 const RX={dhlee:/Dong[- ]?Ho Lee|이동호/i,ghjeong:/Gwang-?hyeon Jeong|정광현/i,jhlee:/Jae-?Hun Lee|이재훈/i};
@@ -508,7 +508,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.c
 {const l=document.querySelector('.logo img');if(l&&l.complete&&!l.naturalWidth)l.remove();}
 const ava=(src,ini,alt,style='',cls='')=>`<span class="mono ${cls}"${style?` style="${style}"`:''}><img src="${src}" alt="${esc(alt)}" loading="lazy"><span class="ini">${esc(ini)}</span></span>`;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-$('profs').innerHTML=ORDER.map(k=>{const p=P[k];return `<div class="prof">${ava(`photos/${k}.jpg`,p.ini,p.ko+' 교수')}<div class="info"><h3>${p.ko}<br><span class="muted" style="font-weight:500;font-size:16px">${p.en}</span></h3><p class="ttl">${p.title}${p.dept?' · '+p.dept:''}</p><div class="tags">${p.interest.map(i=>`<span>${esc(i)}</span>`).join('')}</div><p class="small muted" style="margin-top:8px">${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</p><a class="go" href="#${k}">교수 페이지 →</a></div></div>`}).join('');
+$('profs').innerHTML=ORDER.map(k=>{const p=P[k];return `<div class="prof">${ava(`photos/${k}.jpg`,p.ini,p.ko+' 교수')}<div class="info"><h3>${p.ko}<br><span class="muted" style="font-weight:500;font-size:16px">${p.en}</span></h3><p class="ttl">${p.title}${p.dept?' · '+p.dept:''}</p><div class="tags">${p.interest.map(i=>`<span>${esc(i)}</span>`).join('')}</div><p class="small muted" style="margin-top:8px">${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</p><div class="golinks"><a class="go" href="#${k}">교수 페이지 →</a><a class="go gs" href="${esc(p.gs)}" target="_blank" rel="noopener">Google Scholar ↗</a></div></div></div>`}).join('');
 const groups=[...new Set(MEMBERS.map(m=>m[0]))];
 /* 학생 이름 ↔ 논문 저자 표기 */
 const ALIAS={'허윤아':['Yunah Her','Yunah Heo'],'조성훈':['Seonghun Jo','Seong-hun Jo'],'안윤성':['Yun-seong An','Yunseong An'],'손민성':['Minsung Son','Min-sung Son'],'서강영':['Kangyeong Seo','Kang-yeong Seo'],
@@ -568,7 +568,7 @@ function drawProf(k){
   $('prof-page').innerHTML=`<a class="back" href="#faculty">← 교수진</a>
   <div class="pp" style="margin-top:12px"><aside>${ava(`photos/${k}.jpg`,p.ini,p.ko+' 교수','max-width:240px','portrait')}
    <h2 style="margin-top:14px">${p.ko}</h2><p class="muted">${p.en}</p><p style="margin-top:6px">${p.title}${p.dept?' · '+p.dept:''}</p>
-   <dl><dt>이메일</dt><dd><a href="mailto:${p.mail}">${p.mail}</a></dd><dt>전화</dt><dd>${p.tel}</dd><dt>연구실</dt><dd>${p.room}</dd></dl>
+   <dl><dt>이메일</dt><dd><a href="mailto:${p.mail}">${p.mail}</a></dd><dt>전화</dt><dd>${p.tel}</dd><dt>연구실</dt><dd>${p.room}</dd><dt>논문</dt><dd><a href="${esc(p.gs)}" target="_blank" rel="noopener">Google Scholar ↗</a></dd></dl>
    <div class="tags" style="margin-top:18px">${p.interest.map(i=>`<span>${esc(i)}</span>`).join('')}</div></aside>
   <div><h3>경력 · 학력</h3><ul class="cv" style="margin:10px 0 32px">${p.cv.map(c=>`<li><b>${c[0]}</b>${esc(c[1])}</li>`).join('')}</ul>
    <h3>최근 논문 · 특허</h3><div style="margin:6px 0 32px">${pubs.length?pubs.map(pubRow).join(''):'<p class="muted">추가 예정</p>'}</div>
