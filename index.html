@@ -276,6 +276,13 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 <style>
 .pp{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
 .pp aside{border-right:1px solid var(--line);padding-right:clamp(16px,3vw,40px)}
+.pp .plinks{display:flex;flex-direction:column;gap:10px;margin-top:20px;max-width:260px}
+.pp .plinks a{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:14px;text-decoration:none;font-weight:700;line-height:1.25;transition:transform .2s,box-shadow .2s}
+.pp .plinks a:hover{transform:translateY(-2px)}
+.pp .plinks a small{display:block;font-weight:500;font-size:12.5px;opacity:.75}
+.pp .plinks svg{width:26px;height:26px;flex:none}
+.pp .plinks .sch{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;box-shadow:0 10px 22px -14px var(--a2)}
+.pp .plinks .mine{border:1.5px solid var(--line);color:var(--ink);background:var(--soft)}
 .pp dl{margin:18px 0 0;font-size:15px}.pp dt{color:var(--ink2);font-size:13px;margin-top:12px}.pp dd{margin:0}
 .cv li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .cv b{font-family:var(--disp);font-weight:500;color:var(--acc);margin-right:8px;white-space:nowrap}
@@ -590,6 +597,7 @@ function drawPj(){
   const soon=g('soon'),now=g('now'),past=g('done');
   $('pj-list').innerHTML=(soon.length?`<p class="grp">진행 예정 · ${soon.length}</p>${pjTable(soon)}`:'')+`<p class="grp">진행 중 · ${now.length}</p>${pjTable(now)}<p class="grp">완료 · ${past.length}</p>${pjTable(past)}`;
 }
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pf]');if(a){Object.assign(st,{pk:'all',pf:a.dataset.pf,pr:'all',ro:'all',jq:'all'});if(location.hash==='#publications')drawPubs()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
   st[k]=v;if(k==='pk'){st.pr='all';st.jq='all'}if(k==='pr'&&v==='d')st.jq='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
@@ -601,7 +609,9 @@ function drawProf(k){
   $('prof-page').innerHTML=`<a class="back" href="#faculty">← 교수진</a>
   <div class="pp" style="margin-top:12px"><aside>${ava(`photos/${k}.jpg`,p.ini,p.ko+' 교수','max-width:240px','portrait')}
    <h2 style="margin-top:14px">${p.ko}</h2><p class="muted">${p.en}</p><p style="margin-top:6px">${p.title}${p.dept?' · '+p.dept:''}</p>
-   <dl><dt>이메일</dt><dd><a href="mailto:${p.mail}">${p.mail}</a></dd><dt>전화</dt><dd>${p.tel}</dd><dt>연구실</dt><dd>${p.room}</dd><dt>논문</dt><dd><a href="${esc(p.gs)}" target="_blank" rel="noopener">Google Scholar ↗</a></dd></dl>
+   <div class="plinks"><a class="sch" href="${esc(p.gs)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.7V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.3"/><path d="M22 9.5V15"/></svg><span>Google Scholar ↗<small>인용 · 전체 논문 목록</small></span></a>
+   <a class="mine" href="#publications" data-pf="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>연구실 성과에서 보기<small>저널 · 학회 · 특허 · 저자 역할</small></span></a></div>
+   <dl><dt>이메일</dt><dd><a href="mailto:${p.mail}">${p.mail}</a></dd><dt>전화</dt><dd>${p.tel}</dd><dt>연구실</dt><dd>${p.room}</dd></dl>
    <div class="tags" style="margin-top:18px">${p.interest.map(i=>`<span>${esc(i)}</span>`).join('')}</div></aside>
   <div><h3>경력 · 학력</h3><ul class="cv" style="margin:10px 0 32px">${p.cv.map(c=>`<li><b>${c[0]}</b>${esc(c[1])}</li>`).join('')}</ul>
    <h3>최근 논문 · 특허</h3><div style="margin:6px 0 32px">${pubs.length?pubs.map(x=>pubRow(x,k)).join(''):'<p class="muted">추가 예정</p>'}</div>
