@@ -292,7 +292,8 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bar.sub{margin-top:-10px}.bar.sub:empty{display:none}
-.role{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;background:color-mix(in srgb,var(--c4) 16%,transparent);color:var(--ic3)}.role.c{background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a2)}.role.f.c{background:var(--a1);color:#2b1f14}.bar.sub .chip{min-height:34px;font-size:14px}.bar.sub .lab{font-size:13px;color:var(--ink2);margin-right:4px}
+.role{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;background:color-mix(in srgb,var(--c4) 16%,transparent);color:var(--ic3)}.role.c{background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a2)}.role.f.c{background:var(--a1);color:#2b1f14}.jq{font-size:12px;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:6px;margin-left:6px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--a1) 55%,transparent);color:var(--a2);cursor:help}.jq.q1{background:linear-gradient(135deg,var(--a3),var(--a1));border-color:transparent;color:#2b1f14}.jq.q3,.jq.q4{border-color:color-mix(in srgb,var(--ink2) 35%,transparent);color:var(--ink2)}.jq small{font-weight:600;opacity:.8;margin-left:3px}.bar.sub .sep{display:inline-block;width:1px;height:20px;background:color-mix(in srgb,var(--ink2) 30%,transparent);margin:0 6px;vertical-align:middle}
+.bar.sub .chip{min-height:34px;font-size:14px}.bar.sub .lab{font-size:13px;color:var(--ink2);margin-right:4px}
 .bar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
 .pub{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
 .pub .y{font:700 16px var(--disp);color:var(--acc)}
@@ -537,14 +538,16 @@ $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.t
 $('pub-counts').innerHTML=`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
 
 /* filters */
-const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all'};
+const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all'};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
 /* 저자 역할: 맨 앞 = 제1저자, 이름 뒤 * = 교신저자, 그 밖 = 공동저자 (저널·국제학회만) */
 const roleOf=(p,k)=>{if(!'jc'.includes(p.k)||!RX[k])return null;const t=p.a.replace(/\s+and\s+/g,', ').split(/\s*,\s*/).filter(Boolean);const i=t.findIndex(x=>RX[k].test(x));if(i<0)return null;return {first:i===0,corr:/\*/.test(t[i])}};
 const roleTxt=r=>!r?'':r.first&&r.corr?'제1 · 교신저자':r.first?'제1저자':r.corr?'교신저자':'공동저자';
 const roleIs=(r,v)=>v==='all'||(r&&(v==='first'?r.first:v==='corr'?r.corr:!r.first&&!r.corr));
-const pubRow=(p,rk)=>{const r=rk&&rk!=='all'?roleOf(p,rk):null;return `<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span>${r?`<span class="role${r.corr?' c':''}${r.first?' f':''}">${roleTxt(r)}</span>`:''}</p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`};
+/* JCR 사분위 태그: 국제 저널만. 출판 연도 JCR이 아직 없으면 최근 연도 기준 표시 */
+const jcrTag=p=>!p.q?'':`<span class="jq ${p.q.toLowerCase()}" title="JCR ${p.qy} JIF 사분위 (학술지가 속한 분야 중 최고 순위 기준)">JCR ${p.q}${p.qy!==p.y?`<small>· ${p.qy} 기준</small>`:''}</span>`;
+const pubRow=(p,rk)=>{const r=rk&&rk!=='all'?roleOf(p,rk):null;return `<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span>${jcrTag(p)}${r?`<span class="role${r.corr?' c':''}${r.first?' f':''}">${roleTxt(r)}</span>`:''}</p><p class="a">${bold(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`};
 const nm=k=>P[k]?P[k].ko:esc(k);
 const coOf=p=>[].concat(p[5]||[]);
 const inPj=(p,k)=>p[4]===k||coOf(p).includes(k);
@@ -562,6 +565,11 @@ function drawPubs(){
   if(regional){chips('pub-bar2','pr',[['all',`국제 · 국내 전체 ${cnt('all')}`],['i',`국제 ${cnt('i')}`],['d',`국내 ${cnt('d')}`]]);$('pub-bar2').insertAdjacentHTML('afterbegin','<span class="lab">구분</span>')}
   else{$('pub-bar2').innerHTML='';}
   let rows=base.filter(p=>!regional||st.pr==='all'||p.r===st.pr);
+  /* JCR 사분위 필터: 저널 탭에서 국제 저널이 보일 때 */
+  if(st.pk==='j'&&st.pr!=='d'){const qn=v=>rows.filter(p=>p.q&&(v==='q1'?p.q==='Q1':p.q<='Q2')).length;
+    $('pub-bar2').insertAdjacentHTML('beforeend','<span class="sep"></span><span class="lab">JCR</span>'+[['all','전체'],['q1',`Q1 ${qn('q1')}`],['q2',`Q2 이상 ${qn('q2')}`]].map(o=>`<button class="chip" data-k="jq" data-v="${o[0]}" aria-pressed="${st.jq===o[0]}">${o[1]}</button>`).join(''));
+    if(st.jq!=='all')rows=rows.filter(p=>p.q&&(st.jq==='q1'?p.q==='Q1':p.q<='Q2'));
+  }else st.jq='all';
   /* 교수를 고르면 저자 역할로 나눠 보기 (저널·국제학회) */
   const roleOn=st.pf!=='all'&&['all','j','c'].includes(st.pk);
   if(roleOn){const rs=rows.filter(p=>'jc'.includes(p.k));const rc=v=>rs.filter(p=>roleIs(roleOf(p,st.pf),v)).length;
@@ -584,7 +592,7 @@ function drawPj(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
-  st[k]=v;if(k==='pk')st.pr='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
+  st[k]=v;if(k==='pk'){st.pr='all';st.jq='all'}if(k==='pr'&&v==='d')st.jq='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
 
 function drawProf(k){
   const p=P[k];

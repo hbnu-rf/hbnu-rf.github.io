@@ -345,6 +345,23 @@ def gallery(local, extra):
             out.append(ev)
     return out
 
+# ---------------------------------------------------------------- JCR 사분위
+def apply_jcr(pubs, table):
+    """국제 저널 논문에 JCR 사분위(q)와 기준 연도(qy)를 붙인다. table 은 overrides.json 의 jcr 목록."""
+    for x in pubs:
+        x.pop('q', None); x.pop('qy', None)
+        if x.get('k') != 'j' or x.get('r') != 'i' or not x.get('y') or not x.get('v'):
+            continue
+        name = re.sub(r'^in\s+', '', x['v'].split(', vol')[0].split(',')[0].strip(), flags=re.I).lower()
+        for j in table:
+            if re.search(j['match'], name):
+                ys = sorted(int(y) for y in j['q'])
+                y = x['y'] if str(x['y']) in j['q'] else max([v for v in ys if v <= x['y']] or [0])
+                if y:
+                    x['q'], x['qy'] = j['q'][str(y)], y
+                break
+    return pubs
+
 
 # ---------------------------------------------------------------- main
 def main():
@@ -355,6 +372,7 @@ def main():
     D['pubs'] = publications()
     for x in D['pubs']:  # 수동 보정(예: 출판일이 사이트에 없는 저서)
         x.update(ov.get('pub_fix', {}).get(x['t'], {}))
+    apply_jcr(D['pubs'], ov.get('jcr', []))
     D['projects'] = projects()
     D['news'], D['sem'] = home()
     D['sem'] = D['sem'] or ov.get('sem_fallback', [])
