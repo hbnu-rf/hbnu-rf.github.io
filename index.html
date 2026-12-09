@@ -89,17 +89,11 @@ html{scroll-padding-top:72px}
 .btn.pri:hover{box-shadow:0 12px 26px -10px var(--a2)}
 .smith{position:relative;align-self:stretch;margin-right:calc(-1 * max(5vw,16px))}
 .smith svg{position:absolute;top:50%;left:0;transform:translateY(-50%);width:min(640px,118%);height:auto;overflow:visible}
-.trace{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.6s .3s ease-out forwards;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--a1) 45%,transparent))}
+.trace{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.2s .2s cubic-bezier(.3,.6,.3,1) forwards;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--a1) 45%,transparent))}
 @keyframes draw{to{stroke-dashoffset:0}}
-/* 첫 화면: 궤적이 한 번 그려지며 점이 50Ω으로 들어가 정합되면, 물결이 한 번 퍼지고 멈춘다 */
-.ring{transform-box:view-box;transform-origin:206px 198px;animation:ring 2.6s ease-out 2.9s 1 both;opacity:0}
-.ring.r2{animation-delay:3.4s}.ring.r3{animation-delay:3.9s}
-.mover{offset-path:path('M92 262C70 190 120 120 196 112S318 160 306 222 232 300 182 276 138 204 178 176 262 170 262 214 220 254 198 236 186 206 206 198');offset-rotate:0deg;offset-distance:0%;animation:move 2.6s .3s ease-out forwards}@keyframes move{to{offset-distance:100%}}
-.arrive{animation:arrive .3s 2.85s backwards}@keyframes arrive{from{opacity:0}}
-.glow{opacity:0;animation:glow 4s ease-in-out 3s infinite}
-@keyframes glow{0%,100%{opacity:.12}50%{opacity:.4}}
+/* 첫 화면: 궤적이 1초 남짓 한 번 그려지고 멈춘다 (반복 움직임 없음) */
+.arrive{animation:arrive .4s 1.3s backwards}@keyframes arrive{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.trace{stroke-dashoffset:0}}
-@keyframes ring{0%{transform:scale(.05);opacity:.7}100%{transform:scale(1);opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr;min-height:0;padding-block:40px 0}.smith{height:300px;margin-inline:0}.smith svg{left:50%;transform:translate(-50%,-50%);width:360px}}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;z-index:2;margin-top:-54px;background:var(--bg);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -28px color-mix(in srgb,var(--c2) 55%,transparent)}
@@ -130,7 +124,7 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
       <svg viewBox="0 0 400 400" fill="none">
         <defs><clipPath id="uc"><circle cx="200" cy="200" r="180"/></clipPath>
         <radialGradient id="gl" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-        <circle class="ring" cx="200" cy="200" r="180" style="stroke:var(--c5)" stroke-width="1.5"/><circle class="ring r2" cx="200" cy="200" r="180" style="stroke:var(--c5)" stroke-width="1.5"/><circle class="ring r3" cx="200" cy="200" r="180" style="stroke:var(--a3)" stroke-width="1.2"/>
+        
         <g><circle cx="200" cy="200" r="194" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-dasharray="1 10.2"/><circle cx="200" cy="200" r="194" style="stroke:var(--a3)" stroke-opacity=".9" stroke-width="2" stroke-dasharray="60 1160"/></g>
         <circle cx="200" cy="200" r="180" fill="url(#gl)"/>
         <g stroke="#fff" stroke-opacity=".28" stroke-width="1" clip-path="url(#uc)">
@@ -142,8 +136,6 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
         <circle cx="200" cy="200" r="180" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
         <path class="trace" pathLength="900" d="M92 262C70 190 120 120 196 112S318 160 306 222 232 300 182 276 138 204 178 176 262 170 262 214 220 254 198 236 186 206 206 198" style="stroke:var(--acc)" stroke-width="3.2" stroke-linecap="round"/>
         <circle cx="92" cy="262" r="6" style="fill:var(--acc)"/><circle class="arrive" cx="206" cy="198" r="6" fill="#fff"/>
-        <circle class="glow" cx="206" cy="198" r="16" fill="#fff"/>
-        <circle class="mover" r="5" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)"/>
         <text x="64" y="290" fill="#fff" fill-opacity=".8" font-size="13" font-family="Space Grotesk">f₁</text>
         <text x="214" y="190" fill="#fff" fill-opacity=".9" font-size="13" font-family="Space Grotesk">50 Ω</text>
       </svg>
@@ -710,7 +702,6 @@ addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')lbCl
 
 /* fancy: 스크롤 등장, 숫자 카운트, 헤더 그림자 */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(RM)document.querySelectorAll('.mover').forEach(c=>c.remove());
 document.querySelectorAll('.view h2').forEach(h=>{if(!h.closest('#prof-page'))h.classList.add('k')});
 const io=RM||!('IntersectionObserver' in window)?null:new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
 function reveal(root){if(!io)return;root.querySelectorAll('.sec-head,.topic,.rs,.prof,.mcard,.list li,.pub,.agencies li,.cards div').forEach((el,i)=>{if(el.classList.contains('in'))return;el.classList.add('rv');el.style.transitionDelay=Math.min(i%6,5)*60+'ms';io.observe(el)})}
