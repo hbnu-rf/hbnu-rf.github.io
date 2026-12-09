@@ -454,7 +454,7 @@ footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underlin
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 .agencies{display:flex;flex-wrap:wrap;gap:10px}
 /* 지원 기관 로고: 흰 타일 위 회색 단색, 마우스를 올리면 원래 색 (터치 기기는 원래 색) */
-.aglogos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.aglogos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .aglogos li{display:flex;align-items:center;justify-content:center;height:84px;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
 .aglogos img{max-width:100%;max-height:44px;width:auto;height:auto;filter:grayscale(1) contrast(1.05);opacity:.72;transition:filter .25s,opacity .25s}
 .aglogos li:hover img,.aglogos li:focus-within img{filter:none;opacity:1}
@@ -558,7 +558,7 @@ const semLi=x=>{const past=x[1]<TODAY,now=x[0]<=TODAY&&!past;return `<li class="
 $('sem-list').innerHTML=SEM.filter(x=>x[1]>=TODAY).map(semLi).join('')||'<li class="muted">예정된 일정이 없습니다.</li>';
 $('home-sem').innerHTML=SEM.filter(x=>x[1]>=TODAY).slice(0,3).map(semLi).join('')||'<li class="muted">예정된 일정이 없습니다.</li>';
 /* 지원 기관: 로고(구글 사이트 '과제' 페이지에 올린 것) + 로고가 없는 과제 기관은 이름으로 */
-const AG=[['msit','과학기술정보통신부'],['moe','교육부'],['mss','중소벤처기업부','중소벤처기업부'],['motie','산업통상자원부'],['nrf','한국연구재단','NRF'],['iitp','정보통신기획평가원','IITP'],['kiat','한국산업기술진흥원','KIAT'],['nnfc','나노종합기술원','NNFC'],['ris','대전·세종·충남 지역혁신플랫폼','RIS'],['djtp','대전테크노파크','DJTP'],['wiset','한국여성과학기술인육성재단','한국여성과학기술인육성재단'],['kaurip','한국산학연협회','한국산학연협회'],['rfcore','RFcore','RFcore'],['telepix','Telepix','Telepix'],['inc','I&C Technology','I&C']];
+const AG=[['msit','과학기술정보통신부'],['moe','교육부'],['mss','중소벤처기업부','중소벤처기업부'],['motie','산업통상자원부'],['nrf','한국연구재단','NRF'],['iitp','정보통신기획평가원','IITP'],['kiat','한국산업기술진흥원','KIAT'],['nnfc','나노종합기술원','NNFC'],['ris','대전·세종·충남 지역혁신플랫폼','RIS'],['djtp','대전테크노파크','DJTP'],['riia','충북지역산업진흥원','RIIA'],['wiset','한국여성과학기술인육성재단','한국여성과학기술인육성재단'],['kaurip','한국산학연협회','한국산학연협회'],['rfcore','RFcore','RFcore'],['telepix','Telepix','Telepix'],['inc','I&C Technology','I&C']];
 $('aglogos').innerHTML=AG.map(([f,n])=>`<li title="${esc(n)}"><img src="assets/agencies/${f}.png" alt="${esc(n)}" loading="lazy" decoding="async"></li>`).join('');
 const agCovered=new Set(AG.map(a=>a[2]).filter(Boolean));
 $('agencies').innerHTML=[...new Set(PJ.map(p=>p[2]))].filter(a=>!agCovered.has(a)).map(a=>`<li>${esc(a)}</li>`).join('');
