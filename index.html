@@ -179,13 +179,18 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 .em{animation:em 1.2s ease-out infinite}@keyframes em{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
 .beam{transform-box:view-box;transform-origin:48px 54px;animation:sweep 3.2s ease-in-out infinite alternate}
 @keyframes sweep{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
-.wf{animation:wf 1.6s linear infinite;opacity:0}.wf.b{animation-delay:.8s}
+.wf{animation:wf 1.6s linear infinite;opacity:0}.wf.b{animation-delay:-.8s}
 @keyframes wf{0%{opacity:0;transform:translateY(0)}30%{opacity:.9}100%{opacity:0;transform:translateY(-20px)}}
 .snow{transform-box:view-box;transform-origin:22px 32px;animation:spin 14s linear infinite}
 .pulse{stroke-dasharray:3 5;animation:pulse .6s linear infinite}@keyframes pulse{to{stroke-dashoffset:-8}}
 .prec{transform-box:view-box;transform-origin:76px 32px;animation:prec 3.6s ease-in-out infinite}@keyframes prec{50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 .rad{transform-box:view-box;transform-origin:20px 32px;animation:rad 2.4s ease-out infinite;opacity:0}@keyframes rad{0%{transform:scale(.2);opacity:0}12%{opacity:1}70%{opacity:.5}100%{transform:scale(1.75);opacity:0}}
 .tgt{fill:var(--ic2);animation:em 1.2s ease-out infinite}
+/* 연구 분야 그림: 평소에는 정지, 마우스를 올리거나(키보드 포커스) 휴대폰에서 처음 보일 때만 움직임.
+   음수 지연으로 정지 상태에서도 보기 좋은 장면(빔 가운데, 파동 여러 겹)이 보이게 함 */
+.em,.tgt{animation-delay:-.5s}.beam{animation-delay:-1.6s}
+.topic svg *,.rs svg *{animation-play-state:paused}
+.topic:hover svg *,.topic:focus-within svg *,.topic.play svg *,.rs:hover svg *,.rs:focus-within svg *,.rs.play svg *{animation-play-state:running}
 @media(max-width:720px){.rs{grid-template-columns:1fr}}
 </style>
 <section class="view" data-view="research" hidden>
@@ -490,7 +495,7 @@ const icCryo=k=>ic(`<rect class="i1" x="6" y="16" width="32" height="32" rx="4"/
 <text x="62" y="62" class="lb">Qubit</text>`);
 /* 4. RF 시스템: 소스에서 전파가 퍼져 나감 */
 const icRad=k=>ic(`<rect class="i1" x="4" y="22" width="12" height="20" rx="3"/><path class="i1" d="M16 32h4"/>
-${[0,1,2,3].map(n=>`<path class="rad i${n%2?3:2}" style="animation-delay:${n*.6}s" stroke-width="2" vector-effect="non-scaling-stroke" d="M45.7 1.4A40 40 0 0 1 45.7 62.6"/>`).join('')}
+${[0,1,2,3].map(n=>`<path class="rad i${n%2?3:2}" style="animation-delay:${-(n*.6+.3)}s" stroke-width="2" vector-effect="non-scaling-stroke" d="M45.7 1.4A40 40 0 0 1 45.7 62.6"/>`).join('')}
 <circle class="tgt i2" cx="88" cy="32" r="3.2"/>`);
 const TOPICS=[
  {t:'RF 전력증폭기 · 프런트엔드 MMIC',s:'GaAs pHEMT와 GaN 공정으로 송신단 전력증폭기(PA)와 수신단 저잡음증폭기(LNA), 스위치, 리미터를 설계하고 측정합니다.',tags:['GaAs','GaN','X-band','PA','LNA','Limiter'],by:['dhlee','ghjeong','jhlee'],
@@ -705,6 +710,9 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.view h2').forEach(h=>{if(!h.closest('#prof-page'))h.classList.add('k')});
 const io=RM||!('IntersectionObserver' in window)?null:new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
 function reveal(root){if(!io)return;root.querySelectorAll('.sec-head,.topic,.rs,.prof,.mcard,.list li,.pub,.agencies li,.cards div').forEach((el,i)=>{if(el.classList.contains('in'))return;el.classList.add('rv');el.style.transitionDelay=Math.min(i%6,5)*60+'ms';io.observe(el)})}
+/* 터치 기기(마우스 없음): 연구 분야 그림이 화면에 처음 보이면 4초만 움직이고 멈춤 */
+if(!RM&&matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){const po=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const t=en.target;t.classList.add('play');setTimeout(()=>t.classList.remove('play'),4000);po.unobserve(t)}}),{threshold:[.6]});
+  const watch=()=>document.querySelectorAll('.topic,.rs').forEach(t=>po.observe(t));watch();}
 let counted=false;
 function countUp(){if(counted)return;counted=true;document.querySelectorAll('#stats b').forEach(b=>{const n=+b.textContent;if(RM||!n)return;const t0=performance.now();const f=t=>{const k=Math.min((t-t0)/1400,1);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const hdr=document.querySelector('.top');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>8),{passive:true});
