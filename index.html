@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-pal="copper">
+<html lang="ko" data-pal="bronze">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,6 +22,7 @@
 :root[data-pal=sky]{--c1:#0a3f8c;--c2:#06204f;--c3:#041533;--c4:#2e7cf0;--c5:#9fd0ff;--a1:#38bdf8;--a2:#0277b5;--a3:#c6ecff}
 :root[data-pal=bright]{--c1:#1b5fc4;--c2:#0f45a0;--c3:#0a2f73;--c4:#4f9bff;--c5:#c2dcff;--a1:#ff7a59;--a2:#e04e2c;--a3:#ffc1ad}
 :root[data-pal=mint]{--c1:#0d2f5e;--c2:#081d3d;--c3:#040f22;--c4:#2f6fe0;--c5:#9cc3ff;--a1:#2dd4a7;--a2:#05876a;--a3:#a8f0da}
+:root[data-pal=bronze]{--c1:#34414c;--c2:#27313a;--c3:#1b2228;--c4:#7c9bb2;--c5:#ccdae4;--a1:#d79f6c;--a2:#a06a3c;--a3:#f3d9be;--bg:light-dark(#f7f6f3,color-mix(in srgb,var(--c3) 70%,#05080f));--ink:light-dark(#2a2f34,#e6e9ec);--ink2:light-dark(#626a71,#a9b1b8)}
 :root[data-pal=copper]{--c1:#26343f;--c2:#172028;--c3:#0b1014;--c4:#4b8db5;--c5:#a9cde3;--a1:#e0904a;--a2:#b0601f;--a3:#f3c590}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -57,7 +58,7 @@ html{scroll-padding-top:72px}
 .nav a{flex:none;text-decoration:none;padding:10px 13px;border-radius:10px;font-size:15px;color:rgba(255,255,255,.72);min-height:44px;display:flex;align-items:center;position:relative;transition:color .2s,background .2s}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav a[aria-current]{color:#fff;font-weight:700}
-.nav a[aria-current]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:0 0 10px var(--a1)}
+.nav a[aria-current]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:none}
 @media(max-width:760px){.nav{margin-left:0;width:100%;margin-bottom:4px}}
 </style>
 <header class="top"><div class="wrap">
@@ -84,11 +85,11 @@ html{scroll-padding-top:72px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
-.btn.pri{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff;box-shadow:0 10px 28px -8px color-mix(in srgb,var(--a1) 75%,transparent)}
-.btn.pri:hover{box-shadow:0 14px 34px -8px color-mix(in srgb,var(--a1) 95%,transparent)}
+.btn.pri{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));border-color:transparent;color:#2b1f14;box-shadow:0 8px 20px -10px var(--a2)}
+.btn.pri:hover{box-shadow:0 12px 26px -10px var(--a2)}
 .smith{position:relative;align-self:stretch;margin-right:calc(-1 * max(5vw,16px))}
 .smith svg{position:absolute;top:50%;left:0;transform:translateY(-50%);width:min(640px,118%);height:auto;overflow:visible}
-.trace{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.6s .3s ease-out forwards;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--a1) 90%,transparent))}
+.trace{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.6s .3s ease-out forwards;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--a1) 45%,transparent))}
 @keyframes draw{to{stroke-dashoffset:0}}
 .ring{transform-box:view-box;transform-origin:200px 200px;animation:ring 4.5s ease-out infinite;opacity:0}
 .ring.r2{animation-delay:1.5s}.ring.r3{animation-delay:3s}
@@ -603,7 +604,7 @@ let counted=false;
 function countUp(){if(counted)return;counted=true;document.querySelectorAll('#stats b').forEach(b=>{const n=+b.textContent;if(RM||!n)return;const t0=performance.now();const f=t=>{const k=Math.min((t-t0)/1400,1);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const hdr=document.querySelector('.top');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>8),{passive:true});
 
-document.documentElement.dataset.pal='copper';
+document.documentElement.dataset.pal='bronze';
 /* router */
 const VIEWS=['home','research','faculty','people','publications','projects','news','gallery','contact'];
 function route(){
