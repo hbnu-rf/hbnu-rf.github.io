@@ -106,8 +106,20 @@ html{scroll-padding-top:72px}
 .ml-btn button:hover{background:rgba(255,255,255,.16)}
 .mlab-ck{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
 #ml-wv,#ml-fw,#ml-rf,#ml-rft{transition:opacity .15s}
+/* 평소(닫힘): 정합된 궤적이 그려진 스미스 차트 + '직접 해보기' 버튼만. 누르면 체험 카드가 펼쳐짐 */
+.mlab:not(.open){background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.mlab:not(.open) .mlab-h,.mlab:not(.open) .mlab-r,.mlab:not(.open) .mlab-ck{display:none}
+.mlab:not(.open) .mlab-g{grid-template-columns:1fr;margin:0}
+.mlab:not(.open) .mlab-sc{max-width:430px;margin:0 auto}
+.mlab.open .ml-open,.mlab:not(.open) .m10{display:none}
+.mlab.open{animation:mlin .35s ease-out}@keyframes mlin{from{opacity:.3;transform:scale(.97)}}
+.ml-open{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 0;min-height:48px;padding:8px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);backdrop-filter:blur(6px);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .2s,transform .2s}
+.ml-open small{font-weight:500;font-size:12.5px;opacity:.8}
+.ml-open:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+#ml-x{float:right;width:34px;height:34px;margin:-6px -8px 0 8px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:15px;cursor:pointer}
+#ml-x:hover{background:rgba(255,255,255,.16)}
 @media(min-width:761px){.hero .wrap{padding-top:44px}}
-@media(max-width:760px){.mlab{margin-bottom:96px}.mlab-g{grid-template-columns:1fr}.mlab-sc{max-width:300px;margin:0 auto}}
+@media(max-width:760px){.mlab{margin-bottom:96px}.mlab:not(.open){margin-bottom:84px}.mlab:not(.open) .mlab-sc{max-width:300px}.mlab-g{grid-template-columns:1fr}.mlab-sc{max-width:300px;margin:0 auto}}
 .hero .lead{font-size:18px;margin-top:22px;max-width:34em;opacity:.95}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);transition:transform .2s,box-shadow .2s,background .2s}
@@ -141,7 +153,7 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
       <div class="cta"><a class="btn pri" href="#contact">대학원·학부연구생 모집</a><a class="btn" href="#research">연구 분야 보기</a></div>
     </div>
     <div class="mlab" id="mlab">
-      <div class="mlab-h"><b>직접 해보기 · 임피던스 정합</b><p>안테나(15 − j20 Ω)를 50 Ω 회로에 바로 연결하면 전력 일부가 되돌아와요. <b>L</b>과 <b>C</b> 손잡이를 움직여 흰 점을 가운데 <span class="tgt-ic">◎</span>로 보내 보세요.</p></div>
+      <div class="mlab-h"><button id="ml-x" type="button" aria-label="체험 닫기">✕</button><b>직접 해보기 · 임피던스 정합</b><p>안테나(15 − j20 Ω)를 50 Ω 회로에 바로 연결하면 전력 일부가 되돌아와요. <b>L</b>과 <b>C</b> 손잡이를 움직여 흰 점을 가운데 <span class="tgt-ic">◎</span>로 보내 보세요.</p></div>
       <div class="mlab-g">
         <svg class="mlab-sc" viewBox="0 0 400 400" fill="none" role="img" aria-label="스미스 차트: 현재 입력 임피던스 위치">
           <defs><clipPath id="uc"><circle cx="200" cy="200" r="180"/></clipPath>
@@ -154,8 +166,8 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
             <line x1="20" y1="200" x2="380" y2="200"/>
           </g>
           <circle cx="200" cy="200" r="180" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
-          <circle cx="200" cy="200" r="56.9" stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 5"/>
-          <text x="200" y="132" text-anchor="middle" class="sc-t" fill-opacity=".55" style="font-size:17px">−10 dB</text>
+          <circle class="m10" cx="200" cy="200" r="56.9" stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 5"/>
+          <text x="200" y="132" text-anchor="middle" class="sc-t m10" fill-opacity=".55" style="font-size:17px">−10 dB</text>
           <circle id="ml-goal" cx="200" cy="200" r="16" stroke="#fff" stroke-width="2" stroke-opacity=".8"/><circle cx="200" cy="200" r="3" fill="#fff"/>
           <text x="222" y="190" class="sc-t">50 Ω</text>
           <path id="ml-p1" style="stroke:var(--a1)" stroke-width="3.2" stroke-linecap="round"/>
@@ -175,6 +187,7 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
           <div class="ml-btn"><button id="ml-ans" type="button">정답 보기</button><button id="ml-rst" type="button">처음으로</button></div>
         </div>
       </div>
+      <button id="ml-open" class="ml-open" type="button" aria-controls="mlab">▶ 직접 해보기<small>L·C로 임피던스를 50 Ω에 맞춰 보세요</small></button>
       <svg class="mlab-ck" viewBox="0 0 560 92" fill="none" aria-hidden="true">
         <g stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="34" cy="40" r="15"/><path d="M26 40q4-8 8 0t8 0"/><path d="M34 55v14M26 69h16M29 73h10"/>
@@ -794,7 +807,10 @@ if(!RM&&matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){co
   function go(tl,tc){if(RMx){L.value=tl;C.value=tc;return draw()}const l0=+L.value,c0=+C.value,t0=performance.now();
     const f=t=>{const k=Math.min((t-t0)/1100,1),e=1-Math.pow(1-k,3);L.value=l0+(tl-l0)*e;C.value=c0+(tc-c0)*e;draw();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   $('ml-ans').onclick=()=>go(...SOL);$('ml-rst').onclick=()=>go(0,0);
-  draw();})();
+  const setLC=(l,c)=>{L.value=l;C.value=c;draw()};
+  $('ml-open').onclick=()=>{box.classList.add('open');setLC(0,0);L.focus({preventScroll:true})};
+  $('ml-x').onclick=()=>{box.classList.remove('open');setLC(...SOL);$('ml-open').focus({preventScroll:true})};
+  setLC(...SOL);})();
 let counted=false;
 function countUp(){if(counted)return;counted=true;document.querySelectorAll('#stats b').forEach(b=>{const n=+b.textContent;if(RM||!n)return;const t0=performance.now();const f=t=>{const k=Math.min((t-t0)/1400,1);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const hdr=document.querySelector('.top');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>8),{passive:true});
