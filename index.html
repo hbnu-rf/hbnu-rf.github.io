@@ -78,15 +78,16 @@ html{scroll-padding-top:72px}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav a[aria-current]{color:#fff;font-weight:700}
 .nav a[aria-current]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:none}
-/* 휴대폰: 메뉴 9개가 모두 보이도록 3칸 × 3줄 */
-@media(max-width:760px){.nav{margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;overflow:visible}
-.nav a{justify-content:center;padding:6px 2px;min-height:40px;font-size:14.5px;white-space:nowrap}
+/* 휴대폰: 메뉴 10개가 모두 보이도록 5칸 × 2줄 */
+@media(max-width:760px){.nav{margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible}
+.nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:13.5px;letter-spacing:-.01em;white-space:nowrap}
+@media(max-width:380px){.nav a{font-size:12.5px}}
 .nav a[aria-current]::after{left:22%;right:22%;bottom:3px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#home" aria-label="HBNU-RF Lab 홈"><i aria-hidden="true"></i><img src="assets/logo-light.png" alt=""><span class="t">HBNU-RF Lab</span></a>
   <nav class="nav" aria-label="주 메뉴">
-    <a href="#home">Home</a><a href="#research">Research</a><a href="#faculty">Faculty</a><a href="#people">Members</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+    <a href="#home">Home</a><a href="#research">Research</a><a href="#chips">Chips</a><a href="#faculty">Faculty</a><a href="#people">Members</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
   </nav>
 </div></header>
 
@@ -171,6 +172,11 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
     <div class="sec-head"><h2>Research Areas</h2><a class="more" href="#research">자세히 →</a></div>
     <div class="topics" id="home-topics"></div>
   </div>
+  <div class="wrap band" style="padding-top:0" id="home-chip-band">
+    <div class="sec-head"><h2>Chip Gallery</h2><a class="more" href="#chips">전체 보기 →</a></div>
+    <p class="muted" style="margin:10px 0 18px">설계하고 제작한 칩과 모듈 <b id="hc-n"></b>개를 사진과 사양으로 볼 수 있습니다.</p>
+    <div class="hchips" id="home-chips"></div>
+  </div>
   <div class="wrap band" style="padding-top:0">
     <div class="two">
       <div><div class="sec-head"><h2>Recent Publications</h2><a class="more" href="#publications">전체 성과 →</a></div><ul class="list" id="home-pubs"></ul></div>
@@ -224,7 +230,9 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
     <p class="muted" style="margin-top:12px;max-width:44em">세 교수의 전문 분야가 하나의 RF 시스템으로 이어집니다. 소자 공정(GaAs·GaN·CMOS)에서 회로, 모듈, 응용 시스템까지 학생이 한 연구실 안에서 경험할 수 있도록 구성했습니다.</p>
     <div id="research-list" style="margin-top:28px"></div>
   </div>
-  <div class="wrap band" id="chips">
+</section>
+<section class="view" data-view="chips" hidden>
+  <div class="wrap band" id="chip-sec">
     <h2>Chip Gallery</h2>
     <p class="muted" style="margin-top:12px;max-width:44em">교수진이 설계해 제작하고 논문으로 발표한 칩과 모듈입니다. 사진을 누르면 크게 볼 수 있고, 논문 제목을 누르면 원문 페이지가 열립니다.</p>
     <div class="bar" id="chip-bar"></div>
@@ -234,7 +242,14 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
   </div>
   <div class="cz" id="cz" hidden role="dialog" aria-modal="true" aria-label="칩 사진 크게 보기"><button class="cz-x" id="cz-x" aria-label="닫기">×</button><figure><img id="cz-img" alt=""><figcaption id="cz-t"></figcaption></figure></div>
 </section>
+
 <style>
+.hchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);color:inherit;text-decoration:none;transition:transform .3s,box-shadow .3s,border-color .3s}
+.hc:hover{transform:translateY(-3px);border-color:var(--c4);box-shadow:0 16px 30px -20px color-mix(in srgb,var(--c1) 60%,transparent)}
+.hc .im{height:150px;padding:8px;background:var(--lt,#eceae5) var(--dk,#202329)}.hc img{width:100%;height:100%;object-fit:contain;display:block}
+.hc span{padding:10px 12px 12px;font-size:14.5px;font-weight:600;line-height:1.35}.hc small{display:block;font-weight:500;color:var(--ink2);font-size:12.5px;margin-top:3px}
+@media(max-width:760px){.hchips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hc .im{height:110px}.hc span{font-size:13.5px}}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
 .ck{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);transition:transform .3s,box-shadow .3s,border-color .3s}
 .ck:hover{transform:translateY(-3px);border-color:var(--c4);box-shadow:0 18px 34px -22px color-mix(in srgb,var(--c1) 60%,transparent)}
@@ -540,7 +555,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 </style>
 <footer><div class="wrap">
   <div><b>HBNU-RF Lab</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>© 2026 HBNU-RF Lab</div>
-  <nav aria-label="바닥 메뉴"><a href="#research">Research</a><a href="#faculty">Faculty</a><a href="#people">Members</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="바닥 메뉴"><a href="#research">Research</a><a href="#chips">Chips</a><a href="#faculty">Faculty</a><a href="#people">Members</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
 </div></footer>
 
 <script src="data.js"></script>
@@ -865,20 +880,22 @@ addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')lbCl
 
 /* 칩 갤러리 (chips.js) */
 const CH=window.CHIPS||[],CK={n:12};st.cc='all';st.cp='all';
-const CCAT={pa:'PA',lna:'LNA · 리미터',bf:'빔포밍 · 위상 천이기',trx:'송수신 회로',sens:'센서',mod:'모듈'};
+const CCAT={pa:'PA',lna:'LNA · Limiter',bf:'Beamforming · Phase Shifter',trx:'Transceiver',sens:'Sensor',mod:'Module'};
 function drawChips(){
-  if(!CH.length){$('chips').hidden=true;return}
+  if(!CH.length){$('chip-sec').hidden=true;return}
   const byP=c=>st.cp==='all'||c.pf.includes(st.cp);
   const cn=k=>CH.filter(c=>(k==='all'||c.c===k)&&byP(c)).length;
-  $('chip-bar').innerHTML=[['all','전체'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>c.c===k)).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
+  $('chip-bar').innerHTML=[['all','All'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>c.c===k)).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
   $('chip-bar2').innerHTML='<span class="lab">교수</span>'+[['all','전체'],...Object.keys(P).map(k=>[k,P[k].ko])].map(([k,t])=>`<button class="chip" data-k="cp" data-v="${k}" aria-pressed="${st.cp===k}">${t}</button>`).join('');
   const L=CH.filter(c=>(st.cc==='all'||c.c===st.cc)&&byP(c));
   $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}</span></button>
-  <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>크기 '+esc(c.s):''}</p>
+  <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>Size '+esc(c.s):''}</p>
   <p class="src">${c.y} · ${esc(c.v)}<br>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} ↗</a>`:esc(c.t)}<span class="pfs">${c.pf.map(k=>`<span>${P[k].ko}</span>`).join('')}</span></p></div></article>`}).join('')||'<p class="muted">해당하는 칩이 없습니다.</p>';
   $('chip-more').hidden=L.length<=CK.n;$('chip-more').textContent=`더 보기 (${L.length-CK.n}개 남음)`;
   reveal($('chip-grid'));
 }
+/* 첫 화면: 최근 칩 4개 */
+if(CH.length){$('hc-n').textContent=CH.length;$('home-chips').innerHTML=CH.slice(0,4).map(c=>`<a class="hc" href="#chips"><span class="im"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}else $('home-chip-band').hidden=true;
 $('chip-more').onclick=e=>{e.stopPropagation();CK.n+=12;drawChips()};
 let czFrom=null;
 function czOpen(i){const c=CH[i];czFrom=document.activeElement;$('cz-img').src=c.img;$('cz-img').alt=c.n+' 칩 사진';
@@ -938,7 +955,7 @@ const hdr=document.querySelector('.top');addEventListener('scroll',()=>hdr.class
 
 document.documentElement.dataset.pal='bronze';
 /* router */
-const VIEWS=['home','research','faculty','people','publications','projects','news','gallery','contact'];
+const VIEWS=['home','research','chips','faculty','people','publications','projects','news','gallery','contact'];
 function route(){
   const [h,sub]=(location.hash.slice(1)||'home').split('/');
   const isProf=ORDER.includes(h), v=isProf?'prof':(VIEWS.includes(h)?h:'home');
@@ -948,7 +965,7 @@ function route(){
   if(v==='publications')drawPubs();
   if(v==='projects')drawPj();
   if(v==='gallery')drawGal();
-  if(v==='research')drawChips();
+  if(v==='chips')drawChips();
   if(v!=='gallery'&&!$('lb').hidden)lbClose();
   if(v==='home')countUp();
   window.scrollTo(0,0);
