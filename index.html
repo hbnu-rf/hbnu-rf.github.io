@@ -304,6 +304,9 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .rp-tools button{min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .rp-tools button.on{background:var(--c2);color:#fff;border-color:var(--c2)}
 .rp-tools .pri{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;border-color:transparent}
+.per-rng{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:700}
+.per-rng select{min-height:36px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;font-size:14px}
+@media(max-width:600px){.per-rng{margin-left:0}}
 .rp-per{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 22px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
 .rp-per .lab{font-weight:700;margin-right:4px}
 .rp-per button{min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
@@ -355,6 +358,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
     <h2>연구 성과</h2>
     <p class="counts" style="margin-top:14px" id="pub-counts"></p>
     <div class="bar" id="pub-bar"></div>
+    <div class="bar sub" id="pub-per"></div>
     <div class="bar sub" id="pub-bar2"></div>
     <div class="bar sub" id="pub-bar3"></div>
     <div id="pub-list"></div>
@@ -599,11 +603,9 @@ addEventListener('keydown',e=>{if(!$('pm').hidden&&e.key==='Escape')pmClose()});
 $('alumni').innerHTML=grp.map(g=>`<p class="grp">${g}${g==='박사'?' 졸업':g==='석사'?' 졸업':' 졸업'}</p><div class="alu">${AL.filter(a=>a[0]===g).map(a=>`<div><span class="yr">${a[1]}</span><div><b>${esc(a[2])}</b> <span class="small muted">${esc(a[3])}</span><p>${esc(a[4])} ${esc(a[5])}</p>${pbtn(a[2])}</div></div>`).join('')}</div>`).join('');}
 $('members').innerHTML=groups.map(g=>`<p class="grp">${g}</p><div class="mgrid">${MEMBERS.filter(m=>m[0]===g).map(m=>`<div class="mcard">${ava(`photos/members/${slug(m[2])}.jpg`,m[1].slice(-2),m[1])}<div><b>${esc(m[1])}</b> <span class="small muted">${esc(m[2])}</span><p>${esc(m[3])}</p><p>${esc(m[4])}</p>${pbtn(m[1])}</div></div>`).join('')}</div>`).join('');
 $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.title}</b><br>${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</div>`}).join('');
-{const c=(k,r)=>PUBS.filter(p=>p.k===k&&(!r||p.r===r)&&(k!=='j'||p.y)).length;
-$('pub-counts').innerHTML=`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
 
 /* filters */
-const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all'};
+const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all',ya:null,yb:null};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
 /* 저자 역할: 맨 앞 = 제1저자, 이름 뒤 * = 교신저자, 그 밖 = 공동저자 (저널·국제학회만) */
@@ -623,7 +625,17 @@ const pjState=p=>p[0]>NOW?'soon':(p[1]>=NOW?'now':'done');
 function drawPubs(){
   chips('pub-bar','pk',[['all','전체 종류'],['j','저널'],['c','국제학회'],['p','특허'],['a','수상'],['ib','강연·저서'],['prep','준비 중'],'|',...profOpts.map(o=>[o[0],o[1],'pf'])]);
   const isPrep=p=>p.k==='j'&&!p.y;
-  const base=PUBS.filter(p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf)));
+  /* 기간: 전체 또는 시작·끝 연도 (준비 중 논문은 기간과 무관) */
+  const Y=new Date().getFullYear(),YMIN=Math.min(...PUBS.filter(p=>p.y).map(p=>p.y));
+  const ya=st.ya??YMIN,yb=st.yb??Y,allP=st.ya==null&&st.yb==null;
+  const inP=p=>allP||(p.y>=ya&&p.y<=yb);
+  const pre=allP?'all':yb===Y?[3,5,10].find(n=>ya===Y-n+1):null;
+  const yo=v=>{let h='';for(let y=Y;y>=YMIN;y--)h+=`<option value="${y}"${y===v?' selected':''}>${y}년</option>`;return h};
+  if(st.pk==='prep')$('pub-per').innerHTML='';
+  else $('pub-per').innerHTML=`<span class="lab">기간</span>${[['all','전체 기간'],[3,'최근 3년'],[5,'최근 5년'],[10,'최근 10년']].map(([v,t])=>`<button class="chip" data-per="${v}" aria-pressed="${pre===v}">${t}</button>`).join('')}<span class="per-rng"><select id="pp-a" aria-label="시작 연도">${yo(ya)}</select> ~ <select id="pp-b" aria-label="끝 연도">${yo(yb)}</select></span>`;
+  {const c=(k,r)=>PUBS.filter(p=>p.k===k&&(!r||p.r===r)&&p.y&&inP(p)&&(st.pf==='all'||who(p.a).includes(st.pf))).length;
+   $('pub-counts').innerHTML=(allP?'':`<span class="muted">${ya===yb?ya+'년':ya+'–'+yb+'년'}</span>`)+`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
+  const base=PUBS.filter(p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&inP(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf)));
   /* 국제 · 국내 구분: 저널·특허에 적용 (학회는 국제학회만 싣는다) */
   const regional=(st.pk==='j'||st.pk==='p');
   const cnt=r=>base.filter(p=>r==='all'||p.r===r).length;
@@ -648,6 +660,8 @@ function drawPubs(){
     $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+g.map(x=>pubRow(x,st.pf)).join(''):''}).join('')||empty;
   }else $('pub-list').innerHTML=rows.length?rows.map(x=>pubRow(x,st.pf)).join(''):empty;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;const v=b.dataset.per,Y=new Date().getFullYear();if(v==='all'){st.ya=st.yb=null}else{st.yb=Y;st.ya=Y-(+v)+1}drawPubs()});
+document.addEventListener('change',e=>{if(e.target.id!=='pp-a'&&e.target.id!=='pp-b')return;const a=+$('pp-a').value,b=+$('pp-b').value;st.ya=Math.min(a,b);st.yb=Math.max(a,b);drawPubs()});
 function drawPj(){
   chips('pj-bar','jf',profOpts);
   const rows=PJ.filter(p=>st.jf==='all'||inPj(p,st.jf));
