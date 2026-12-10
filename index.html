@@ -201,6 +201,8 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 .topic:hover{transform:translateY(-6px);background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(150deg,var(--c4),var(--a1)) border-box;box-shadow:0 26px 50px -26px color-mix(in srgb,var(--c1) 55%,transparent)}
 .topic svg{width:100%;max-width:220px;height:auto;aspect-ratio:108/78;margin-bottom:16px;padding:4px;border-radius:16px;background:linear-gradient(150deg,var(--soft),var(--lt,color-mix(in srgb,var(--a1) 9%,#fff)) var(--dk,color-mix(in srgb,var(--a1) 14%,#000)))}
 .topic p{color:var(--ink2);font-size:15px;margin-top:8px}
+.topic.slim{display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 16px 18px;color:inherit;text-decoration:none}.topic.slim svg{max-width:170px;margin:0 auto 12px}.topic.slim h3{font-size:17px;line-height:1.35}
+@media(max-width:600px){#home-topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.topic.slim{padding:12px 8px 14px}.topic.slim svg{margin-bottom:8px}.topic.slim h3{font-size:14px}}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tags span{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--ink2)}
 @media(max-width:960px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -655,7 +657,7 @@ const SEM=window.D.sem;
 const $=id=>document.getElementById(id);
 $('stats').innerHTML=[[3,'지도교수'],[MEMBERS.length,'연구원'],[PUBS.filter(p=>p.k==='j'&&p.y).length,'저널 논문'],[PUBS.filter(p=>p.k==='p').length,'특허 출원·등록'],[PJ.length,'연구 과제']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
 const topicHTML=(t,i)=>`<div class="topic">${t.svg('h'+i)}<h3>${esc(t.t)}</h3><p>${esc(t.s)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div>`;
-$('home-topics').innerHTML=TOPICS.map((t,i)=>topicHTML(t,i)).join('');
+$('home-topics').innerHTML=TOPICS.map((t,i)=>`<a class="topic slim" href="#research">${t.svg('h'+i)}<h3>${esc(t.t)}</h3></a>`).join('');
 $('research-list').innerHTML=TOPICS.map((t,i)=>`<div class="rs"><div>${t.svg('r'+i)}<h3 style="margin-top:12px">${esc(t.t)}</h3></div><div><p>${esc(t.s)}</p><ul>${t.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div></div>`).join('');
 const T=p=>p.u?`<a class="pl" href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}<span aria-hidden="true"> ↗</span></a>`:esc(p.t);
 const pubLi=p=>`<li><span class="d">${p.y}</span><b>${T(p)}</b><br><span class="small muted">${esc(p.v)}</span></li>`;
