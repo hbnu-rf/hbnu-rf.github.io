@@ -1,4 +1,4 @@
-# HBNU-RF Lab 홈페이지
+# HBNU-RF Group 홈페이지
 
 국립한밭대학교 RF 연구실 홈페이지입니다. 주소: https://hbnu-rf.github.io
 
