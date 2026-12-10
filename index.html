@@ -81,16 +81,17 @@ html{scroll-padding-top:72px}
 .join-btn{flex:none;text-decoration:none;font-weight:700;font-size:15px;color:#2b1f14;background:linear-gradient(135deg,var(--a3),var(--a1));padding:0 18px;min-height:40px;border-radius:99px;display:flex;align-items:center;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--a1) 80%,transparent);transition:transform .2s,box-shadow .2s}
 .join-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px color-mix(in srgb,var(--a1) 90%,transparent)}
 .join-btn[aria-current]{outline:2px solid #fff;outline-offset:2px}
-/* 휴대폰: 로고 줄 오른쪽에 Join Us, 아래에 메뉴 3칸 × 2줄 */
+/* 휴대폰: 로고 줄 오른쪽에 Join Us, 아래에 메뉴 4칸 × 2줄 */
 @media(max-width:760px){.join-btn{order:1;margin-left:auto;font-size:14px;min-height:36px;padding:0 14px}
-.nav{order:2;margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:visible}
-.nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:14.5px;white-space:nowrap}
+.nav{order:2;margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible}
+.nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:14px;white-space:nowrap}
+@media(max-width:370px){.nav a{font-size:13px}}
 .nav a[aria-current]::after{left:22%;right:22%;bottom:3px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#home" aria-label="HBNU-RF Lab 홈"><i aria-hidden="true"></i><img src="assets/logo-light.png" alt=""><span class="t">HBNU-RF Lab</span></a>
   <nav class="nav" aria-label="주 메뉴">
-    <a href="#research">Research</a><a href="#chips">Chips</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a>
+    <a href="#home">Home</a><a href="#people">People</a><a href="#research">Research</a><a href="#chips">Chips</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a>
   </nav>
   <a class="join-btn" href="#contact">Join Us</a>
 </div></header>
@@ -329,8 +330,14 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
   <div class="wrap band" id="members-sec" style="padding-top:0">
     <h2>Members</h2>
     <div id="members"></div>
-    <h2 style="margin-top:64px">Alumni</h2>
-    <div id="alumni"></div>
+    <details class="alu-box" style="margin-top:56px"><summary><span class="alu-h">Alumni</span><span class="alu-more">졸업생 <b id="alu-n"></b>명 보기</span></summary>
+    <div id="alumni"></div></details>
+    <style>.alu-box summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .alu-box summary::-webkit-details-marker{display:none}
+    .alu-h{font:700 clamp(24px,3vw,30px) var(--disp)}
+    .alu-more{color:var(--ic3);font-weight:600;font-size:15px}.alu-more::after{content:" →";display:inline-block;transition:transform .2s}
+    .alu-box summary:hover .alu-more{text-decoration:underline}
+    .alu-box[open] .alu-more::after{content:" ↑"}.alu-box[open] .alu-more b+*{} </style>
   </div>
 </section>
 <div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-labelledby="pm-t"><div class="pm-box"><header><h3 id="pm-t"></h3><button id="pm-x" aria-label="닫기">✕</button></header><div id="pm-l"></div></div></div>
@@ -556,7 +563,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 </style>
 <footer><div class="wrap">
   <div><b>HBNU-RF Lab</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>© 2026 HBNU-RF Lab</div>
-  <nav aria-label="바닥 메뉴"><a href="#research">Research</a><a href="#chips">Chips</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#contact">Join Us</a></nav>
+  <nav aria-label="바닥 메뉴"><a href="#people">People</a><a href="#research">Research</a><a href="#chips">Chips</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#contact">Join Us</a></nav>
 </div></footer>
 
 <script src="data.js"></script>
@@ -680,7 +687,7 @@ function pmClose(){$('pm').hidden=true;document.body.style.overflow='';if(pmFrom
 document.addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)pmOpen(b.dataset.who)});
 $('pm-x').onclick=pmClose;$('pm').addEventListener('click',e=>{if(e.target.id==='pm')pmClose()});
 addEventListener('keydown',e=>{if(!$('pm').hidden&&e.key==='Escape')pmClose()});
-{const AL=window.D.alumni;const grp=[...new Set(AL.map(a=>a[0]))];
+{const AL=window.D.alumni;$('alu-n').textContent=AL.length;document.querySelector('.alu-box').addEventListener('toggle',e=>{const o=e.target.open;e.target.querySelector('.alu-more').firstChild.textContent=o?'졸업생 ':'졸업생 ';e.target.querySelector('.alu-more').lastChild.textContent=o?'명 접기':'명 보기'});const grp=[...new Set(AL.map(a=>a[0]))];
 $('alumni').innerHTML=grp.map(g=>`<p class="grp">${g}${g==='박사'?' 졸업':g==='석사'?' 졸업':' 졸업'}</p><div class="alu">${AL.filter(a=>a[0]===g).map(a=>`<div><span class="yr">${a[1]}</span><div><b>${esc(a[2])}</b> <span class="small muted">${esc(a[3])}</span><p>${esc(a[4])} ${esc(a[5])}</p>${pbtn(a[2])}</div></div>`).join('')}</div>`).join('');}
 $('members').innerHTML=groups.map(g=>`<p class="grp">${g}</p><div class="mgrid">${MEMBERS.filter(m=>m[0]===g).map(m=>`<div class="mcard">${ava(`photos/members/${slug(m[2])}.jpg`,m[1].slice(-2),m[1])}<div><b>${esc(m[1])}</b> <span class="small muted">${esc(m[2])}</span><p>${esc(m[3])}</p><p>${esc(m[4])}</p>${pbtn(m[1])}</div></div>`).join('')}</div>`).join('');
 $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.title}</b><br>${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</div>`}).join('');
