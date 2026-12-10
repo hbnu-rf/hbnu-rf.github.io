@@ -884,11 +884,11 @@ const CCAT={pa:'PA',lna:'LNA · Limiter',bf:'Beamforming · Phase Shifter',trx:'
 function drawChips(){
   if(!CH.length){$('chip-sec').hidden=true;return}
   const byP=c=>st.cp==='all'||c.pf.includes(st.cp);
-  const cn=k=>CH.filter(c=>(k==='all'||c.c===k)&&byP(c)).length;
-  $('chip-bar').innerHTML=[['all','All'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>c.c===k)).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
+  const inC=(c,k)=>k==='all'||c.c===k||(k==='mod'&&c.md);const cn=k=>CH.filter(c=>inC(c,k)&&byP(c)).length;
+  $('chip-bar').innerHTML=[['all','All'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>inC(c,k))).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
   $('chip-bar2').innerHTML='<span class="lab">교수</span>'+[['all','전체'],...Object.keys(P).map(k=>[k,P[k].ko])].map(([k,t])=>`<button class="chip" data-k="cp" data-v="${k}" aria-pressed="${st.cp===k}">${t}</button>`).join('');
-  const L=CH.filter(c=>(st.cc==='all'||c.c===st.cc)&&byP(c));
-  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}</span></button>
+  const L=CH.filter(c=>inC(c,st.cc)&&byP(c));
+  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}${c.md?' · Module':''}</span></button>
   <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>Size '+esc(c.s):''}</p>
   <p class="src">${c.y} · ${esc(c.v)}<br>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} ↗</a>`:esc(c.t)}<span class="pfs">${c.pf.map(k=>`<span>${P[k].ko}</span>`).join('')}</span></p></div></article>`}).join('')||'<p class="muted">해당하는 칩이 없습니다.</p>';
   $('chip-more').hidden=L.length<=CK.n;$('chip-more').textContent=`더 보기 (${L.length-CK.n}개 남음)`;
