@@ -224,7 +224,40 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
     <p class="muted" style="margin-top:12px;max-width:44em">세 교수의 전문 분야가 하나의 RF 시스템으로 이어집니다. 소자 공정(GaAs·GaN·CMOS)에서 회로, 모듈, 응용 시스템까지 학생이 한 연구실 안에서 경험할 수 있도록 구성했습니다.</p>
     <div id="research-list" style="margin-top:28px"></div>
   </div>
+  <div class="wrap band" id="chips">
+    <h2>Chip Gallery</h2>
+    <p class="muted" style="margin-top:12px;max-width:44em">교수진이 설계해 제작하고 논문으로 발표한 칩과 모듈입니다. 사진을 누르면 크게 볼 수 있고, 논문 제목을 누르면 원문 페이지가 열립니다.</p>
+    <div class="bar" id="chip-bar"></div>
+    <div class="bar sub" id="chip-bar2"></div>
+    <div class="cgrid" id="chip-grid"></div>
+    <p style="text-align:center;margin-top:22px"><button class="chip" id="chip-more" hidden>더 보기</button></p>
+  </div>
+  <div class="cz" id="cz" hidden role="dialog" aria-modal="true" aria-label="칩 사진 크게 보기"><button class="cz-x" id="cz-x" aria-label="닫기">×</button><figure><img id="cz-img" alt=""><figcaption id="cz-t"></figcaption></figure></div>
 </section>
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.ck{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);transition:transform .3s,box-shadow .3s,border-color .3s}
+.ck:hover{transform:translateY(-3px);border-color:var(--c4);box-shadow:0 18px 34px -22px color-mix(in srgb,var(--c1) 60%,transparent)}
+.ck .ph{all:unset;box-sizing:border-box;cursor:zoom-in;display:grid;place-items:center;aspect-ratio:4/3;background:var(--lt,#eceae5) var(--dk,#202329);padding:10px;position:relative}
+.ck .ph img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:4px;transition:transform .5s}
+.ck:hover .ph img{transform:scale(1.04)}
+.ck .ph:focus-visible{outline:3px solid var(--a1);outline-offset:-3px}
+.ck .cat{position:absolute;left:10px;top:10px;font:700 11px var(--disp);letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:99px}
+.ck .bd{padding:13px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ck h3{font-size:16px;line-height:1.35}
+.ck .sp{font-size:13.5px;color:var(--ink2);line-height:1.5}
+.ck .sp b{color:var(--ink);font-weight:600}
+.ck .src{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.45;color:var(--ink2)}
+.ck .src a{color:var(--ic3);font-weight:600}
+.ck .pfs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ck .pfs span{font-size:12px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c4) 14%,transparent);color:var(--ic3)}
+.cz{position:fixed;inset:0;z-index:200;background:rgba(10,11,14,.92);display:grid;place-items:center;padding:56px 16px 24px}
+.cz[hidden]{display:none}
+.cz figure{margin:0;max-width:min(1000px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.cz img{max-width:100%;max-height:calc(100vh - 170px);border-radius:8px;background:#fff}
+.cz figcaption{color:#e9e9ec;font-size:14px;line-height:1.5;text-align:center;max-width:46em}.cz figcaption b{display:block;font-size:16px;color:#fff}.cz figcaption a{color:#ffd59a}
+.cz-x{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
+@media(max-width:560px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ck .bd{padding:10px 11px 12px}.ck h3{font-size:14.5px}.ck .sp{font-size:12.5px}.ck .src{font-size:12px}.ck .ph{padding:6px}}
+</style>
 
 <!-- PEOPLE -->
 <style>
@@ -511,6 +544,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 </div></footer>
 
 <script src="data.js"></script>
+<script src="chips.js"></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -734,7 +768,7 @@ function drawPj(){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pf]');if(a){Object.assign(st,{pk:'all',pf:a.dataset.pf,pr:'all',ro:'all',jq:'all'});if(location.hash==='#publications')drawPubs()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
-  st[k]=v;if(k==='pk'){st.pr='all';st.jq='all'}if(k==='pr'&&v==='d')st.jq='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
+  st[k]=v;if(k==='pk'){st.pr='all';st.jq='all'}if(k==='pr'&&v==='d')st.jq='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():(k==='cc'||k==='cp')?(CK.n=12,drawChips()):drawPubs();});
 
 /* 교수별 최근 N년 실적 요약 (과제 제안서용) */
 /* 기간: 기본은 최근 5년. 3·5·10년·전체 버튼 또는 시작·끝 연도로 직접 설정 */
@@ -828,6 +862,32 @@ $('lb-th').addEventListener('click',e=>{const t=e.target.closest('img');if(t){LB
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lb-stage')lbClose()});
 addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowLeft')lbGo(-1);if(e.key==='ArrowRight')lbGo(1)});
 
+
+/* 칩 갤러리 (chips.js) */
+const CH=window.CHIPS||[],CK={n:12};st.cc='all';st.cp='all';
+const CCAT={pa:'PA',lna:'LNA · 리미터',bf:'빔포밍 · 위상 천이기',trx:'송수신 회로',sens:'센서',mod:'모듈'};
+function drawChips(){
+  if(!CH.length){$('chips').hidden=true;return}
+  const byP=c=>st.cp==='all'||c.pf.includes(st.cp);
+  const cn=k=>CH.filter(c=>(k==='all'||c.c===k)&&byP(c)).length;
+  $('chip-bar').innerHTML=[['all','전체'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>c.c===k)).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
+  $('chip-bar2').innerHTML='<span class="lab">교수</span>'+[['all','전체'],...Object.keys(P).map(k=>[k,P[k].ko])].map(([k,t])=>`<button class="chip" data-k="cp" data-v="${k}" aria-pressed="${st.cp===k}">${t}</button>`).join('');
+  const L=CH.filter(c=>(st.cc==='all'||c.c===st.cc)&&byP(c));
+  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}</span></button>
+  <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>크기 '+esc(c.s):''}</p>
+  <p class="src">${c.y} · ${esc(c.v)}<br>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} ↗</a>`:esc(c.t)}<span class="pfs">${c.pf.map(k=>`<span>${P[k].ko}</span>`).join('')}</span></p></div></article>`}).join('')||'<p class="muted">해당하는 칩이 없습니다.</p>';
+  $('chip-more').hidden=L.length<=CK.n;$('chip-more').textContent=`더 보기 (${L.length-CK.n}개 남음)`;
+  reveal($('chip-grid'));
+}
+$('chip-more').onclick=e=>{e.stopPropagation();CK.n+=12;drawChips()};
+let czFrom=null;
+function czOpen(i){const c=CH[i];czFrom=document.activeElement;$('cz-img').src=c.img;$('cz-img').alt=c.n+' 칩 사진';
+  $('cz-t').innerHTML=`<b>${esc(c.n)}</b>${esc(c.p)}${c.b?' · '+esc(c.b):''}${c.m?' · '+esc(c.m):''}<br>${c.y} · ${esc(c.v)}${c.u?` · <a href="${esc(c.u)}" target="_blank" rel="noopener">논문 보기 ↗</a>`:''}`;
+  $('cz').hidden=false;document.body.style.overflow='hidden';$('cz-x').focus()}
+function czClose(){$('cz').hidden=true;document.body.style.overflow='';if(czFrom)czFrom.focus()}
+$('chip-grid').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b)czOpen(+b.dataset.ci)});
+$('cz-x').onclick=czClose;$('cz').addEventListener('click',e=>{if(e.target.id==='cz'||e.target.tagName==='FIGURE')czClose()});
+addEventListener('keydown',e=>{if(!$('cz').hidden&&e.key==='Escape')czClose()});
 /* fancy: 스크롤 등장, 숫자 카운트, 헤더 그림자 */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.view h2').forEach(h=>{if(!h.closest('#prof-page'))h.classList.add('k')});
@@ -888,6 +948,7 @@ function route(){
   if(v==='publications')drawPubs();
   if(v==='projects')drawPj();
   if(v==='gallery')drawGal();
+  if(v==='research')drawChips();
   if(v!=='gallery'&&!$('lb').hidden)lbClose();
   if(v==='home')countUp();
   window.scrollTo(0,0);
