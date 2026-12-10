@@ -204,14 +204,19 @@ def projects():
         ag = ag.strip()
         ag = {'National Research Foundation of Korea(NRF)': 'NRF', 'Regional Innovation Strategy (RIS)': 'RIS', 'RF core': 'RFcore',
               '중기부': '중소벤처기업부'}.get(ag, ag)
-        pi, co = '', []
+        # 이름 앞 * = 연구책임자, ** = 공동연구자, 표시 없음 = 참여연구원
+        pi, co, pa = '', [], []
         for part in (ppl or '').split(','):
             part = part.strip()
+            if not part:
+                continue
             if part.startswith('**'):
                 co.append(prof_key(part.strip('* ')))
             elif part.startswith('*'):
                 pi = prof_key(part.strip('* '))
-        out.append([s, e, ag, ti.strip(), pi, co])
+            else:
+                pa.append(prof_key(part))
+        out.append([s, e, ag, ti.strip(), pi, co, pa])
     return out
 
 
@@ -374,6 +379,9 @@ def main():
         x.update(ov.get('pub_fix', {}).get(x['t'], {}))
     apply_jcr(D['pubs'], ov.get('jcr', []))
     D['projects'] = projects()
+    for x in D['projects']:  # 수동 보정: 사이트에 이름이 없는 과제의 참여 교수
+        if x[3] in ov.get('pj_participants', {}) and not (x[4] or x[5] or x[6]):
+            x[6] = ov['pj_participants'][x[3]]
     D['news'], D['sem'] = home()
     D['sem'] = D['sem'] or ov.get('sem_fallback', [])
     M = members()
