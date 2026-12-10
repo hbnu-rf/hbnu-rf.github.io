@@ -78,17 +78,21 @@ html{scroll-padding-top:72px}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav a[aria-current]{color:#fff;font-weight:700}
 .nav a[aria-current]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:none}
-/* 휴대폰: 메뉴 10개가 모두 보이도록 5칸 × 2줄 */
-@media(max-width:760px){.nav{margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible}
-.nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:13.5px;letter-spacing:-.01em;white-space:nowrap}
-@media(max-width:380px){.nav a{font-size:12.5px}}
+.join-btn{flex:none;text-decoration:none;font-weight:700;font-size:15px;color:#2b1f14;background:linear-gradient(135deg,var(--a3),var(--a1));padding:0 18px;min-height:40px;border-radius:99px;display:flex;align-items:center;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--a1) 80%,transparent);transition:transform .2s,box-shadow .2s}
+.join-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px color-mix(in srgb,var(--a1) 90%,transparent)}
+.join-btn[aria-current]{outline:2px solid #fff;outline-offset:2px}
+/* 휴대폰: 로고 줄 오른쪽에 Join Us, 아래에 메뉴 3칸 × 2줄 */
+@media(max-width:760px){.join-btn{order:1;margin-left:auto;font-size:14px;min-height:36px;padding:0 14px}
+.nav{order:2;margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:visible}
+.nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:14.5px;white-space:nowrap}
 .nav a[aria-current]::after{left:22%;right:22%;bottom:3px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#home" aria-label="HBNU-RF Lab 홈"><i aria-hidden="true"></i><img src="assets/logo-light.png" alt=""><span class="t">HBNU-RF Lab</span></a>
   <nav class="nav" aria-label="주 메뉴">
-    <a href="#home">Home</a><a href="#research">Research</a><a href="#chips">Chips</a><a href="#faculty">Faculty</a><a href="#people">Members</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+    <a href="#research">Research</a><a href="#chips">Chips</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a>
   </nav>
+  <a class="join-btn" href="#contact">Join Us</a>
 </div></header>
 
 <main id="main">
@@ -316,15 +320,13 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .grp{font:700 20px var(--disp);margin:36px 0 10px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--ink2)}.stack td:empty{display:none}}
 </style>
-<section class="view" data-view="faculty" hidden>
+<section class="view" data-view="people" hidden>
   <div class="wrap band">
     <h2>Faculty</h2>
     <p class="muted" style="margin-top:12px;max-width:44em">세 교수가 한 연구실에서 학생을 함께 지도합니다. 소자·회로·시스템을 아우르는 공동 연구로 학생은 여러 교수의 지도를 함께 받습니다.</p>
     <div class="profs" id="profs" style="margin-top:28px"></div>
   </div>
-</section>
-<section class="view" data-view="people" hidden>
-  <div class="wrap band">
+  <div class="wrap band" id="members-sec" style="padding-top:0">
     <h2>Members</h2>
     <div id="members"></div>
     <h2 style="margin-top:64px">Alumni</h2>
@@ -454,8 +456,18 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 <!-- NEWS -->
 <section class="view" data-view="news" hidden>
   <div class="wrap band two">
-    <div><h2>News</h2><ul class="list" id="news-list" style="margin-top:22px"></ul></div>
+    <div><h2>News</h2><ul class="list" id="news-list" style="margin-top:22px"></ul><p style="margin-top:14px"><button class="chip" id="news-more" hidden></button></p></div>
     <div><h2>Seminars &amp; Workshops</h2><ul class="list" id="sem-list" style="margin-top:22px"></ul></div>
+  </div>
+  <div class="wrap band" id="gal-sec" style="padding-top:0">
+    <h2>Gallery</h2>
+    <div class="years" id="gal-years"></div>
+    <div class="gal" id="gal-grid"></div>
+  </div>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 보기">
+    <header><p id="lb-t"></p><button id="lb-x" aria-label="닫기">✕</button></header>
+    <div class="stage" id="lb-stage"><button class="pv" id="lb-p" aria-label="이전 사진">‹</button><img id="lb-img" alt=""><button class="nx" id="lb-n" aria-label="다음 사진">›</button></div>
+    <div class="thumbs" id="lb-th"></div>
   </div>
 </section>
 
@@ -488,18 +500,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .lb .thumbs img{width:64px;height:48px;object-fit:cover;border-radius:6px;opacity:.5;cursor:pointer;flex:none}.lb .thumbs img.on{opacity:1;outline:2px solid var(--a1)}
 @media(max-width:600px){.lb .stage{padding:0 8px}}
 </style>
-<section class="view" data-view="gallery" hidden>
-  <div class="wrap band">
-    <h2>Gallery</h2>
-    <div class="years" id="gal-years"></div>
-    <div class="gal" id="gal-grid"></div>
-  </div>
-  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 보기">
-    <header><p id="lb-t"></p><button id="lb-x" aria-label="닫기">✕</button></header>
-    <div class="stage" id="lb-stage"><button class="pv" id="lb-p" aria-label="이전 사진">‹</button><img id="lb-img" alt=""><button class="nx" id="lb-n" aria-label="다음 사진">›</button></div>
-    <div class="thumbs" id="lb-th"></div>
-  </div>
-</section>
+
 
 <!-- CONTACT / JOIN -->
 <style>
@@ -555,7 +556,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 </style>
 <footer><div class="wrap">
   <div><b>HBNU-RF Lab</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>© 2026 HBNU-RF Lab</div>
-  <nav aria-label="바닥 메뉴"><a href="#research">Research</a><a href="#chips">Chips</a><a href="#faculty">Faculty</a><a href="#people">Members</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="바닥 메뉴"><a href="#research">Research</a><a href="#chips">Chips</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#contact">Join Us</a></nav>
 </div></footer>
 
 <script src="data.js"></script>
@@ -640,7 +641,11 @@ const T=p=>p.u?`<a class="pl" href="${esc(p.u)}" target="_blank" rel="noopener">
 const pubLi=p=>`<li><span class="d">${p.y}</span><b>${T(p)}</b><br><span class="small muted">${esc(p.v)}</span></li>`;
 $('home-pubs').innerHTML=PUBS.filter(p=>p.k==='j'&&p.y).slice(0,4).map(pubLi).join('');
 $('home-news').innerHTML=NEWS.slice(0,5).map(n=>`<li><span class="d">${n[0]}</span>${esc(n[1])}</li>`).join('');
-$('news-list').innerHTML=NEWS.map(n=>`<li><span class="d">${n[0]}</span>${esc(n[1])}</li>`).join('');
+{const T=new Date(),cut=T.getFullYear()*12+T.getMonth()-3,mo=d=>{const m=String(d).match(/(\d{4})\D+(\d{1,2})/);return m?(+m[1])*12+(+m[2]-1):0};
+ const nRecent=Math.max(5,NEWS.filter(n=>mo(n[0])>=cut).length);let showAll=false;
+ const drawNews=()=>{const L=showAll?NEWS:NEWS.slice(0,nRecent);$('news-list').innerHTML=L.map(n=>`<li><span class="d">${n[0]}</span>${esc(n[1])}</li>`).join('');
+  const b=$('news-more');b.hidden=NEWS.length<=nRecent;b.textContent=showAll?'접기':`이전 소식 더 보기 (${NEWS.length-nRecent}개)`};
+ $('news-more').onclick=e=>{e.stopPropagation();showAll=!showAll;drawNews()};drawNews();}
 const td=new Date(),TODAY=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
 const md=d=>{const [y,m,dd]=d.split('-');return `${y}.${m}.${dd}`};
 const semLi=x=>{const past=x[1]<TODAY,now=x[0]<=TODAY&&!past;return `<li class="${past?'past':''}"><span class="d">${md(x[0])}${x[1]!==x[0]?' – '+md(x[1]).slice(5):''}</span>${now?'<span class="tag now">진행 중</span>':past?'<span class="tag">지난 일정</span>':'<span class="tag soon">예정</span>'}<br><b>${esc(x[2])}</b><br><span class="small muted">${esc(x[3])} · ${esc(x[4])}</span></li>`};
@@ -845,7 +850,7 @@ function drawProf(k){
   const p=P[k];
   const pubs=PUBS.filter(x=>'jcp'.includes(x.k)&&x.y&&who(x.a).includes(k)).slice(0,8);
   const pjs=PJ.filter(x=>inPj(x,k)).sort((a,b)=>b[0].localeCompare(a[0]));
-  $('prof-page').innerHTML=`<a class="back" href="#faculty">← 교수진</a>
+  $('prof-page').innerHTML=`<a class="back" href="#people">← People</a>
   <div class="pp" style="margin-top:12px"><aside>${ava(`photos/${k}.jpg`,p.ini,p.ko+' 교수','max-width:240px','portrait')}
    <h2 style="margin-top:14px">${p.ko}</h2><p class="muted">${p.en}</p><p style="margin-top:6px">${p.title}${p.dept?' · '+p.dept:''}</p>
    <div class="plinks"><a class="sch" href="${esc(p.gs)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 11.7V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.3"/><path d="M22 9.5V15"/></svg><span>Google Scholar ↗<small>인용 · 전체 논문 목록</small></span></a>
@@ -955,20 +960,21 @@ const hdr=document.querySelector('.top');addEventListener('scroll',()=>hdr.class
 
 document.documentElement.dataset.pal='bronze';
 /* router */
-const VIEWS=['home','research','chips','faculty','people','publications','projects','news','gallery','contact'];
+const VIEWS=['home','research','chips','people','publications','projects','news','contact'];
+const OLDHASH={faculty:['people'],gallery:['news','gal-sec']};
 function route(){
-  const [h,sub]=(location.hash.slice(1)||'home').split('/');
+  let [h,sub]=(location.hash.slice(1)||'home').split('/');let jump=null;if(OLDHASH[h]){jump=OLDHASH[h][1];h=OLDHASH[h][0]}
   const isProf=ORDER.includes(h), v=isProf?'prof':(VIEWS.includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
-  document.querySelectorAll('.nav a').forEach(a=>{const t=a.getAttribute('href').slice(1);(t===v||(isProf&&t==='faculty'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  document.querySelectorAll('.nav a,.join-btn').forEach(a=>{const t=a.getAttribute('href').slice(1);(t===v||(isProf&&t==='people'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(isProf)sub==='report'?drawReport(h):drawProf(h);
   if(v==='publications')drawPubs();
   if(v==='projects')drawPj();
-  if(v==='gallery')drawGal();
+  if(v==='news')drawGal();
   if(v==='chips')drawChips();
-  if(v!=='gallery'&&!$('lb').hidden)lbClose();
+  if(v!=='news'&&!$('lb').hidden)lbClose();
   if(v==='home')countUp();
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);if(jump)requestAnimationFrame(()=>$(jump).scrollIntoView());
   reveal(document.querySelector(`.view[data-view="${v}"]`));
 }
 addEventListener('hashchange',route);route();
