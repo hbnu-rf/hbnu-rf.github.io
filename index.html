@@ -438,6 +438,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 @media(max-width:600px){.py-n{order:3;flex-basis:100%;font-size:13.5px}.py-t{font-size:14px}}
 .py-t{margin-left:auto;color:var(--ic3);font-weight:600;font-size:14.5px}.py-t::after{content:"펼치기 →"}.py[open] .py-t::after{content:"접기 ↑"}
 .py summary:hover .py-t{text-decoration:underline}
+.pj-done{margin-top:36px}.pj-done summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}.pj-done summary::-webkit-details-marker{display:none}.pj-done[open] summary{border-bottom:0}.pj-done summary:hover .py-t{text-decoration:underline}.pj-done[open] .py-t::after{content:"접기 ↑"}
 .py:not([open]) summary{padding-bottom:16px}.py+.py:not([open]) summary,.py:not([open])+.py summary{}
 .totop{position:fixed;right:18px;bottom:18px;z-index:30;width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:20px;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
 .totop.on{opacity:.9;pointer-events:auto}
@@ -803,6 +804,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pjper]');if(!b)return;const v=b.dataset.pjper,Y=new Date().getFullYear();if(v==='all'){st.ja=st.jb=null}else{st.ja=Y-(+v)+1;st.jb=Math.max(Y,...PJ.map(p=>+p[1].slice(0,4)))}drawPj()});
 document.addEventListener('change',e=>{if(e.target.id!=='pj-a'&&e.target.id!=='pj-b')return;const a=+$('pj-a').value,b=+$('pj-b').value;st.ja=Math.min(a,b);st.jb=Math.max(a,b);drawPj()});
 document.addEventListener('change',e=>{if(e.target.id!=='pp-a'&&e.target.id!=='pp-b')return;const a=+$('pp-a').value,b=+$('pp-b').value;st.ya=Math.min(a,b);st.yb=Math.max(a,b);drawPubs()});
+let PJ_DONE_OPEN=false;
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pj-done'))PJ_DONE_OPEN=e.target.open},true);
 function drawPj(){
   chips('pj-bar','jf',profOpts);
   /* 기간: 기간과 하루라도 겹치는 과제. 최근 N년은 진행 예정 과제까지 포함 */
@@ -814,7 +817,7 @@ function drawPj(){
   const rows=PJ.filter(p=>(st.jf==='all'||inPj(p,st.jf))&&(allP||(p[1]>=`${ja}.01`&&p[0]<=`${jb}.12`)));
   const g=s=>rows.filter(p=>pjState(p)===s).sort((a,b)=>b[0].localeCompare(a[0]));
   const soon=g('soon'),now=g('now'),past=g('done');
-  $('pj-list').innerHTML=(soon.length?`<p class="grp">진행 예정 · ${soon.length}</p>${pjTable(soon)}`:'')+(now.length||allP?`<p class="grp">진행 중 · ${now.length}</p>${pjTable(now)}`:'')+(past.length||allP?`<p class="grp">완료 · ${past.length}</p>${pjTable(past)}`:'')||'<p class="muted" style="padding:20px 0">해당 기간의 과제가 없습니다.</p>';
+  $('pj-list').innerHTML=(soon.length?`<p class="grp">진행 예정 · ${soon.length}</p>${pjTable(soon)}`:'')+(now.length||allP?`<p class="grp">진행 중 · ${now.length}</p>${pjTable(now)}`:'')+(past.length||allP?`<details class="pj-done"${PJ_DONE_OPEN||(!soon.length&&!now.length)?' open':''}><summary><span class="grp" style="margin:0">완료 · ${past.length}</span><span class="py-t"></span></summary>${pjTable(past)}</details>`:'')||'<p class="muted" style="padding:20px 0">해당 기간의 과제가 없습니다.</p>';
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pf]');if(a){Object.assign(st,{pk:'all',pf:a.dataset.pf,pr:'all',ro:'all',jq:'all'});if(location.hash==='#publications')drawPubs()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
