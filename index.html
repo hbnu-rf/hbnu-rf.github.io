@@ -433,7 +433,9 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .pub{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
 .py summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:14px;padding:16px 0 10px;border-top:2px solid var(--ink)}
 .py summary::-webkit-details-marker{display:none}
-.py-y{font:700 22px var(--disp)}.py-n{color:var(--ink2);font-size:15px}
+.py-y{font:700 22px var(--disp)}.py-n{color:var(--ink2);font-size:14.5px}.py-n b{color:var(--ink);font-weight:700}
+.py summary{flex-wrap:wrap;row-gap:4px}
+@media(max-width:600px){.py-n{order:3;flex-basis:100%;font-size:13.5px}.py-t{font-size:14px}}
 .py-t{margin-left:auto;color:var(--ic3);font-weight:600;font-size:14.5px}.py-t::after{content:"펼치기 →"}.py[open] .py-t::after{content:"접기 ↑"}
 .py summary:hover .py-t{text-decoration:underline}
 .py:not([open]) summary{padding-bottom:16px}.py+.py:not([open]) summary,.py:not([open])+.py summary{}
@@ -782,15 +784,16 @@ function drawPubs(){
     $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+byYear(g,r):''}).join('')||empty;
   }else $('pub-list').innerHTML=rows.length?byYear(rows,''):empty;
 }
-/* 연도별로 묶기: 최근 2년만 펼치고 나머지는 접음. 검색하거나 기간을 고르면 결과가 있는 연도를 모두 펼침 */
+/* 연도별로 묶기: 최근 1년만 펼치고 나머지는 접음. 검색하거나 기간을 고르면 결과가 있는 연도를 모두 펼침 */
 const PY_OPEN=new Set(),PY_SHUT=new Set();
 const PY_TOP=Math.max(...PUBS.map(p=>p.y||0));
 function byYear(rows,tag){
   const ys=[...new Set(rows.map(p=>p.y||0))].sort((a,b)=>(b||9999)-(a||9999));
   const all=!!(st.q||st.ya||st.yb);
   return ys.map(y=>{const g=rows.filter(p=>(p.y||0)===y),key=tag+y;
-    const open=PY_OPEN.has(key)||(!PY_SHUT.has(key)&&(all||!y||y>=PY_TOP-1));
-    return `<details class="py" data-py="${key}"${open?' open':''}><summary><span class="py-y">${y||'준비 중'}</span><span class="py-n">${g.length}편</span><span class="py-t"></span></summary>${g.map(x=>pubRow(x,st.pf)).join('')}</details>`}).join('');
+    const open=PY_OPEN.has(key)||(!PY_SHUT.has(key)&&(all||!y||y>=PY_TOP));
+    const brk=Object.keys(KIND).map(k=>[KIND[k],g.filter(p=>p.k===k).length]).filter(x=>x[1]).map(([t,n])=>`${t} <b>${n}</b>`).join(' · ');
+    return `<details class="py" data-py="${key}"${open?' open':''}><summary><span class="py-y">${y||'준비 중'}</span><span class="py-n">${brk}</span><span class="py-t"></span></summary>${g.map(x=>pubRow(x,st.pf)).join('')}</details>`}).join('');
 }
 $('pub-list').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('py'))return;const k=d.dataset.py;if(d.open){PY_OPEN.add(k);PY_SHUT.delete(k)}else{PY_SHUT.add(k);PY_OPEN.delete(k)}},true);
 document.addEventListener('click',e=>{const g=e.target.closest('[data-cy]');if(!g)return;const y=+g.dataset.cy;if(st.ya===y&&st.yb===y){st.ya=st.yb=null}else{st.ya=st.yb=y}drawPubs()});
