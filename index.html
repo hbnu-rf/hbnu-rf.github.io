@@ -41,7 +41,8 @@ h3{font-size:18px;line-height:1.35}
 .scroll{overflow-x:auto}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 html{scroll-padding-top:72px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 동작 줄이기: 움직임은 끄되, 연구 분야 그림은 '멈춘 장면'으로 보여 줌 (전파·파동이 사라지지 않게) */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}*:not(svg *),*::before,*::after{animation:none!important}.topic svg *,.rs svg *{animation-play-state:paused!important}}
 </style>
 </head>
 <body>
@@ -190,7 +191,7 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 .em{animation:em 1.2s ease-out infinite}@keyframes em{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
 .beam{transform-box:view-box;transform-origin:48px 54px;animation:sweep 3.2s ease-in-out infinite alternate}
 @keyframes sweep{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
-.wf{animation:wf 1.6s linear infinite;opacity:0}.wf.b{animation-delay:-.8s}
+.wf{animation:wf 1.6s linear -.4s infinite;opacity:0}.wf.b{animation-delay:-1.1s}
 @keyframes wf{0%{opacity:0;transform:translateY(0)}30%{opacity:.9}100%{opacity:0;transform:translateY(-20px)}}
 .snow{transform-box:view-box;transform-origin:22px 32px;animation:spin 14s linear infinite}
 .pulse{stroke-dasharray:3 5;animation:pulse .6s linear infinite}@keyframes pulse{to{stroke-dashoffset:-8}}
@@ -783,9 +784,10 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.view h2').forEach(h=>{if(!h.closest('#prof-page'))h.classList.add('k')});
 const io=RM||!('IntersectionObserver' in window)?null:new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
 function reveal(root){if(!io)return;root.querySelectorAll('.sec-head,.topic,.rs,.prof,.mcard,.list li,.pub,.agencies li,.aglogos li,.cards div').forEach((el,i)=>{if(el.classList.contains('in'))return;el.classList.add('rv');el.style.transitionDelay=Math.min(i%6,5)*60+'ms';io.observe(el)})}
-/* 터치 기기(마우스 없음): 연구 분야 그림이 화면에 처음 보이면 4초만 움직이고 멈춤 */
-if(!RM&&matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){const po=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const t=en.target;t.classList.add('play');setTimeout(()=>t.classList.remove('play'),4000);po.unobserve(t)}}),{threshold:[.6]});
-  const watch=()=>document.querySelectorAll('.topic,.rs').forEach(t=>po.observe(t));watch();}
+/* 터치 기기(마우스 없음): 연구 분야 그림이 화면 가운데쯤에 있는 동안만 움직이고, 벗어나면 멈춤 */
+if(!RM&&matchMedia('(hover:none),(pointer:coarse)').matches&&'IntersectionObserver' in window){
+  const po=new IntersectionObserver(es=>es.forEach(en=>en.target.classList.toggle('play',en.isIntersecting)),{rootMargin:'-20% 0px -20% 0px'});
+  document.querySelectorAll('.topic,.rs').forEach(t=>po.observe(t));}
 /* 첫 화면 체험: GaN 트랜지스터(5 Ω) → 50 Ω 안테나, 2.4 GHz. 직렬 L + 병렬 C 1단 정합.
    점선은 정답 경로(힌트). 손잡이를 움직일 때만 그림이 바뀌고 자동 움직임은 없음 */
 (function(){
