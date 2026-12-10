@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HBNU-RF Lab</title>
+<title>HBNU-RF Lab · 국립한밭대학교 RF 집적회로 연구실</title>
+<meta name="description" content="국립한밭대학교 HBNU-RF Lab. 5G·6G·IoT·위성통신용 RF 송수신기와 GaN·GaAs MMIC, 빔포밍 IC, 양자컴퓨터용 Cryo-CMOS 회로를 연구합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HBNU-RF Lab">
+<meta property="og:title" content="HBNU-RF Lab · 국립한밭대학교 RF 집적회로 연구실">
+<meta property="og:description" content="GaN·GaAs MMIC, 빔포밍 IC, Cryo-CMOS, RF 시스템. 연구·교수진·성과·과제·모집 안내">
+<meta property="og:url" content="https://hbnu-rf.github.io/">
+<meta property="og:image" content="https://hbnu-rf.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hbnu-rf.github.io/assets/og.jpg">
+<link rel="canonical" href="https://hbnu-rf.github.io/">
+<meta name="theme-color" content="#27313a">
 <meta name="claude:search" content="A university radio-frequency circuits research group website draft with a Smith chart hero, research areas, faculty pages, members, publications, projects, news and contact. Visitors switch views from a top menu and can filter papers and projects by professor. Blue and coral academic lab homepage, similar to a GitHub Pages lab site.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -305,6 +318,17 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .rp-tools button{min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .rp-tools button.on{background:var(--c2);color:#fff;border-color:var(--c2)}
 .rp-tools .pri{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;border-color:transparent}
+.pub-q{position:relative;margin:14px 0 4px;max-width:560px}
+.pub-q svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round}
+.pub-q input{width:100%;min-height:46px;padding:0 14px 0 42px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:15px}
+.pub-q input:focus{outline:2px solid var(--a1);outline-offset:1px}
+.pub-chart{margin:16px 0 6px;padding:12px 14px 6px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.pub-chart svg{display:block;width:100%;height:auto}
+.pub-chart .gl{stroke:var(--line)}.pub-chart .ax{fill:var(--ink2);font:500 11px "IBM Plex Sans KR",sans-serif}
+.pub-chart .yb{cursor:pointer}.pub-chart .yb.off rect:not([fill=transparent]){opacity:.22}.pub-chart .yb:hover rect[fill=transparent],.pub-chart .yb:focus rect[fill=transparent]{fill:color-mix(in srgb,var(--a1) 12%,transparent)}
+.pub-chart .yb:focus{outline:none}
+.pc-lg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin-bottom:6px}.pc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.pc-lg .muted{margin-left:auto}
+@media(max-width:600px){.pc-lg .muted{margin-left:0;width:100%}}
 .per-rng{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:700}
 .per-rng select{min-height:36px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;font-size:14px}
 @media(max-width:600px){.per-rng{margin-left:0}}
@@ -358,6 +382,8 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
   <div class="wrap band">
     <h2>연구 성과</h2>
     <p class="counts" style="margin-top:14px" id="pub-counts"></p>
+    <div class="pub-chart" id="pub-chart"></div>
+    <div class="pub-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pub-q" type="search" placeholder="제목 · 저자 · 학술지 검색 (예: GaN, Doherty, LNA)" aria-label="연구 성과 검색" autocomplete="off"></div>
     <div class="bar" id="pub-bar"></div>
     <div class="bar sub" id="pub-per"></div>
     <div class="bar sub" id="pub-bar2"></div>
@@ -607,7 +633,7 @@ $('members').innerHTML=groups.map(g=>`<p class="grp">${g}</p><div class="mgrid">
 $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.title}</b><br>${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</div>`}).join('');
 
 /* filters */
-const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all',ya:null,yb:null,ja:null,jb:null};
+const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all',ya:null,yb:null,ja:null,jb:null,q:''};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
 /* 저자 역할: 맨 앞 = 제1저자, 이름 뒤 * = 교신저자, 그 밖 = 공동저자 (저널·국제학회만) */
@@ -627,6 +653,22 @@ const pjRow=p=>{const co=coOf(p),pa=paOf(p),L=[];if(p[4])L.push('<b>'+nm(p[4])+'
 const pjTable=rows=>rows.length?`<div><table class="stack"><thead><tr><th>기간</th><th>기관</th><th>과제명</th><th>교수 (역할)</th></tr></thead><tbody>${rows.map(pjRow).join('')}</tbody></table></div>`:'<p class="muted">해당 과제가 없습니다.</p>';
 const d0=new Date(),NOW=`${d0.getFullYear()}.${String(d0.getMonth()+1).padStart(2,'0')}`;
 const pjState=p=>p[0]>NOW?'soon':(p[1]>=NOW?'now':'done');
+/* 연도별 성과 막대그래프: 막대를 누르면 그 해만, 다시 누르면 전체 */
+function drawChart(L,y0,y1,sel){
+  const el=$('pub-chart');if(!L.length){el.innerHTML='';return}
+  const cats=[['ji','국제 저널','var(--c4)',p=>p.k==='j'&&p.r==='i'],['jd','국내 저널','var(--c5)',p=>p.k==='j'&&p.r!=='i'],['c','국제학회','var(--a1)',p=>p.k==='c'],['p','특허','var(--a2)',p=>p.k==='p'],['o','수상·강연·저서','color-mix(in srgb,var(--ink2) 45%,transparent)',p=>'aib'.includes(p.k)]];
+  const ys=[];for(let y=y0;y<=y1;y++)ys.push(y);
+  const by=ys.map(y=>cats.map(c=>L.filter(p=>p.y===y&&c[3](p)).length));
+  const mx=Math.max(1,...by.map(a=>a.reduce((s,v)=>s+v,0)));
+  const W=Math.max(300,Math.round((el.getBoundingClientRect().width||document.documentElement.clientWidth-60)-28)),H=W<600?170:150,pl=28,pb=22,bw=(W-pl)/ys.length,sc=(H-pb-8)/mx,every=bw>=26?1:bw>=13?2:5;
+  let h='';for(const t of [0,Math.ceil(mx/2),mx])h+=`<line x1="${pl}" x2="${W}" y1="${H-pb-t*sc}" y2="${H-pb-t*sc}" class="gl"/><text x="${pl-6}" y="${H-pb-t*sc+4}" class="ax" text-anchor="end">${t}</text>`;
+  ys.forEach((y,i)=>{let yy=H-pb;const on=!sel||(y>=sel[0]&&y<=sel[1]);const tot=by[i].reduce((s,v)=>s+v,0);
+    h+=`<g class="yb${on?'':' off'}" data-cy="${y}" tabindex="0" role="button" aria-label="${y}년 ${tot}건"><title>${y}년 · ${cats.map((c,j)=>by[i][j]?c[1]+' '+by[i][j]:'').filter(Boolean).join(', ')||'없음'}</title><rect x="${pl+i*bw}" y="8" width="${bw}" height="${H-pb-8}" fill="transparent"/>`;
+    cats.forEach((c,j)=>{const v=by[i][j];if(!v)return;const hh=v*sc;yy-=hh;h+=`<rect x="${pl+i*bw+bw*.16}" y="${yy}" width="${bw*.68}" height="${hh}" rx="2" style="fill:${c[2]}"/>`});
+    if((y1-y)%every===0)h+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" class="ax" text-anchor="middle">${String(y).slice(2)}</text>`;h+='</g>'});
+  el.innerHTML=`<div class="pc-lg">${cats.filter((c,j)=>by.some(a=>a[j])).map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}<span class="muted small">막대를 누르면 그 해만 보기</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="연도별 연구 성과">${h}</svg>`;
+}
+{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(location.hash==='#publications')drawPubs()},200)})}
 function drawPubs(){
   chips('pub-bar','pk',[['all','전체 종류'],['j','저널'],['c','국제학회'],['p','특허'],['a','수상'],['ib','강연·저서'],['prep','준비 중'],'|',...profOpts.map(o=>[o[0],o[1],'pf'])]);
   const isPrep=p=>p.k==='j'&&!p.y;
@@ -638,9 +680,14 @@ function drawPubs(){
   const yo=v=>{let h='';for(let y=Y;y>=YMIN;y--)h+=`<option value="${y}"${y===v?' selected':''}>${y}년</option>`;return h};
   if(st.pk==='prep')$('pub-per').innerHTML='';
   else $('pub-per').innerHTML=`<span class="lab">기간</span>${[['all','전체 기간'],[3,'최근 3년'],[5,'최근 5년'],[10,'최근 10년']].map(([v,t])=>`<button class="chip" data-per="${v}" aria-pressed="${pre===v}">${t}</button>`).join('')}<span class="per-rng"><select id="pp-a" aria-label="시작 연도">${yo(ya)}</select> ~ <select id="pp-b" aria-label="끝 연도">${yo(yb)}</select></span>`;
-  {const c=(k,r)=>PUBS.filter(p=>p.k===k&&(!r||p.r===r)&&p.y&&inP(p)&&(st.pf==='all'||who(p.a).includes(st.pf))).length;
-   $('pub-counts').innerHTML=(allP?'':`<span class="muted">${ya===yb?ya+'년':ya+'–'+yb+'년'}</span>`)+`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
-  const base=PUBS.filter(p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&inP(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf)));
+  /* 검색: 띄어쓰기로 나눈 낱말이 제목·저자·학술지에 모두 들어 있으면 */
+  const qs=st.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit=p=>!qs.length||qs.every(w=>(p.t+' '+p.a+' '+(p.v||'')).toLowerCase().includes(w));
+  {const c=(k,r)=>PUBS.filter(p=>p.k===k&&(!r||p.r===r)&&p.y&&inP(p)&&(st.pf==='all'||who(p.a).includes(st.pf))&&hit(p)).length;
+   $('pub-counts').innerHTML=(allP?'':`<span class="muted">${ya===yb?ya+'년':ya+'–'+yb+'년'}</span>`)+(qs.length?`<span class="muted">검색 “${esc(st.q)}”</span>`:'')+`<span>저널 <b>${c('j')}</b> (국제 ${c('j','i')} · 국내 ${c('j','d')})</span><span>국제학회 <b>${c('c')}</b></span><span>특허 <b>${c('p')}</b> (국제 ${c('p','i')} · 국내 ${c('p','d')})</span><span>수상 <b>${c('a')}</b></span>`;}
+  const pre0=p=>(st.pk==='prep'?isPrep(p):!isPrep(p)&&(st.pk==='all'||st.pk.includes(p.k)))&&(st.pf==='all'||who(p.a).includes(st.pf))&&hit(p);
+  drawChart(PUBS.filter(p=>p.y&&!isPrep(p)&&(st.pk==='all'||st.pk.includes(p.k))&&(st.pf==='all'||who(p.a).includes(st.pf))&&hit(p)),YMIN,Y,allP?null:[ya,yb]);
+  const base=PUBS.filter(p=>pre0(p)&&(st.pk==='prep'||inP(p)));
   /* 국제 · 국내 구분: 저널·특허에 적용 (학회는 국제학회만 싣는다) */
   const regional=(st.pk==='j'||st.pk==='p');
   const cnt=r=>base.filter(p=>r==='all'||p.r===r).length;
@@ -665,6 +712,9 @@ function drawPubs(){
     $('pub-list').innerHTML=[['i','국제'],['d','국내']].map(([r,t])=>{const g=rows.filter(p=>p.r===r);return g.length?`<p class="grp">${t} ${name} · ${g.length}</p>`+g.map(x=>pubRow(x,st.pf)).join(''):''}).join('')||empty;
   }else $('pub-list').innerHTML=rows.length?rows.map(x=>pubRow(x,st.pf)).join(''):empty;
 }
+document.addEventListener('click',e=>{const g=e.target.closest('[data-cy]');if(!g)return;const y=+g.dataset.cy;if(st.ya===y&&st.yb===y){st.ya=st.yb=null}else{st.ya=st.yb=y}drawPubs()});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('[data-cy]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+{let tq;document.addEventListener('input',e=>{if(e.target.id!=='pub-q')return;clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim();drawPubs()},180)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;const v=b.dataset.per,Y=new Date().getFullYear();if(v==='all'){st.ya=st.yb=null}else{st.yb=Y;st.ya=Y-(+v)+1}drawPubs()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pjper]');if(!b)return;const v=b.dataset.pjper,Y=new Date().getFullYear();if(v==='all'){st.ja=st.jb=null}else{st.ja=Y-(+v)+1;st.jb=Math.max(Y,...PJ.map(p=>+p[1].slice(0,4)))}drawPj()});
 document.addEventListener('change',e=>{if(e.target.id!=='pj-a'&&e.target.id!=='pj-b')return;const a=+$('pj-a').value,b=+$('pj-b').value;st.ja=Math.min(a,b);st.jb=Math.max(a,b);drawPj()});
