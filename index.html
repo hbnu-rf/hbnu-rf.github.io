@@ -304,6 +304,15 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .rp-tools button{min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .rp-tools button.on{background:var(--c2);color:#fff;border-color:var(--c2)}
 .rp-tools .pri{background:linear-gradient(135deg,var(--a3),var(--a1) 55%,var(--a2));color:#2b1f14;border-color:transparent}
+.rp-per{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 22px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.rp-per .lab{font-weight:700;margin-right:4px}
+.rp-per button{min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.rp-per button.on{background:var(--c2);color:#fff;border-color:var(--c2)}
+.rp-rng{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:700}
+.rp-rng select{min-height:38px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.rp-rng{margin-left:0;width:100%}}
+@media print{.rp-per{display:none!important}}
 .rp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:30px}
 .rp-kpi div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft)}
 .rp-kpi b{display:block;font-family:var(--disp);font-size:34px;line-height:1.1;color:var(--acc)}
@@ -652,18 +661,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)re
   st[k]=v;if(k==='pk'){st.pr='all';st.jq='all'}if(k==='pr'&&v==='d')st.jq='all';if(k==='pf'||k==='pk')st.ro='all';k==='jf'?drawPj():k==='gy'?drawGal():drawPubs();});
 
 /* 교수별 최근 N년 실적 요약 (과제 제안서용) */
-const RP={n:5};
+/* 기간: 기본은 최근 5년. 3·5·10년·전체 버튼 또는 시작·끝 연도로 직접 설정 */
+const RP={a:null,b:null};
 const ROLE_KO={first:'제1저자',corr:'교신저자'};
+const yopt=(lo,hi,v)=>{let h='';for(let y=hi;y>=lo;y--)h+=`<option value="${y}"${y===v?' selected':''}>${y}년</option>`;return h};
 function drawReport(k){
-  const p=P[k],Y=new Date().getFullYear(),Y0=Y-RP.n+1,from=`${Y0}.01`;
-  const inY=x=>x.y&&x.y>=Y0&&x.y<=Y&&who(x.a).includes(k);
+  const p=P[k],Y=new Date().getFullYear();
+  const yrs=[...PUBS.filter(x=>x.y&&who(x.a).includes(k)).map(x=>x.y),...PJ.filter(x=>inPj(x,k)).map(x=>+x[0].slice(0,4))];
+  const YMIN=Math.min(Y-4,...yrs);
+  if(RP.a==null){RP.a=Y-4;RP.b=Y}
+  RP.a=Math.max(YMIN,Math.min(RP.a,Y));RP.b=Math.max(YMIN,Math.min(RP.b,Y));if(RP.a>RP.b)[RP.a,RP.b]=[RP.b,RP.a];
+  const Y0=RP.a,Y1=RP.b,from=`${Y0}.01`,to=Y1===Y?NOW:`${Y1}.12`;
+  const preset=Y1===Y?[3,5,10].find(n=>Y0===Y-n+1):null,all=Y0===YMIN&&Y1===Y;
+  const span=preset?`최근 ${preset}년 (${Y0}년 1월 ~ ${Y}년 현재)`:`${Y0}년 1월 ~ ${Y1===Y?Y+'년 현재':Y1+'년 12월'}`;
+  const inY=x=>x.y&&x.y>=Y0&&x.y<=Y1&&who(x.a).includes(k);
   const J=PUBS.filter(x=>x.k==='j'&&inY(x)),JI=J.filter(x=>x.r==='i'),JD=J.filter(x=>x.r==='d');
   const C=PUBS.filter(x=>x.k==='c'&&inY(x));
   const PT=PUBS.filter(x=>x.k==='p'&&inY(x)).sort((a,b)=>(/등록/.test(b.v)-/등록/.test(a.v))||b.y-a.y);
   const st_=x=>/등록/.test(x.v)?'등록':/출원/.test(x.v)?'출원':'';
   const firstInv=x=>{const t=x.a.split(/\s*,\s*/);return t.length&&RX[k].test(t[0])};
-  const PJs=PJ.filter(x=>inPj(x,k)&&x[1]>=from&&x[0]<=NOW).sort((a,b)=>b[0].localeCompare(a[0]));
-  const PJsoon=PJ.filter(x=>inPj(x,k)&&x[0]>NOW).sort((a,b)=>a[0].localeCompare(b[0]));
+  const PJs=PJ.filter(x=>inPj(x,k)&&x[1]>=from&&x[0]<=to).sort((a,b)=>b[0].localeCompare(a[0]));
+  const PJsoon=Y1<Y?[]:PJ.filter(x=>inPj(x,k)&&x[0]>NOW).sort((a,b)=>a[0].localeCompare(b[0]));
   const roleTags=x=>{const r=roleOf(x,k);if(!r)return [];return [r.first&&'제1저자',r.corr&&'교신저자'].filter(Boolean)};
   const cntRole=(L,f)=>L.filter(x=>{const r=roleOf(x,k);return r&&f(r)}).length;
   const lead=x=>x[4]===k;
@@ -677,8 +695,10 @@ function drawReport(k){
   const ptReg=PT.filter(x=>st_(x)==='등록').length;
   $('prof-page').innerHTML=`<a class="back" href="#${k}">← ${p.ko} 교수 페이지</a>
   <div class="rp">
-  <div class="rp-head"><div><h2>${p.ko} 교수 연구 실적</h2><p class="muted">최근 ${RP.n}년 (${Y0}년 1월 ~ ${Y}년 현재) · ${p.title}${p.dept?' · '+p.dept:''} · 국립한밭대학교</p></div>
-   <div class="rp-tools">${[3,5,10].map(n=>`<button data-rpn="${n}" class="${RP.n===n?'on':''}">${n}년</button>`).join('')}<button id="rp-copy">텍스트 복사</button><button class="pri" onclick="print()">인쇄 · PDF</button></div></div>
+  <div class="rp-head"><div><h2>${p.ko} 교수 연구 실적</h2><p class="muted">${span} · ${p.title}${p.dept?' · '+p.dept:''} · 국립한밭대학교</p></div>
+   <div class="rp-tools"><button id="rp-copy">텍스트 복사</button><button class="pri" onclick="print()">인쇄 · PDF</button></div></div>
+  <div class="rp-per"><span class="lab">기간</span>${[3,5,10].map(n=>`<button data-rpn="${n}" class="${preset===n?'on':''}">최근 ${n}년</button>`).join('')}<button data-rpn="all" class="${all&&!preset?'on':''}">전체</button>
+   <span class="rp-rng"><label class="sr" for="rp-a">시작 연도</label><select id="rp-a">${yopt(YMIN,Y,Y0)}</select> ~ <label class="sr" for="rp-b">끝 연도</label><select id="rp-b">${yopt(YMIN,Y,Y1)}</select></span></div>
   <div class="rp-kpi">
    <div><b>${JI.length}</b><span>국제 저널</span><small>JCR Q1 ${q(JI,'Q1')} · Q2 ${q(JI,'Q2')}<br>제1저자 ${cntRole(JI,r=>r.first)} · 교신저자 ${cntRole(JI,r=>r.corr)}</small></div>
    <div><b>${JD.length}</b><span>국내 저널</span><small>제1저자 ${cntRole(JD,r=>r.first)} · 교신저자 ${cntRole(JD,r=>r.corr)}</small></div>
@@ -688,12 +708,13 @@ function drawReport(k){
   </div>
   ${sec('국제 저널',JI,pubLi)}${sec('국내 저널',JD,pubLi)}${sec('국제학회',C,pubLi)}${sec('특허',PT,ptLi)}${sec('연구과제 (수행 · 완료)',PJs,pjLi)}${sec('연구과제 (진행 예정)',PJsoon,pjLi)}
   <p class="rp-note">기준: 연구실 홈페이지 등록 자료(기존 구글 사이트에서 매일 자동 동기화). 저자 역할은 저자 순서(맨 앞 = 제1저자)와 * 표시(교신저자)로 판단했고, JCR 사분위는 출판 연도 JCR의 분야 중 최고 순위입니다. 제출 전 원문과 대조해 주세요.</p></div>`;
-  const plain=()=>{const L=[`${p.ko} 교수 연구 실적 · 최근 ${RP.n}년 (${Y0}.01 ~ ${Y} 현재)`,''];
+  const plain=()=>{const L=[`${p.ko} 교수 연구 실적 · ${span}`,''];
     const txt=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.tg').forEach(t=>t.textContent=` [${t.textContent}]`);return d.textContent.replace(/\s+/g,' ').trim()};
     const add=(t,Ls,f)=>{if(!Ls.length)return;L.push(`[${t}] ${Ls.length}건`);Ls.forEach((x,i)=>L.push(`${i+1}. ${txt(f(x))}`));L.push('')};
     add('국제 저널',JI,pubLi);add('국내 저널',JD,pubLi);add('국제학회',C,pubLi);add('특허',PT,ptLi);add('연구과제',PJs,pjLi);add('연구과제 (진행 예정)',PJsoon,pjLi);return L.join('\n')};
   $('rp-copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(plain());b.textContent='복사됨 ✓'}catch(_){const t=document.createElement('textarea');t.value=plain();document.body.append(t);t.select();document.execCommand('copy');t.remove();b.textContent='복사됨 ✓'}setTimeout(()=>b.textContent='텍스트 복사',1800)};
-  document.querySelectorAll('[data-rpn]').forEach(b=>b.onclick=()=>{RP.n=+b.dataset.rpn;drawReport(k)});
+  document.querySelectorAll('[data-rpn]').forEach(b=>b.onclick=()=>{const v=b.dataset.rpn;RP.b=Y;RP.a=v==='all'?YMIN:Y-(+v)+1;drawReport(k)});
+  $('rp-a').onchange=e=>{RP.a=+e.target.value;drawReport(k)};$('rp-b').onchange=e=>{RP.b=+e.target.value;drawReport(k)};
 }
 function drawProf(k){
   const p=P[k];
