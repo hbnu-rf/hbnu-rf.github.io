@@ -370,6 +370,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
   <div class="wrap band">
     <h2>연구 과제</h2>
     <div class="bar" id="pj-bar"></div>
+    <div class="bar sub" id="pj-per"></div>
     <div id="pj-list"></div>
   </div>
 </section>
@@ -605,7 +606,7 @@ $('members').innerHTML=groups.map(g=>`<p class="grp">${g}</p><div class="mgrid">
 $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.title}</b><br>${p.mail}<br><span class="nowrap">${p.tel}</span> · ${p.room}</div>`}).join('');
 
 /* filters */
-const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all',ya:null,yb:null};
+const st={pk:'all',pf:'all',jf:'all',pr:'all',ro:'all',jq:'all',ya:null,yb:null,ja:null,jb:null};
 const chips=(id,key,opts)=>{$(id).innerHTML=opts.map(o=>{if(o==='|')return '<span class="sep"></span>';const k=o[2]||key;return `<button class="chip" data-k="${k}" data-v="${o[0]}" aria-pressed="${st[k]===o[0]}">${o[1]}</button>`}).join('')};
 const profOpts=[['all','전체 교수'],...ORDER.map(k=>[k,P[k].ko])];
 /* 저자 역할: 맨 앞 = 제1저자, 이름 뒤 * = 교신저자, 그 밖 = 공동저자 (저널·국제학회만) */
@@ -661,13 +662,21 @@ function drawPubs(){
   }else $('pub-list').innerHTML=rows.length?rows.map(x=>pubRow(x,st.pf)).join(''):empty;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;const v=b.dataset.per,Y=new Date().getFullYear();if(v==='all'){st.ya=st.yb=null}else{st.yb=Y;st.ya=Y-(+v)+1}drawPubs()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pjper]');if(!b)return;const v=b.dataset.pjper,Y=new Date().getFullYear();if(v==='all'){st.ja=st.jb=null}else{st.ja=Y-(+v)+1;st.jb=Math.max(Y,...PJ.map(p=>+p[1].slice(0,4)))}drawPj()});
+document.addEventListener('change',e=>{if(e.target.id!=='pj-a'&&e.target.id!=='pj-b')return;const a=+$('pj-a').value,b=+$('pj-b').value;st.ja=Math.min(a,b);st.jb=Math.max(a,b);drawPj()});
 document.addEventListener('change',e=>{if(e.target.id!=='pp-a'&&e.target.id!=='pp-b')return;const a=+$('pp-a').value,b=+$('pp-b').value;st.ya=Math.min(a,b);st.yb=Math.max(a,b);drawPubs()});
 function drawPj(){
   chips('pj-bar','jf',profOpts);
-  const rows=PJ.filter(p=>st.jf==='all'||inPj(p,st.jf));
+  /* 기간: 기간과 하루라도 겹치는 과제. 최근 N년은 진행 예정 과제까지 포함 */
+  const Y=new Date().getFullYear(),YMIN=Math.min(...PJ.map(p=>+p[0].slice(0,4))),YMAX=Math.max(Y,...PJ.map(p=>+p[1].slice(0,4)));
+  const ja=st.ja??YMIN,jb=st.jb??YMAX,allP=st.ja==null&&st.jb==null;
+  const pre=allP?'all':jb===YMAX?[3,5,10].find(n=>ja===Y-n+1):null;
+  const yo=v=>{let h='';for(let y=YMAX;y>=YMIN;y--)h+=`<option value="${y}"${y===v?' selected':''}>${y}년</option>`;return h};
+  $('pj-per').innerHTML=`<span class="lab">기간</span>${[['all','전체 기간'],[3,'최근 3년'],[5,'최근 5년'],[10,'최근 10년']].map(([v,t])=>`<button class="chip" data-pjper="${v}" aria-pressed="${pre===v}">${t}</button>`).join('')}<span class="per-rng"><select id="pj-a" aria-label="시작 연도">${yo(ja)}</select> ~ <select id="pj-b" aria-label="끝 연도">${yo(jb)}</select></span>`;
+  const rows=PJ.filter(p=>(st.jf==='all'||inPj(p,st.jf))&&(allP||(p[1]>=`${ja}.01`&&p[0]<=`${jb}.12`)));
   const g=s=>rows.filter(p=>pjState(p)===s).sort((a,b)=>b[0].localeCompare(a[0]));
   const soon=g('soon'),now=g('now'),past=g('done');
-  $('pj-list').innerHTML=(soon.length?`<p class="grp">진행 예정 · ${soon.length}</p>${pjTable(soon)}`:'')+`<p class="grp">진행 중 · ${now.length}</p>${pjTable(now)}<p class="grp">완료 · ${past.length}</p>${pjTable(past)}`;
+  $('pj-list').innerHTML=(soon.length?`<p class="grp">진행 예정 · ${soon.length}</p>${pjTable(soon)}`:'')+(now.length||allP?`<p class="grp">진행 중 · ${now.length}</p>${pjTable(now)}`:'')+(past.length||allP?`<p class="grp">완료 · ${past.length}</p>${pjTable(past)}`:'')||'<p class="muted" style="padding:20px 0">해당 기간의 과제가 없습니다.</p>';
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pf]');if(a){Object.assign(st,{pk:'all',pf:a.dataset.pf,pr:'all',ro:'all',jq:'all'});if(location.hash==='#publications')drawPubs()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
