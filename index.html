@@ -888,14 +888,14 @@ function drawChips(){
   $('chip-bar').innerHTML=[['all','All'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>inC(c,k))).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
   $('chip-bar2').innerHTML='<span class="lab">교수</span>'+[['all','전체'],...Object.keys(P).map(k=>[k,P[k].ko])].map(([k,t])=>`<button class="chip" data-k="cp" data-v="${k}" aria-pressed="${st.cp===k}">${t}</button>`).join('');
   const L=CH.filter(c=>inC(c,st.cc)&&byP(c));
-  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}${c.md?' · Module':''}</span></button>
+  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.th||c.img}" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}${c.md?' · Module':''}</span></button>
   <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>Size '+esc(c.s):''}</p>
   <p class="src">${c.y} · ${esc(c.v)}<br>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} ↗</a>`:esc(c.t)}<span class="pfs">${c.pf.map(k=>`<span>${P[k].ko}</span>`).join('')}</span></p></div></article>`}).join('')||'<p class="muted">해당하는 칩이 없습니다.</p>';
   $('chip-more').hidden=L.length<=CK.n;$('chip-more').textContent=`더 보기 (${L.length-CK.n}개 남음)`;
   reveal($('chip-grid'));
 }
 /* 첫 화면: 최근 칩 4개 */
-if(CH.length){$('hc-n').textContent=CH.length;$('home-chips').innerHTML=CH.slice(0,4).map(c=>`<a class="hc" href="#chips"><span class="im"><img src="${c.img}" width="${c.w}" height="${c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}else $('home-chip-band').hidden=true;
+if(CH.length){$('hc-n').textContent=CH.length;$('home-chips').innerHTML=CH.slice(0,4).map(c=>`<a class="hc" href="#chips"><span class="im"><img src="${c.th||c.img}" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}else $('home-chip-band').hidden=true;
 $('chip-more').onclick=e=>{e.stopPropagation();CK.n+=12;drawChips()};
 let czFrom=null;
 function czOpen(i){const c=CH[i];czFrom=document.activeElement;$('cz-img').src=c.img;$('cz-img').alt=c.n+' 칩 사진';
