@@ -114,6 +114,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tag.test{background:#fff3c4;color:#8a6d00}
 .lvb{background:color-mix(in srgb,var(--t-annual) 10%,var(--card));border:1px solid color-mix(in srgb,var(--t-annual) 30%,var(--line));border-radius:14px;padding:10px 14px;margin-top:14px;font-size:14.5px;cursor:pointer}
 .cal .d .nm{display:block;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;background:var(--card)}
+.qa .ans{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ok) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 25%,var(--line))}
+.pl{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.pl input{width:auto;min-height:0;margin-top:4px}.pl span{flex:1}.pl.done span{text-decoration:line-through;color:var(--ink2)}
+mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.rp h3{font-size:15px;margin:20px 0 6px}.rp table{width:100%;border-collapse:collapse;font-size:14px}.rp td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.rp td:first-child{width:1%;white-space:nowrap;padding-right:18px}
+@media print{body.pr *{visibility:hidden!important}body.pr #rp-out,body.pr #rp-out *{visibility:visible!important}body.pr #rp-out{position:absolute;left:0;top:0;width:100%;margin:0}body.pr{background:#fff}}
 [hidden]{display:none!important}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header .who .em{display:none}
  table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}table.resp td{display:flex;gap:10px;border:0;padding:3px 0}table.resp td::before{content:attr(data-l);min-width:64px;color:var(--ink2);font-size:13px}table.resp td.n{text-align:left}table.resp td:empty{display:none}}
@@ -157,7 +163,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <nav class="ptabs" id="ptabs" hidden role="tablist" aria-label="구성원 메뉴">
     <a href="#notice" role="tab" data-pt="notice">공지</a>
     <a href="#leave" role="tab" data-pt="leave">근태 <span class="tag" id="pt-badge" hidden></span></a>
-    <a href="#log" role="tab" data-pt="log">연구일지</a>
+    <a href="#log" role="tab" data-pt="log">연구일지 <span class="tag" id="pt-lj" hidden></span></a>
   </nav>
 
   <!-- 공지 -->
@@ -180,10 +186,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div id="lg-stu" hidden>
       <h1>연구일지</h1>
       <p class="muted">하루 동안 진행한 연구를 몇 줄로 남깁니다. 시간 단위로 적지 않아도 돼요. 일지는 본인과 교수님만 봅니다.</p>
+      <div class="seg" id="lj-nav" style="margin:2px 0 18px;flex-wrap:wrap" role="tablist">
+        <button type="button" data-p="write" aria-pressed="true">쓰기</button><button type="button" data-p="week" aria-pressed="false">주간 요약</button><button type="button" data-p="qa" aria-pressed="false">질문함 <span class="tag" id="qa-n" hidden></span></button><button type="button" data-p="topic" aria-pressed="false">주제별</button><button type="button" data-p="report" aria-pressed="false">결산</button><button type="button" data-p="search" aria-pressed="false">검색</button>
+      </div>
+      <div id="lj-p-write">
       <div class="card">
         <div class="row"><button class="btn ghost sm" type="button" id="lg-prev" aria-label="이전 날">◀</button><input type="date" id="lg-date" style="width:auto" aria-label="날짜"><button class="btn ghost sm" type="button" id="lg-next" aria-label="다음 날">▶</button>
           <span id="lg-day" class="muted" style="font-size:14px"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="lg-today">오늘로</button></div>
-        <p class="note" id="lg-prevplan" style="margin-top:12px" hidden></p>
+        <div class="note" id="lg-prevplan" style="margin-top:12px" hidden></div>
         <div style="margin-top:14px;font-size:14px;font-weight:600">주제 태그 <span class="muted" style="font-weight:400;font-size:13px">· 선택, 여러 개 가능</span></div>
         <div class="row" id="lg-chips" style="margin-top:8px;gap:6px"></div>
         <label style="margin-top:14px">오늘 한 연구<textarea id="lg-work" maxlength="2000" placeholder="예: PA 출력 정합 회로 시뮬레이션, 2차 고조파 억제 확인"></textarea></label>
@@ -212,10 +222,44 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         <form id="lg-cat-f" class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="lg-cat-in" maxlength="20" placeholder="새 태그 이름" style="max-width:260px"><button class="btn sm" type="submit">추가</button></form>
         <p class="msg" id="lg-cat-msg" hidden></p>
       </div>
+      </div>
+      <div class="card" id="lj-p-week" hidden>
+        <div class="row"><h2 style="margin:0">주간 요약</h2><span class="sp"></span><button class="btn ghost sm" type="button" data-r="this">이번 주</button><button class="btn ghost sm" type="button" data-r="last">지난 주</button><button class="btn ghost sm" type="button" data-r="month">이번 달</button></div>
+        <div class="row" style="margin-top:12px"><input type="date" id="wk-from" style="width:auto" aria-label="시작일"><span>~</span><input type="date" id="wk-to" style="width:auto" aria-label="종료일">
+          <label class="row" style="gap:6px;font-size:14px;flex-direction:row;align-items:center"><input type="checkbox" id="wk-att" checked style="width:auto;min-height:0"> 출퇴근·휴가 포함</label></div>
+        <textarea id="wk-out" style="min-height:380px;margin-top:12px;line-height:1.6" aria-label="주간 요약"></textarea>
+        <div class="row" style="margin-top:10px"><span class="muted" style="font-size:13.5px">고칠 부분은 고친 뒤 복사해서 랩미팅·메일·카톡에 붙여 쓰세요.</span><span class="sp"></span><button class="btn ghost sm" type="button" id="wk-dl">파일로 받기</button><button class="btn sm" type="button" id="wk-copy">복사</button></div>
+        <p class="msg" id="wk-msg" hidden></p>
+      </div>
+      <div class="card" id="lj-p-qa" hidden>
+        <div class="row"><h2 style="margin:0">질문함</h2><span class="sp"></span><div class="seg" id="qa-f"><button type="button" data-v="open" aria-pressed="true">미해결</button><button type="button" data-v="all" aria-pressed="false">전체</button></div></div>
+        <p class="muted" style="font-size:14px;margin:8px 0 4px">‘어려웠던 점’을 적은 날이 여기 모입니다. <b>교수님께 질문</b>을 누르면 지도교수님께 알림이 가고, 답변이 여기 달립니다. 해결되면 <b>해결</b>을 눌러 두세요.</p>
+        <div id="qa-list"></div>
+      </div>
+      <div class="card" id="lj-p-topic" hidden>
+        <h2>주제별 타임라인</h2>
+        <p class="muted" style="font-size:14px;margin-bottom:10px">태그를 누르면 그 주제의 일지가 처음부터 시간순으로 모입니다. 논문·학위논문·발표를 준비할 때 되짚어 보세요.</p>
+        <div class="row" id="tp-tags" style="gap:6px"></div>
+        <div class="row" style="margin-top:16px"><h3 style="margin:0;font-size:16px" id="tp-title"></h3><span class="sp"></span><button class="btn ghost sm" type="button" id="tp-copy" hidden>텍스트 복사</button></div>
+        <div id="tp-list"></div><p class="msg" id="tp-msg" hidden></p>
+      </div>
+      <div class="card" id="lj-p-report" hidden>
+        <div class="row"><h2 style="margin:0">결산 리포트</h2><span class="sp"></span><select id="rp-range" style="width:auto" aria-label="기간"><option value="sem">이번 학기</option><option value="prevsem">지난 학기</option><option value="year">올해</option><option value="lastyear">작년</option></select><button class="btn ghost sm" type="button" id="rp-copy">텍스트 복사</button><button class="btn sm" type="button" id="rp-print">인쇄 · PDF</button></div>
+        <p class="msg" id="rp-msg" hidden></p>
+        <div id="rp-out" style="margin-top:14px"></div>
+      </div>
+      <div class="card" id="lj-p-search" hidden>
+        <h2>일지 검색</h2>
+        <input id="sr-q" type="search" placeholder="예: 발진, VNA, 레이아웃, 테이프아웃" aria-label="검색어">
+        <p class="muted" id="sr-n" style="font-size:13.5px;margin-top:8px"></p>
+        <div id="sr-list"></div>
+      </div>
     </div>
     <div id="lg-adm" hidden>
       <h1>연구일지</h1>
       <p class="muted">학생들이 남긴 연구 내용·진행 상황·어려운 점·다음 계획입니다. 모든 교수님이 모든 학생의 일지를 볼 수 있습니다.</p>
+      <div class="card"><div class="row"><h2 style="margin:0">학생 질문 <span class="tag" id="aq-n" hidden></span></h2><span class="sp"></span><div class="seg" id="aq-f"><button type="button" data-v="open" aria-pressed="true">답변 전</button><button type="button" data-v="all" aria-pressed="false">전체</button></div></div>
+        <p class="muted" style="font-size:13.5px;margin:6px 0 2px">학생이 ‘어려웠던 점’을 질문으로 올린 것입니다. 교수님 누구나 답할 수 있고, 답변은 그 학생에게만 보입니다.</p><div id="aq-list"></div></div>
       <div class="card"><div class="row"><h2 style="margin:0">오늘 작성</h2><span class="muted" id="lj-tday" style="font-size:14px"></span></div><div id="lj-today" style="margin-top:8px"></div></div>
       <div class="card"><div class="row"><h2 style="margin:0">월별 작성 현황</h2><span class="sp"></span><select id="lj-prof" style="width:auto" aria-label="지도교수"></select><input type="month" id="lj-month" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="lj-csv">CSV 받기</button></div>
         <div class="tw" style="margin-top:12px"><table id="lj-table"></table></div></div>
@@ -433,7 +477,7 @@ A.onAuthStateChanged(auth,async u=>{
 let ADMIN_ME=null,PREVIEW=false;
 const isTest=e=>ADMIN_EMAILS.includes(e)||ADM.some(a=>a.email===e)||(ADMIN_ME&&e===ADMIN_ME.email);
 const testTag=e=>isTest(e)?' <span class="tag test">테스트</span>':'';
-function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
+function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;$('pt-lj').hidden=true;LJ_P='write';document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
   $('pv').hidden=!on;$('btn-pv').textContent=on?'교수 화면으로':'학생 화면 보기';
   if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();LEAVE_VIEW='student'}
   else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();LEAVE_VIEW='admin'}
@@ -696,7 +740,7 @@ function jBody(l){const f=(t,v)=>v?`<div style="margin-top:6px"><span class="mut
 
 let LG_ON=false,MYLOG=[],MYCATS=[],LGF={date:'',dirty:false};
 let AT_M=[],LJ_M=[],TODAY_L=[],atUnsub=null,ljUnsub=null;
-function logRedraw(){if(!LG_ON)return;if(ME.admin){drawAtToday();drawAtMonth();drawLjToday();drawLj()}else{drawAtSum();drawMiss();drawLgStat();loadPrevPlan()}}
+function logRedraw(){if(!LG_ON)return;if(ME.admin){drawAtToday();drawAtMonth();drawLjToday();drawLj();drawAQ()}else{drawAtSum();drawMiss();drawLgStat();loadPrevPlan();drawTools()}}
 function startLog(){LG_ON=true;$('lg-stu').hidden=ME.admin;$('lg-adm').hidden=!ME.admin;ME.admin?startLogAdmin():startLogStudent()}
 const logRef=d=>F.doc(db,'logs',`${ME.email}__${d}`);
 async function putLog(date,fields){const ex=MYLOG.find(x=>x.date===date);
@@ -713,7 +757,7 @@ async function saveAt(msg){const d=$('at-date').value;if(!d||d>todayS())return s
 /* ----- 학생: 연구일지 ----- */
 function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
   unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','==',ME.email)),s=>{MYLOG=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(!LGF.dirty)loadDay(LGF.date||t);loadAt($('at-date').value||t);drawMiss();drawLgStat()},e=>{$('lg-stat').innerHTML=`<p class="empty">일지를 불러오지 못했습니다 (${esc(e.code)})</p>`}));
+    if(!LGF.dirty)loadDay(LGF.date||t);loadAt($('at-date').value||t);drawMiss();drawLgStat();drawTools()},e=>{$('lg-stat').innerHTML=`<p class="empty">일지를 불러오지 못했습니다 (${esc(e.code)})</p>`}));
   unsub.push(F.onSnapshot(F.doc(db,'prefs',ME.email),d=>{MYCATS=d.exists()?(d.data().cats||[]):[];drawChips();drawCats()},()=>{}));
   // 출퇴근
   $('at-date').onchange=()=>$('at-date').value&&loadAt($('at-date').value);
@@ -738,7 +782,7 @@ function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
     try{await F.setDoc(F.doc(db,'prefs',ME.email),{cats:[...MYCATS,v],updatedAt:Date.now()});$('lg-cat-in').value='';say($('lg-cat-msg'),'')}catch(err){say($('lg-cat-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
   $('lg-cats').onclick=async e=>{const b=e.target.closest('[data-rc]');if(!b)return;if(!confirm(`‘${b.dataset.rc}’ 태그를 목록에서 뺄까요? 이미 쓴 일지는 그대로 남아요.`))return;
     try{await F.setDoc(F.doc(db,'prefs',ME.email),{cats:MYCATS.filter(c=>c!==b.dataset.rc),updatedAt:Date.now()})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}};
-  drawChips();loadDay(t)}
+  drawChips();loadDay(t);startJournalTools()}
 const allCats=()=>[...Object.keys(CATS),...MYCATS.map(c=>'x:'+c)];
 function drawChips(sel){const cur=sel||[...$('lg-chips').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.c);
   $('lg-chips').innerHTML=[...new Set([...allCats(),...cur])].map(c=>`<button type="button" class="chip tg" data-c="${esc(c)}" aria-pressed="${cur.includes(c)}"><i style="background:${catCol(c)}"></i>${esc(catName(c))}</button>`).join('')}
@@ -787,6 +831,7 @@ const peopleFor=(pf,extra)=>[...new Set([...MEM.filter(m=>m.active).map(m=>m.ema
 function monthSub(m,cb){return F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',m+'-01'),F.where('date','<=',m+'-31')),s=>cb(s.docs.map(d=>d.data())),()=>{})}
 function startLogAdmin(){const t=todayS();
   $('at-tday').textContent=$('lj-tday').textContent=md(t);profSel('at-prof');profSel('lj-prof');$('at-month').value=$('lj-month').value=t.slice(0,7);
+  startQAdmin();
   unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','==',t)),s=>{TODAY_L=s.docs.map(d=>d.data());drawAtToday();drawLjToday()},()=>{}));
   const subA=()=>{atUnsub&&atUnsub();atUnsub=monthSub($('at-month').value,L=>{AT_M=L;drawAtMonth()})},subJ=()=>{ljUnsub&&ljUnsub();ljUnsub=monthSub($('lj-month').value,L=>{LJ_M=L;drawLj()})};
   unsub.push(()=>{atUnsub&&atUnsub();ljUnsub&&ljUnsub()});subA();subJ();
@@ -861,6 +906,139 @@ function drawLeave(){if(!$('lv-date'))return;const t=todayS();
   for(let i=1;i<=last;i++){const dd=`${m}-${p2(i)}`,O=onLeaveOn(dd);
     h+=`<div class="d click${!isWork(dd)?' we':''}${dd===d?' sel':''}" data-cd="${dd}" title="${O.map(r=>r.name+' '+TYPES[r.type]).join(', ')}"><b>${i}</b>${O.slice(0,4).map(r=>`<span class="nm" style="color:${TCOL(r.type)}">${esc(r.name)}${r.half?' ½':''}</span>`).join('')}${O.length>4?`<span class="nm muted">+${O.length-4}명</span>`:''}</div>`}
   $('lv-cal').innerHTML=h+'</div>';$('lv-leg').innerHTML=Object.keys(TYPES).map(k=>typeHTML(k)).join('')+'<span>½ 반차</span>'}
+
+/* ----- 연구일지 도우미: 주간 요약 · 질문함 · 주제별 · 지난 계획 체크 · 결산 · 검색 ----- */
+const lines=t=>(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const workOf=l=>l.work||(l.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join(' / ')||l.memo||'';
+const jIn=(a,b)=>MYLOG.filter(l=>hasJ(l)&&l.date>=a&&l.date<=b).sort((x,y)=>x.date.localeCompare(y.date));
+const mondayOf=d=>addDay(d,-((dow(d)+6)%7));
+async function copyText(t,msgEl){try{await navigator.clipboard.writeText(t);say(msgEl,'복사했습니다.',1)}catch(e){say(msgEl,'복사하지 못했어요. 글을 직접 선택해 복사해 주세요.')}}
+function dlText(name,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+let LJ_P='write',QA_F='open',TP_TAG='';
+function startJournalTools(){
+  $('lj-nav').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;LJ_P=b.dataset.p;$('lj-nav').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    ['write','week','qa','topic','report','search'].forEach(k=>$('lj-p-'+k).hidden=k!==LJ_P);drawTools();if(LJ_P==='search')$('sr-q').focus()};
+  // 주간 요약
+  const setR=r=>{const t=todayS();if(r==='this'){$('wk-from').value=mondayOf(t);$('wk-to').value=t}else if(r==='last'){const m=addDay(mondayOf(t),-7);$('wk-from').value=m;$('wk-to').value=addDay(m,6)}else{$('wk-from').value=t.slice(0,8)+'01';$('wk-to').value=t}drawWeek()};
+  $('lj-p-week').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>setR(b.dataset.r));setR('this');
+  ['wk-from','wk-to','wk-att'].forEach(id=>$(id).onchange=drawWeek);
+  $('wk-copy').onclick=()=>copyText($('wk-out').value,$('wk-msg'));
+  $('wk-dl').onclick=()=>dlText(`연구요약_${ME.name}_${$('wk-from').value}_${$('wk-to').value}.txt`,$('wk-out').value);
+  // 질문함
+  $('qa-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;QA_F=b.dataset.v;$('qa-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawQA()};
+  $('qa-list').onclick=async e=>{const b=e.target.closest('[data-qa]');if(!b)return;const l=MYLOG.find(x=>x.date===b.dataset.d);if(!l)return;const act=b.dataset.qa;
+    try{if(act==='ask'){await F.updateDoc(logRef(l.date),{ask:true,resolved:false,updatedAt:Date.now()});notifyQ(l)}
+      else if(act==='unask')await F.updateDoc(logRef(l.date),{ask:false,updatedAt:Date.now()});
+      else if(act==='res')await F.updateDoc(logRef(l.date),{resolved:!l.resolved,updatedAt:Date.now()});
+      else if(act==='open'){openDay(l.date)}}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}};
+  // 주제별
+  $('tp-tags').onclick=e=>{const b=e.target.closest('[data-tg]');if(!b)return;TP_TAG=b.dataset.tg;drawTopic()};
+  $('tp-list').onclick=e=>{const c=e.target.closest('[data-cd]');if(c)openDay(c.dataset.cd)};
+  $('tp-copy').onclick=()=>copyText(topicText(),$('tp-msg'));
+  // 결산
+  $('rp-range').onchange=drawReport;$('rp-copy').onclick=()=>copyText(reportText(),$('rp-msg'));
+  $('rp-print').onclick=()=>{document.body.classList.add('pr');window.print();setTimeout(()=>document.body.classList.remove('pr'),500)};
+  // 검색
+  let tmr;$('sr-q').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(drawSearch,150)};
+  $('sr-list').onclick=e=>{const c=e.target.closest('[data-cd]');if(c)openDay(c.dataset.cd)};
+  // 지난 계획 체크
+  $('lg-prevplan').onclick=async e=>{const t=e.target;const p=MYLOG.find(x=>x.date===$('lg-prevplan').dataset.d);if(!p)return;
+    if(t.matches('input[data-pi]')){const i=+t.dataset.pi,s=new Set(p.planDone||[]);t.checked?s.add(i):s.delete(i);
+      try{await F.updateDoc(logRef(p.date),{planDone:[...s].sort((a,b)=>a-b),updatedAt:Date.now()})}catch(err){alert('저장하지 못했습니다: '+(err.code||err.message))}}
+    else if(t.matches('[data-carry]')){const ln=lines(p.plan)[+t.dataset.carry],cur=$('lg-plan').value.trim();if(!lines(cur).includes(ln)){$('lg-plan').value=(cur?cur+'\n':'')+ln;LGF.dirty=true;drawSum()}t.textContent='가져옴';t.disabled=true}}}
+function openDay(d){$('lj-nav').querySelector('[data-p=write]').click();loadDay(d);$('lg-date').scrollIntoView({behavior:'smooth',block:'center'})}
+// 지난 계획: 체크(했음) · 오늘 계획으로 가져오기(미룸)
+loadPrevPlan=function(){const p=[...MYLOG].filter(l=>l.date<LGF.date&&l.plan).sort((a,b)=>b.date.localeCompare(a.date))[0],el=$('lg-prevplan');el.hidden=!p;if(!p)return;el.dataset.d=p.date;
+  const L=lines(p.plan),D=new Set(p.planDone||[]);
+  el.innerHTML=`<b>${md(p.date)}에 세운 계획</b> <span class="muted" style="font-size:13px">· 한 일은 체크, 못 한 일은 ‘오늘 계획으로’</span>`+L.map((t,i)=>`<label class="pl${D.has(i)?' done':''}"><input type="checkbox" data-pi="${i}"${D.has(i)?' checked':''}><span>${esc(t)}</span>${D.has(i)?'':`<button type="button" class="btn ghost sm" data-carry="${i}" style="min-height:28px;padding:2px 10px">오늘 계획으로</button>`}</label>`).join('')};
+function drawTools(){if(!LG_ON||ME.admin||!$('lj-nav'))return;
+  const ansNew=MYLOG.filter(l=>l.ask&&l.answer&&!l.resolved).length;$('qa-n').hidden=!ansNew;$('qa-n').textContent=`답변 ${ansNew}`;$('pt-lj').hidden=!ansNew;$('pt-lj').textContent=ansNew;
+  if(LJ_P==='week')drawWeek();else if(LJ_P==='qa')drawQA();else if(LJ_P==='topic')drawTopic();else if(LJ_P==='report')drawReport();else if(LJ_P==='search')drawSearch()}
+// 1. 주간 요약
+function drawWeek(){const a=$('wk-from').value,b=$('wk-to').value;if(!a||!b)return;const J=jIn(a,b),P=p=>`${md(p.date)}`;
+  const tg={};J.forEach(l=>tagsOf(l).forEach(c=>tg[c]=(tg[c]||0)+1));
+  let t=`[연구 요약] ${ME.name} · ${md(a)} ~ ${md(b)}\n`;
+  t+=Object.keys(tg).length?`주제: ${Object.entries(tg).sort((x,y)=>y[1]-x[1]).map(([c,n])=>`${catName(c)}(${n})`).join(', ')}\n`:'';
+  t+=`\n■ 한 일\n`+(J.length?J.map(l=>`- ${P(l)} ${workOf(l).replace(/\n+/g,' / ')}`).join('\n'):'- (이 기간에 쓴 일지가 없습니다)')+'\n';
+  const pg=J.filter(l=>l.progress);if(pg.length)t+=`\n■ 진행 상황\n`+pg.map(l=>`- ${P(l)} ${l.progress.replace(/\n+/g,' / ')}`).join('\n')+'\n';
+  const is=J.filter(l=>l.issue);if(is.length)t+=`\n■ 어려웠던 점\n`+is.map(l=>`- ${P(l)} ${l.issue.replace(/\n+/g,' / ')}${l.resolved?' (해결)':l.answer?' (답변 받음)':''}`).join('\n')+'\n';
+  const last=[...J].reverse().find(l=>l.plan);if(last)t+=`\n■ 다음 계획 (${P(last)} 기준)\n`+lines(last.plan).map(x=>`- ${x}`).join('\n')+'\n';
+  if($('wk-att').checked){const A=MYLOG.filter(l=>l.date>=a&&l.date<=b&&hasA(l)),LV=MY.filter(r=>r.status==='approved'&&r.end>=a&&r.start<=b);
+    t+=`\n■ 근태\n- ${A.length?`출퇴근 기록 ${A.length}일 · 평균 출근 ${avgT(A.map(l=>mins(l.in)))} · 평균 퇴근 ${avgT(A.map(l=>mins(l.out)))}`:'출퇴근 기록 없음'}\n`+(LV.length?LV.map(r=>`- ${TYPES[r.type]} ${fmtD(r.start,r.end,r.half)} (${r.days}일)`).join('\n')+'\n':'')}
+  $('wk-out').value=t}
+// 2. 질문함
+function drawQA(){const L=MYLOG.filter(l=>l.issue&&(QA_F==='all'||!l.resolved)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('qa-list').innerHTML=L.length?L.map(l=>`<div class="qa"><div class="row" style="gap:8px"><b>${md(l.date)}</b>${tagsOf(l).map(icHTML).join('')}<span class="sp"></span>
+    ${l.resolved?'<span class="b approved">해결</span>':l.ask?(l.answer?'<span class="b approved">답변 있음</span>':'<span class="b pending">질문함 · 답변 기다림</span>'):''}</div>
+    <div style="margin-top:6px;white-space:pre-wrap">${esc(l.issue)}</div>
+    ${l.answer?`<div class="ans"><span class="muted" style="font-size:12.5px;font-weight:600">${esc(whoNameS(l.answeredBy))} 답변${l.answeredAt?' · '+new Date(l.answeredAt).toLocaleDateString('ko-KR'):''}</span><div style="white-space:pre-wrap;margin-top:2px">${esc(l.answer)}</div></div>`:''}
+    <div class="row" style="margin-top:10px;gap:6px">${l.ask?(l.answer?'':`<button class="btn ghost sm" type="button" data-qa="unask" data-d="${l.date}">질문 취소</button>`):`<button class="btn sm" type="button" data-qa="ask" data-d="${l.date}">교수님께 질문</button>`}
+      <button class="btn ghost sm" type="button" data-qa="res" data-d="${l.date}">${l.resolved?'다시 미해결로':'해결'}</button><button class="btn ghost sm" type="button" data-qa="open" data-d="${l.date}">일지 열기</button></div></div>`).join('')
+    :`<p class="muted" style="font-size:14px;margin-top:10px">${QA_F==='open'?'미해결인 어려운 점이 없어요. 👍':'‘어려웠던 점’을 적은 일지가 아직 없어요.'}</p>`}
+const whoNameS=e=>({'g.jeong2532@gmail.com':'정광현 교수','dhleehnu11@edu.hanbat.ac.kr':'이동호 교수','jaehun.lee@edu.hanbat.ac.kr':'이재훈 교수'})[e]||'교수님';
+function notifyQ(l){try{const to=ME.prof||ME.prof2;if(!window.NOTIFY_URL||!to)return;
+  fetch(window.NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:window.NOTIFY_KEY||'',to,subject:`[HBNU-RF] ${ME.name} 연구일지 질문 (${md(l.date)})`,
+    body:`${ME.name} 학생이 연구일지의 어려운 점을 질문으로 올렸습니다.\n\n날짜: ${md(l.date)}\n어려웠던 점: ${l.issue}\n${workOf(l)?'\n오늘 한 연구: '+workOf(l)+'\n':''}\n답변하기: https://hbnu-rf.github.io/members.html#log`})}).catch(()=>{})}catch(e){}}
+// 3. 주제별
+function topicText(){const L=MYLOG.filter(l=>hasJ(l)&&tagsOf(l).includes(TP_TAG)).sort((a,b)=>a.date.localeCompare(b.date));
+  return `[${catName(TP_TAG)}] ${ME.name} · ${L.length}일\n\n`+L.map(l=>`${l.date} (${DOW[dow(l.date)]})\n  한 일: ${workOf(l).replace(/\n+/g,' / ')}${l.progress?`\n  진행: ${l.progress.replace(/\n+/g,' / ')}`:''}${l.issue?`\n  어려운 점: ${l.issue.replace(/\n+/g,' / ')}`:''}${l.answer?`\n  답변: ${l.answer.replace(/\n+/g,' / ')}`:''}${l.plan?`\n  계획: ${l.plan.replace(/\n+/g,' / ')}`:''}`).join('\n\n')}
+function drawTopic(){const T={};MYLOG.filter(hasJ).forEach(l=>tagsOf(l).forEach(c=>T[c]=(T[c]||0)+1));const E=Object.entries(T).sort((a,b)=>b[1]-a[1]);
+  if(!TP_TAG&&E.length)TP_TAG=E[0][0];
+  $('tp-tags').innerHTML=E.length?E.map(([c,n])=>`<button type="button" class="chip tg" data-tg="${esc(c)}" aria-pressed="${c===TP_TAG}"><i style="background:${catCol(c)}"></i>${esc(catName(c))} ${n}</button>`).join(''):'<span class="muted" style="font-size:14px">태그를 붙인 일지가 아직 없어요. 일지를 쓸 때 주제 태그를 골라 두면 여기서 모아 볼 수 있어요.</span>';
+  const L=TP_TAG?MYLOG.filter(l=>hasJ(l)&&tagsOf(l).includes(TP_TAG)).sort((a,b)=>a.date.localeCompare(b.date)):[];
+  $('tp-title').textContent=TP_TAG?`${catName(TP_TAG)} · ${L.length}일${L.length?` (${md(L[0].date)} ~ ${md(L[L.length-1].date)})`:''}`:'';$('tp-copy').hidden=!L.length;
+  $('tp-list').innerHTML=L.map(l=>`<div class="nt clk" data-cd="${l.date}" style="padding:12px 16px;border-left:3px solid ${catCol(TP_TAG)}"><b>${md(l.date)}</b> <span class="muted" style="font-size:12.5px">${l.date.slice(0,4)}</span>${jBody(l)}${l.answer?`<div class="ans" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--ok) 9%,var(--card))"><span class="muted" style="font-size:12.5px;font-weight:600">답변</span><div style="white-space:pre-wrap">${esc(l.answer)}</div></div>`:''}</div>`).join('')}
+// 5. 결산
+function rpRange(){const t=todayS(),y=+t.slice(0,4),m=+t.slice(5,7),v=$('rp-range').value;
+  const sem=(yy,first)=>first?[`${yy}-03-01`,`${yy}-08-31`,`${yy}년 1학기`]:[`${yy}-09-01`,`${yy+1}-02-${(yy+1)%4===0?29:28}`,`${yy}년 2학기`];
+  const cur=m>=3&&m<=8?sem(y,true):m>=9?sem(y,false):sem(y-1,false);
+  if(v==='sem')return cur;if(v==='prevsem')return cur[2].endsWith('1학기')?sem(y-1,false):sem(cur[2].startsWith(String(y))?y:y-1,true);
+  if(v==='year')return[`${y}-01-01`,`${y}-12-31`,`${y}년`];return[`${y-1}-01-01`,`${y-1}-12-31`,`${y-1}년`]}
+function rpData(){const[a,b,label]=rpRange(),bb=b<todayS()?b:todayS(),J=jIn(a,b),A=MYLOG.filter(l=>l.date>=a&&l.date<=b&&hasA(l));
+  let wd=0;for(let d=a;d<=bb;d=addDay(d,1))if(isWork(d))wd++;
+  const LV={};MY.filter(r=>r.status==='approved'&&r.start>=a&&r.start<=b).forEach(r=>LV[r.type]=(LV[r.type]||0)+r.days);
+  const T={};J.forEach(l=>tagsOf(l).forEach(c=>T[c]=(T[c]||0)+1));
+  const M={};J.forEach(l=>{const k=l.date.slice(0,7);(M[k]=M[k]||[]).push(l)});
+  return{a,b,label,J,A,wd,LV,T:Object.entries(T).sort((x,y)=>y[1]-x[1]),M,Q:J.filter(l=>l.ask),R:J.filter(l=>l.issue&&l.resolved)}}
+function drawReport(){const d=rpData(),tm=Math.max(1,...d.T.map(x=>x[1])),mk=Object.keys(d.M).sort(),mm=Math.max(1,...mk.map(k=>d.M[k].length));
+  $('rp-out').innerHTML=`<div class="rp"><h2 style="margin:0 0 2px">${esc(ME.name)} · ${d.label} 연구 결산</h2><p class="muted" style="font-size:13.5px">${d.a} ~ ${d.b} · HBNU-RF Group</p>
+  <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${d.J.length}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${d.wd}일</small></b><span>일지 쓴 날 / 지난 근무일</span></div>
+    <div class="kpi"><b>${d.A.length}일</b><span>출퇴근 기록${d.A.length?` · 평균 ${avgT(d.A.map(l=>mins(l.in)))}–${avgT(d.A.map(l=>mins(l.out)))}`:''}</span></div>
+    <div class="kpi"><b>${Object.values(d.LV).reduce((x,y)=>x+y,0)}일</b><span>${Object.entries(d.LV).map(([k,v])=>`${TYPES[k]} ${v}`).join(' · ')||'휴가 사용 없음'}</span></div>
+    <div class="kpi"><b>${d.Q.length}건</b><span>질문 · 답변 ${d.Q.filter(l=>l.answer).length} · 해결 ${d.R.length}</span></div></div>
+  ${d.T.length?`<h3>주제 비중 (일지 수)</h3>`+d.T.map(([c,v])=>`<div class="hb"><span>${esc(catName(c))}</span><span class="tr"><span style="width:${v/tm*100}%;background:${catCol(c)}"></span></span><span class="v">${v}일 · ${Math.round(v/d.J.length*100)}%</span></div>`).join(''):''}
+  ${mk.length?`<h3>월별 일지</h3>`+mk.map(k=>`<div class="hb"><span>${+k.slice(5)}월</span><span class="tr"><span style="width:${d.M[k].length/mm*100}%;background:var(--acc)"></span></span><span class="v">${d.M[k].length}일</span></div>`).join(''):''}
+  ${mk.length?`<h3>월별 주요 진행</h3><table>`+mk.map(k=>`<tr><td style="white-space:nowrap;font-weight:600">${+k.slice(5)}월</td><td>${d.M[k].filter(l=>l.progress).slice(-6).map(l=>`<div><span class="muted">${+l.date.slice(8)}일</span> ${esc(l.progress.replace(/\n+/g,' / '))}</div>`).join('')||d.M[k].slice(-4).map(l=>`<div><span class="muted">${+l.date.slice(8)}일</span> ${esc(workOf(l).replace(/\n+/g,' / '))}</div>`).join('')}</td></tr>`).join('')+'</table>':''}
+  ${d.R.length?`<h3>해결한 문제</h3><table>`+d.R.map(l=>`<tr><td style="white-space:nowrap">${md(l.date)}</td><td>${esc(l.issue)}${l.answer?`<div class="muted" style="font-size:13px">→ ${esc(l.answer)}</div>`:''}</td></tr>`).join('')+'</table>':''}
+  ${!d.J.length?'<p class="muted" style="margin-top:14px">이 기간에 쓴 일지가 없습니다.</p>':''}</div>`}
+function reportText(){const d=rpData();let t=`[${d.label} 연구 결산] ${ME.name} (${d.a} ~ ${d.b})\n\n`;
+  t+=`- 일지 ${d.J.length}일 / 지난 근무일 ${d.wd}일\n- 출퇴근 기록 ${d.A.length}일${d.A.length?` (평균 ${avgT(d.A.map(l=>mins(l.in)))}–${avgT(d.A.map(l=>mins(l.out)))})`:''}\n- 휴가: ${Object.entries(d.LV).map(([k,v])=>`${TYPES[k]} ${v}일`).join(', ')||'없음'}\n- 질문 ${d.Q.length}건, 해결 ${d.R.length}건\n`;
+  if(d.T.length)t+=`\n■ 주제 비중\n`+d.T.map(([c,v])=>`- ${catName(c)}: ${v}일`).join('\n')+'\n';
+  const mk=Object.keys(d.M).sort();if(mk.length)t+=`\n■ 월별 주요 진행\n`+mk.map(k=>`${+k.slice(5)}월\n`+(d.M[k].filter(l=>l.progress).slice(-6).map(l=>`  - ${+l.date.slice(8)}일 ${l.progress.replace(/\n+/g,' / ')}`).join('\n')||d.M[k].slice(-4).map(l=>`  - ${+l.date.slice(8)}일 ${workOf(l).replace(/\n+/g,' / ')}`).join('\n'))).join('\n')+'\n';
+  if(d.R.length)t+=`\n■ 해결한 문제\n`+d.R.map(l=>`- ${md(l.date)} ${l.issue.replace(/\n+/g,' / ')}${l.answer?` → ${l.answer.replace(/\n+/g,' / ')}`:''}`).join('\n')+'\n';
+  return t}
+// 6. 검색
+function drawSearch(){const q=$('sr-q').value.trim();if(!q){$('sr-n').textContent='일지의 한 일·진행·어려운 점·계획·답변·태그에서 찾습니다.';$('sr-list').innerHTML='';return}
+  const ql=q.toLowerCase(),hit=l=>[workOf(l),l.progress,l.issue,l.plan,l.answer,tagsOf(l).map(catName).join(' ')].some(x=>(x||'').toLowerCase().includes(ql));
+  const L=MYLOG.filter(l=>hasJ(l)&&hit(l)).sort((a,b)=>b.date.localeCompare(a.date));
+  const re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),hl=h=>h.replace(re,m=>`<mark>${m}</mark>`);
+  $('sr-n').textContent=`${L.length}개 일지에서 찾았어요.`;
+  $('sr-list').innerHTML=L.slice(0,100).map(l=>`<div class="nt clk" data-cd="${l.date}" style="padding:12px 16px"><div class="row" style="gap:6px"><b>${md(l.date)}</b><span class="muted" style="font-size:12.5px">${l.date.slice(0,4)}</span>${tagsOf(l).map(icHTML).join('')}</div>${hl(jBody(l))}${l.answer?`<div style="margin-top:6px"><span class="muted" style="font-size:12.5px;font-weight:600">답변</span><div style="white-space:pre-wrap">${hl(esc(l.answer))}</div></div>`:''}</div>`).join('')}
+
+/* ----- 교수: 학생 질문에 답변 ----- */
+let AQ=[],AQ_F='open';
+function startQAdmin(){unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('ask','==',true)),s=>{AQ=s.docs.map(d=>({id:d.id,...d.data()}));drawAQ()},()=>{}));
+  $('aq-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;AQ_F=b.dataset.v;$('aq-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAQ()};
+  $('aq-list').onclick=async e=>{const b=e.target.closest('[data-aq]');if(!b)return;const id=b.dataset.aq,ta=$('aq-list').querySelector(`textarea[data-aq-t="${CSS.escape(id)}"]`),v=(ta?.value||'').trim();
+    if(!v)return alert('답변을 적어 주세요.');b.disabled=true;
+    try{await F.updateDoc(F.doc(db,'logs',id),{answer:v.slice(0,1000),answeredBy:ME.email,answeredAt:Date.now()})}catch(err){alert('저장하지 못했습니다: '+(err.code||err.message))}b.disabled=false}}
+function drawAQ(){if(!$('aq-list'))return;const open=AQ.filter(l=>!l.answer&&!l.resolved);$('aq-n').hidden=!open.length;$('aq-n').textContent=open.length;$('pt-lj').hidden=!open.length;$('pt-lj').textContent=open.length;
+  const L=(AQ_F==='open'?open:AQ).sort((a,b)=>b.date.localeCompare(a.date));
+  $('aq-list').innerHTML=L.length?L.map(l=>`<div class="qa"><div class="row" style="gap:8px"><b>${esc(l.name)}</b>${testTag(l.email)}<span class="muted">${md(l.date)} · 지도 ${profTxt(l.email)||'-'}</span>${tagsOf(l).map(icHTML).join('')}<span class="sp"></span>${l.resolved?'<span class="b approved">학생이 해결</span>':l.answer?'<span class="b approved">답변함</span>':'<span class="b pending">답변 전</span>'}</div>
+    <div style="margin-top:6px;white-space:pre-wrap"><span class="muted" style="font-size:12.5px;font-weight:600">어려웠던 점</span><br>${esc(l.issue||'')}</div>${workOf(l)?`<div class="muted" style="font-size:13px;margin-top:4px">오늘 한 연구: ${esc(workOf(l))}</div>`:''}
+    ${l.answer?`<div class="ans"><span class="muted" style="font-size:12.5px;font-weight:600">${esc(whoName(l.answeredBy))} 답변</span><div style="white-space:pre-wrap">${esc(l.answer)}</div></div>`:''}
+    ${l.resolved?'':`<div class="row" style="margin-top:10px;flex-wrap:nowrap;align-items:flex-end"><textarea data-aq-t="${esc(l.id)}" maxlength="1000" placeholder="${l.answer?'답변 고치기':'답변 (학생에게만 보여요)'}" style="min-height:44px">${l.answer?esc(l.answer):''}</textarea><button class="btn sm" type="button" data-aq="${esc(l.id)}">${l.answer?'고치기':'답변'}</button></div>`}</div>`).join('')
+    :`<p class="muted" style="font-size:14px;margin-top:10px">${AQ_F==='open'?'답변을 기다리는 질문이 없습니다.':'아직 올라온 질문이 없습니다.'}</p>`}
 </script>
 </body>
 </html>
