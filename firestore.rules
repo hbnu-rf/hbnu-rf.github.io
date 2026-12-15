@@ -109,7 +109,7 @@ service cloud.firestore {
                                'work', 'progress', 'issue', 'plan', 'tags'])
         && d.keys().hasAll(['email', 'uid', 'name', 'date', 'updatedAt'])
         && d.get('items', []) is list && d.get('items', []).size() <= 12
-        && d.get('tags', []) is list && d.get('tags', []).size() <= 12
+        && d.get('tags', []) is list && d.get('tags', []).size() <= 30
         && d.get('work', '') is string && d.get('work', '').size() <= 2000
         && d.get('progress', '') is string && d.get('progress', '').size() <= 1000
         && d.get('issue', '') is string && d.get('issue', '').size() <= 1000
@@ -141,7 +141,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && email == me());
       allow write: if (isMember() || isAdmin()) && email == me()
         && request.resource.data.keys().hasOnly(['cats', 'updatedAt'])
-        && request.resource.data.cats is list && request.resource.data.cats.size() <= 20;
+        && request.resource.data.cats is list && request.resource.data.cats.size() <= 50;
     }
 
     // 연구실 공지: 구성원과 관리자만 읽기, 관리자만 쓰기
