@@ -89,6 +89,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lg-it input,.lg-it select{min-height:38px;padding:6px 10px}
 .lg-it .x{border:1px solid var(--line);background:none;color:var(--ink2);border-radius:10px;height:38px;cursor:pointer;font-size:18px}
 .chip{font:inherit;font-size:13.5px;border:1px dashed var(--line);background:var(--bg);color:inherit;border-radius:99px;padding:5px 12px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.tg{border-style:solid}.chip.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .miss button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:10px;padding:5px 10px;min-height:34px;cursor:pointer}
 .miss button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -153,8 +154,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <!-- 구성원 탭 -->
   <nav class="ptabs" id="ptabs" hidden role="tablist" aria-label="구성원 메뉴">
     <a href="#notice" role="tab" data-pt="notice">공지</a>
-    <a href="#leave" role="tab" data-pt="leave">휴가·병가</a>
-    <a href="#log" role="tab" data-pt="log">기록</a>
+    <a href="#leave" role="tab" data-pt="leave">근태 <span class="tag" id="pt-badge" hidden></span></a>
+    <a href="#log" role="tab" data-pt="log">연구일지</a>
   </nav>
 
   <!-- 공지 -->
@@ -172,63 +173,74 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div id="nt-list"></div>
   </section>
 
-  <!-- 활동 기록 -->
+  <!-- 연구일지 -->
   <section id="v-log" hidden>
     <div id="lg-stu" hidden>
-      <h1>내 기록</h1>
-      <p class="muted">출근·퇴근과 그날 한 일을 남깁니다. 못 적은 날은 ‘기록 안 한 날’에서 몰아서 채울 수 있어요. 기록은 본인과 교수님만 봅니다.</p>
+      <h1>연구일지</h1>
+      <p class="muted">하루 동안 진행한 연구를 몇 줄로 남깁니다. 시간 단위로 적지 않아도 돼요. 일지는 본인과 교수님만 봅니다.</p>
       <div class="card">
         <div class="row"><button class="btn ghost sm" type="button" id="lg-prev" aria-label="이전 날">◀</button><input type="date" id="lg-date" style="width:auto" aria-label="날짜"><button class="btn ghost sm" type="button" id="lg-next" aria-label="다음 날">▶</button>
           <span id="lg-day" class="muted" style="font-size:14px"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="lg-today">오늘로</button></div>
-        <div class="grid" style="margin-top:14px">
-          <label>출근<div class="row" style="flex-wrap:nowrap"><input type="time" id="lg-in"><button class="btn sm" type="button" id="lg-in-now" style="white-space:nowrap">지금 출근</button></div></label>
-          <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="lg-out"><button class="btn sm" type="button" id="lg-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
+        <p class="note" id="lg-prevplan" style="margin-top:12px" hidden></p>
+        <div style="margin-top:14px;font-size:14px;font-weight:600">주제 태그 <span class="muted" style="font-weight:400;font-size:13px">· 선택, 여러 개 가능</span></div>
+        <div class="row" id="lg-chips" style="margin-top:8px;gap:6px"></div>
+        <label style="margin-top:14px">오늘 한 연구<textarea id="lg-work" maxlength="2000" placeholder="예: PA 출력 정합 회로 시뮬레이션, 2차 고조파 억제 확인"></textarea></label>
+        <div class="grid" style="margin-top:12px">
+          <label><span>진행 상황 <span class="h">(선택)</span></span><textarea id="lg-prog" maxlength="1000" placeholder="예: 정합 회로 설계 마무리, 레이아웃 시작 전"></textarea></label>
+          <label><span>어려웠던 점 <span class="h">(선택)</span></span><textarea id="lg-issue" maxlength="1000" placeholder="예: 측정 중 발진 — 바이어스 네트워크 확인 필요"></textarea></label>
         </div>
-        <div style="margin-top:16px"><div style="font-size:14px;font-weight:600">한 일 <span class="muted" style="font-weight:400;font-size:13px">· 항목을 누르면 줄이 생겨요. 시간은 0.5시간 단위예요.</span></div>
-          <div class="row" id="lg-chips" style="margin-top:8px;gap:6px"></div>
-          <div id="lg-items"></div></div>
-        <label style="margin-top:14px">메모<textarea id="lg-memo" maxlength="500" placeholder="측정 결과, 내일 할 일 등 (선택)"></textarea></label>
+        <label style="margin-top:12px"><span>다음 계획 <span class="h">(선택)</span></span><textarea id="lg-plan" maxlength="1000" placeholder="예: 레이아웃 후 EM 시뮬레이션"></textarea></label>
         <div class="row" style="margin-top:14px"><span id="lg-sum" class="muted" style="font-size:14px"></span><span class="sp"></span>
-          <button class="btn ghost" type="button" id="lg-copy">최근 기록 불러오기</button><button class="btn ghost" type="button" id="lg-del" hidden>이 날 기록 삭제</button><button class="btn" type="button" id="lg-save">저장</button></div>
+          <button class="btn ghost" type="button" id="lg-del" hidden>이 날 일지 삭제</button><button class="btn" type="button" id="lg-save">저장</button></div>
         <p class="msg" id="lg-msg" hidden></p>
       </div>
       <div class="card">
-        <h2>기록 안 한 날 <span class="muted" style="font-size:14px;font-weight:400">· 최근 30일 근무일, 휴가·병가 날은 빼고</span></h2>
+        <h2>아직 안 쓴 날 <span class="muted" style="font-size:14px;font-weight:400">· 최근 30일 근무일, 휴가·병가 날은 빼고</span></h2>
         <div class="row miss" id="lg-miss" style="gap:6px"></div>
-        <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13.5px" id="lg-miss-h">날짜를 누르면 위에서 그날을 적을 수 있어요. 같은 내용을 여러 날에 넣으려면 ‘여러 날 선택’을 켜세요.</span><span class="sp"></span>
-          <button class="btn ghost sm" type="button" id="lg-multi" aria-pressed="false">여러 날 선택</button><button class="btn sm" type="button" id="lg-bulk" hidden disabled>위 내용으로 저장</button></div>
+        <p class="muted" style="font-size:13.5px;margin-top:10px">날짜를 누르면 위에서 그날 일지를 쓸 수 있어요.</p>
       </div>
       <div class="card">
-        <div class="row"><h2 style="margin:0">내 통계</h2><span class="sp"></span><input type="month" id="lg-month" style="width:auto" aria-label="월"></div>
+        <div class="row"><h2 style="margin:0">내 일지</h2><span class="sp"></span><input type="month" id="lg-month" style="width:auto" aria-label="월"></div>
         <div id="lg-stat"></div>
       </div>
       <div class="card">
-        <h2>내 활동 항목</h2>
-        <p class="muted" style="font-size:14px;margin-bottom:10px">기본 항목 외에 자주 하는 일을 추가할 수 있어요 (예: 테이프아웃, PCB 제작, 논문 작성).</p>
+        <h2>내 태그</h2>
+        <p class="muted" style="font-size:14px;margin-bottom:10px">기본 태그 외에 자주 쓰는 주제를 추가할 수 있어요 (예: 테이프아웃, PCB 제작, 논문 작성).</p>
         <div class="row" id="lg-cats" style="gap:6px"></div>
-        <form id="lg-cat-f" class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="lg-cat-in" maxlength="20" placeholder="새 항목 이름" style="max-width:260px"><button class="btn sm" type="submit">추가</button></form>
+        <form id="lg-cat-f" class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="lg-cat-in" maxlength="20" placeholder="새 태그 이름" style="max-width:260px"><button class="btn sm" type="submit">추가</button></form>
         <p class="msg" id="lg-cat-msg" hidden></p>
       </div>
     </div>
     <div id="lg-adm" hidden>
-      <h1>활동 기록</h1>
-      <p class="muted">학생들이 남긴 출퇴근·활동 기록입니다. 이름을 누르면 그 학생의 달력과 일별 기록을 봅니다.</p>
-      <div class="card"><div class="row"><h2 style="margin:0">오늘</h2><span class="muted" id="la-tday" style="font-size:14px"></span></div><div class="tw" style="margin-top:10px"><table class="resp" id="la-today"></table></div><p class="muted" id="la-none" style="font-size:13.5px;margin-top:10px"></p></div>
-      <div class="card"><div class="row"><h2 style="margin:0">월별 현황</h2><span class="sp"></span><select id="la-prof" style="width:auto" aria-label="지도교수"></select><input type="month" id="la-month" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="la-csv">CSV 받기</button></div>
-        <div class="tw" style="margin-top:12px"><table id="la-table"></table></div></div>
-      <div class="card" id="la-person" hidden><div class="row"><h2 style="margin:0" id="la-pname"></h2><span class="sp"></span><input type="month" id="la-pmonth" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="la-close">닫기</button></div><div id="la-pstat"></div></div>
+      <h1>연구일지</h1>
+      <p class="muted">학생들이 남긴 연구 내용·진행 상황·어려운 점·다음 계획입니다.</p>
+      <div class="card"><div class="row"><h2 style="margin:0">오늘 작성</h2><span class="muted" id="lj-tday" style="font-size:14px"></span></div><div id="lj-today" style="margin-top:8px"></div></div>
+      <div class="card"><div class="row"><h2 style="margin:0">월별 작성 현황</h2><span class="sp"></span><select id="lj-prof" style="width:auto" aria-label="지도교수"></select><input type="month" id="lj-month" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="lj-csv">CSV 받기</button></div>
+        <div class="tw" style="margin-top:12px"><table id="lj-table"></table></div></div>
+      <div class="card"><div class="row"><h2 style="margin:0" id="lj-ftitle">일지</h2><span class="sp"></span><select id="lj-person" style="width:auto" aria-label="학생"></select></div><div id="lj-feed"></div></div>
     </div>
   </section>
 
   <!-- 학생 -->
   <section id="v-student" hidden>
     <h1 id="st-hi"></h1>
-    <p class="muted">신청하면 교수님께 '대기'로 올라가고, 승인되면 '승인'으로 바뀝니다. 승인된 뒤에도 날짜를 바꾸거나 취소할 수 있으며, 바꾸면 다시 '대기'가 됩니다.</p>
+    <p class="muted">출퇴근을 남기고 휴가·병가를 신청합니다. 신청은 고른 교수님께 '대기'로 올라가고, 승인되면 '승인'으로 바뀝니다.</p>
+
+    <div class="card">
+      <div class="row"><h2 style="margin:0">출퇴근</h2><span class="sp"></span><input type="date" id="at-date" style="width:auto" aria-label="날짜"></div>
+      <div class="grid" style="margin-top:12px">
+        <label>출근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-in"><button class="btn sm" type="button" id="at-in-now" style="white-space:nowrap">지금 출근</button></div></label>
+        <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-out"><button class="btn sm" type="button" id="at-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
+      </div>
+      <div class="row" style="margin-top:10px"><span class="muted" id="at-sum" style="font-size:13.5px"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="at-save">시간 저장</button></div>
+      <p class="msg" id="at-msg" hidden></p>
+    </div>
 
     <div class="card">
       <h2 id="f-title">새 신청</h2>
       <form id="f" autocomplete="off">
-        <label>종류<div class="seg" id="f-type" role="group" aria-label="종류"></div><span class="h" id="f-quota"></span></label>
+        <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label>종류<div class="seg" id="f-type" role="group" aria-label="종류"></div><span class="h" id="f-quota"></span></label>
+          <label>결재 교수<select id="f-to" required></select><span class="h">이 교수님께 승인 요청이 갑니다.</span></label></div>
         <div class="grid" style="margin-top:14px">
           <label>시작일<input type="date" id="f-start" required></label>
           <label>종료일<input type="date" id="f-end" required></label>
@@ -255,24 +267,33 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <!-- 관리자 -->
   <section id="v-admin" hidden>
-    <h1>휴가·병가 관리</h1>
-    <p class="muted">신청을 확인해 승인하거나 반려하고, 사람별·월별 사용 현황을 봅니다.</p>
+    <h1>근태 관리</h1>
+    <p class="muted">휴가·병가 신청을 승인하거나 반려하고, 출퇴근과 사용 현황을 봅니다.</p>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="req" aria-selected="true">신청 목록 <span id="pend-n"></span></button>
-      <button role="tab" data-tab="stat" aria-selected="false">통계</button>
+      <button role="tab" data-tab="att" aria-selected="false">출퇴근</button>
+      <button role="tab" data-tab="stat" aria-selected="false">휴가 통계</button>
       <button role="tab" data-tab="mem" aria-selected="false">승인 계정</button>
     </div>
 
     <div id="t-req">
       <div class="card">
         <div class="row">
+          <div class="seg" id="ad-to"><button type="button" data-v="me" aria-pressed="true">나에게 온 신청</button><button type="button" data-v="all" aria-pressed="false">전체</button></div>
           <div class="seg" id="ad-status"></div><span class="sp"></span>
           <select id="ad-person" aria-label="사람" style="width:auto"></select>
           <select id="ad-prof" aria-label="지도교수" style="width:auto"></select>
           <input type="month" id="ad-month" aria-label="월" style="width:auto">
         </div>
         <div class="tw" style="margin-top:12px"><table class="resp" id="ad-table"></table></div>
+        <p class="muted" style="font-size:13px;margin-top:10px" id="nt-perm-row">이 페이지를 열어 둔 동안 새 신청이 오면 브라우저 알림을 받을 수 있어요. <button class="btn ghost sm" type="button" id="nt-perm">브라우저 알림 켜기</button></p>
       </div>
+    </div>
+
+    <div id="t-att" hidden>
+      <div class="card"><div class="row"><h2 style="margin:0">오늘</h2><span class="muted" id="at-tday" style="font-size:14px"></span></div><div class="tw" style="margin-top:10px"><table class="resp" id="at-today"></table></div><p class="muted" id="at-none" style="font-size:13.5px;margin-top:10px"></p></div>
+      <div class="card"><div class="row"><h2 style="margin:0">월별 출퇴근</h2><span class="sp"></span><select id="at-prof" style="width:auto" aria-label="지도교수"></select><input type="month" id="at-month" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="at-csv">CSV 받기</button></div>
+        <div class="tw" style="margin-top:12px"><table id="at-table"></table></div></div>
     </div>
 
     <div id="t-stat" hidden>
@@ -383,7 +404,7 @@ A.onAuthStateChanged(auth,async u=>{
   if(!m||!m.active){$('den-email').textContent=email;
     $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
     show('denied');return}
-  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',admin:false};startStudent();startNotices();startLog();LEAVE_VIEW='student';portal();
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();LEAVE_VIEW='student';portal();
 });
 
 
@@ -391,7 +412,7 @@ A.onAuthStateChanged(auth,async u=>{
 let ADMIN_ME=null,PREVIEW=false;
 const isTest=e=>ADMIN_EMAILS.includes(e)||ADM.some(a=>a.email===e)||(ADMIN_ME&&e===ADMIN_ME.email);
 const testTag=e=>isTest(e)?' <span class="tag test">테스트</span>':'';
-function setPreview(on){stop();PREVIEW=on;try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
+function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
   $('pv').hidden=!on;$('btn-pv').textContent=on?'교수 화면으로':'학생 화면 보기';
   if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();LEAVE_VIEW='student'}
   else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();LEAVE_VIEW='admin'}
@@ -456,7 +477,9 @@ function setHalf(v){if(v&&$('f-start').value!==$('f-end').value)v='';fHalf=v;$('
 function calc(){const a=$('f-start').value,b=$('f-end').value;if(b&&a&&b<a)$('f-end').value=a;const one=a&&a===($('f-end').value);
   $('f-half').querySelectorAll('button[data-v=am],button[data-v=pm]').forEach(x=>x.disabled=!one);if(!one&&fHalf){fHalf='';$('f-half').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===''))}
   const w=workdays(a,$('f-end').value);$('f-days').value=fHalf?0.5:(w||'');quotaHint&&quotaHint();$('f-days-h').textContent=a&&!w?'고른 기간이 모두 주말·공휴일이에요. 실제로 쉬는 일수를 직접 적어 주세요.':'주말과 공휴일을 뺀 근무일로 자동 계산됩니다. 필요하면 고치세요.'}
-function resetForm(){EDIT=null;$('f').reset();setType('annual');fHalf='';const t=dstr(new Date(Date.now()+9*3600e3));$('f-start').value=t;$('f-end').value=t;setHalf('');
+function toOpts(){const mine=[ME.prof,ME.prof2].filter(Boolean),rest=Object.keys(PROFS).filter(k=>!mine.includes(k));
+  $('f-to').innerHTML=(mine.length?'':'<option value="">교수님 선택</option>')+mine.map(k=>`<option value="${k}">${PROFS[k]} 교수 (${k===ME.prof?'지도':'공동지도'})</option>`).join('')+rest.map(k=>`<option value="${k}">${PROFS[k]} 교수</option>`).join('')}
+function resetForm(){EDIT=null;$('f').reset();setType('annual');toOpts();fHalf='';const t=dstr(new Date(Date.now()+9*3600e3));$('f-start').value=t;$('f-end').value=t;setHalf('');
   $('f-title').textContent='새 신청';$('f-submit').textContent='신청하기';$('f-cancel').hidden=true}
 function startStudent(){
   $('st-hi').textContent=`${ME.name}님, 안녕하세요`;
@@ -466,7 +489,8 @@ function startStudent(){
   $('f-start').oninput=()=>{if(!$('f-end').value||$('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value;calc();quotaHint()};$('f-end').oninput=calc;
   $('f-cancel').onclick=resetForm;resetForm();
   $('f').onsubmit=async e=>{e.preventDefault();say($('f-msg'),'');
-    const d={type:fType,half:fHalf,start:$('f-start').value,end:$('f-end').value,days:+$('f-days').value,reason:$('f-reason').value.trim()};
+    const d={type:fType,half:fHalf,start:$('f-start').value,end:$('f-end').value,days:+$('f-days').value,reason:$('f-reason').value.trim(),to:$('f-to').value};
+    if(!d.to)return say($('f-msg'),'결재 교수를 골라 주세요.');
     if(!d.start||!d.end||d.end<d.start)return say($('f-msg'),'날짜를 확인해 주세요.');
     if(!(d.days>=0.5&&d.days<=60))return say($('f-msg'),'일수는 0.5일에서 60일 사이로 적어 주세요.');
     if(d.type==='personal'&&!d.reason)return say($('f-msg'),'개인사유는 사유를 적어 주세요.');
@@ -477,8 +501,8 @@ function startStudent(){
       if(d.type==='sick'&&(u+d.days>SET.sickDoc||workdays(d.start,d.end)>=7||d.days>=7))docNote=` 올해 병가가 ${fmtN(SET.sickDoc)}일을 넘거나 7일 이상 이어지면 진단서를 교수님께 따로 제출해 주세요 (이 페이지에는 올리지 마세요).`}
     $('f-submit').disabled=true;
     try{const now=Date.now();
-      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});say($('f-msg'),(o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.')+docNote,1)}
-      else{await F.addDoc(F.collection(db,'requests'),{...d,email:ME.email,uid:ME.uid,name:ME.name,status:'pending',note:'',decidedBy:'',createdAt:now,updatedAt:now});say($('f-msg'),'신청했습니다. 교수님 승인을 기다립니다.'+docNote,1)}
+      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});notifyProf({...o,...d},'변경');say($('f-msg'),(o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.')+docNote,1)}
+      else{const nd={...d,email:ME.email,uid:ME.uid,name:ME.name,status:'pending',note:'',decidedBy:'',createdAt:now,updatedAt:now};await F.addDoc(F.collection(db,'requests'),nd);notifyProf(nd,'신청');say($('f-msg'),`${PROFS[d.to]} 교수님께 신청했습니다. 승인을 기다립니다.`+docNote,1)}
       resetForm();
     }catch(err){say($('f-msg'),'저장하지 못했습니다. 다시 시도하거나 교수님께 알려 주세요. ('+(err.code||err.message)+')')}
     $('f-submit').disabled=false};
@@ -493,26 +517,33 @@ function drawMine(){const y=$('st-year').value||String(year0);
       return `<div class="kpi"><b>${fmtN(left)}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${fmtN(lim)}일</small></b><span>남은 ${t} · ${halfTxt(left)}</span></div>`}
     return `<div class="kpi"><b>${fmtN(used(k))}</b><span>${t} (승인, 일)</span></div>`}).join('');
   $('st-table').innerHTML=L.length?`<thead><tr><th>기간</th><th>종류</th><th class="n">일수</th><th>상태</th><th>사유·메모</th><th></th></tr></thead><tbody>`+L.map(r=>`<tr>
-    <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}</td><td data-l="일수" class="n">${r.days}</td><td data-l="상태">${badge(r.status)}</td>
+    <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}${r.to?`<div class="muted" style="font-size:12.5px">결재: ${PROFS[r.to]} 교수</div>`:''}</td><td data-l="일수" class="n">${r.days}</td><td data-l="상태">${badge(r.status)}</td>
     <td data-l="사유">${esc(r.reason)}${r.note?`<div class="muted" style="font-size:13px">교수님: ${esc(r.note)}</div>`:''}</td>
     <td>${r.status==='pending'||r.status==='approved'?`<div class="act"><button class="btn ghost sm" data-ed="${r.id}">변경</button><button class="btn ghost sm" data-cx="${r.id}">취소</button></div>`:''}</td></tr>`).join('')+'</tbody>':`<tr><td class="empty">${y}년 신청이 없습니다.</td></tr>`;
 }
 $('st-table').addEventListener('click',async e=>{const ed=e.target.closest('[data-ed]'),cx=e.target.closest('[data-cx]');
-  if(ed){const r=MY.find(x=>x.id===ed.dataset.ed);EDIT=r.id;setType(r.type);$('f-start').value=r.start;$('f-end').value=r.end;calc();setHalf(r.half||'');$('f-days').value=r.days;$('f-reason').value=r.reason||'';
+  if(ed){const r=MY.find(x=>x.id===ed.dataset.ed);EDIT=r.id;setType(r.type);$('f-start').value=r.start;$('f-end').value=r.end;calc();setHalf(r.half||'');$('f-days').value=r.days;$('f-reason').value=r.reason||'';if(r.to)$('f-to').value=r.to;
     $('f-title').textContent='신청 변경';quotaHint();$('f-submit').textContent=r.status==='approved'?'변경하고 다시 승인 요청':'변경 저장';$('f-cancel').hidden=false;$('f').scrollIntoView({behavior:'smooth',block:'center'})}
   if(cx){const r=MY.find(x=>x.id===cx.dataset.cx);if(!confirm(`${fmtD(r.start,r.end,r.half)} ${TYPES[r.type]} 신청을 취소할까요?`))return;
     try{await F.updateDoc(F.doc(db,'requests',r.id),{status:'cancelled',updatedAt:Date.now()})}catch(err){alert('취소하지 못했습니다: '+(err.code||err.message))}}});
 
 /* ---------- 관리자 ---------- */
-let ALL=[],MEM=[],ADM=[],aStatus='pending';
+let ALL=[],MEM=[],ADM=[],aStatus='pending',AD_TO='me',SEEN_PEND=null;
+const myProf=()=>Object.keys(PROFS).find(k=>(ME&&ME.name||'').includes(PROFS[k]))||'';
+const target=r=>r.to||profOf(r.email)||'';
+const toMe=r=>!myProf()||target(r)===myProf();
 function startAdmin(){
-  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['req','stat','mem'].forEach(k=>$('t-'+k).hidden=k!==b.dataset.tab)};
+  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['req','att','stat','mem'].forEach(k=>$('t-'+k).hidden=k!==b.dataset.tab)};
   $('ad-status').innerHTML=[['pending','대기'],['approved','승인'],['rejected','반려'],['cancelled','취소'],['all','전체']].map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===aStatus}">${t}</button>`).join('');
+  if(!myProf())$('ad-to').hidden=true;
+  $('ad-to').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD_TO=b.dataset.v;$('ad-to').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAdmin()};
   $('ad-status').onclick=e=>{const b=e.target.closest('button');if(!b)return;aStatus=b.dataset.v;$('ad-status').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAdmin()};
   const profOpts=all=>`<option value="">${all}</option>`+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t} 교수</option>`).join('');
   $('ad-prof').innerHTML=profOpts('지도교수 전체');$('sa-prof').innerHTML=profOpts('지도교수 전체');$('m-prof').innerHTML=`<option value="">선택 안 함</option>`+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$('m-prof2').innerHTML=`<option value="">선택 안 함</option>`+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('').replace('선택 안 함','없음');
   ['ad-person','ad-prof','ad-month'].forEach(id=>$(id).oninput=drawAdmin);['sa-year','sa-prof'].forEach(id=>$(id).oninput=drawStats);
   $('sa-csv').onclick=csvStats;
+  if(!('Notification' in window)||Notification.permission==='granted')$('nt-perm-row').hidden=true;
+  $('nt-perm').onclick=async()=>{try{const r=await Notification.requestPermission();$('nt-perm-row').hidden=r==='granted';if(r==='denied')alert('브라우저 설정에서 이 사이트의 알림이 막혀 있어요.')}catch(e){}};
   unsub.push(F.onSnapshot(F.collection(db,'admins'),s=>{ADM=s.docs.map(d=>({email:d.id,...d.data()}));drawAdmins()},e=>{$('a-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
   $('a-f').onsubmit=async e=>{e.preventDefault();const em=$('a-email').value.trim().toLowerCase(),nm=$('a-name').value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say($('a-msg'),'이메일을 확인해 주세요.');
@@ -541,11 +572,11 @@ function qBadge(r){if(!LIMITED.includes(r.type)||r.status==='cancelled'||r.statu
   return h}
 function drawAdmin(){
   const p=$('ad-person').value,pf=$('ad-prof').value,mo=$('ad-month').value;
-  const n=ALL.filter(r=>r.status==='pending').length;$('pend-n').textContent=n?`(${n})`:'';
-  const L=ALL.filter(r=>(aStatus==='all'||r.status===aStatus)&&(!p||r.email===p)&&(!pf||hasProf(r.email,pf))&&(!mo||(r.start.slice(0,7)<=mo&&r.end.slice(0,7)>=mo)))
+  const P=ALL.filter(r=>r.status==='pending'&&toMe(r)),n=P.length;$('pend-n').textContent=n?`(${n})`:'';pendAlert(P);
+  const L=ALL.filter(r=>(AD_TO==='all'||toMe(r))&&(aStatus==='all'||r.status===aStatus)&&(!p||r.email===p)&&(!pf||hasProf(r.email,pf))&&(!mo||(r.start.slice(0,7)<=mo&&r.end.slice(0,7)>=mo)))
     .sort((a,b)=>aStatus==='pending'?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
   $('ad-table').innerHTML=L.length?`<thead><tr><th>이름</th><th>기간</th><th>종류</th><th class="n">일수</th><th>사유</th><th>상태</th><th>처리</th></tr></thead><tbody>`+L.map(r=>`<tr>
-    <td data-l="이름"><b>${esc(r.name)}</b>${testTag(r.email)}${profTxt(r.email)?`<div class="muted" style="font-size:12.5px">${profTxt(r.email)} 교수</div>`:''}</td>
+    <td data-l="이름"><b>${esc(r.name)}</b>${testTag(r.email)}${profTxt(r.email)?`<div class="muted" style="font-size:12.5px">지도: ${profTxt(r.email)}</div>`:''}${target(r)?`<div style="font-size:12.5px;font-weight:600">결재: ${PROFS[target(r)]} 교수</div>`:''}</td>
     <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}${qBadge(r)}</td><td data-l="일수" class="n">${r.days}</td>
     <td data-l="사유">${esc(r.reason)}</td><td data-l="상태">${badge(r.status)}${r.note?`<div class="muted" style="font-size:12.5px">${esc(r.note)}</div>`:''}</td>
     <td data-l="처리">${r.status==='pending'?`<div class="act"><button class="btn ok sm" data-ap="${r.id}">승인</button><button class="btn bad sm" data-rj="${r.id}">반려</button></div><div class="decide"><input data-nt="${r.id}" placeholder="메모 (선택)" maxlength="300"></div>`
@@ -557,7 +588,7 @@ $('ad-table').addEventListener('click',async e=>{const ap=e.target.closest('[dat
   if(rj&&!note){note=prompt(`${r.name} · ${fmtD(r.start,r.end,r.half)} 신청을 반려합니다. 학생에게 보일 메모를 적어 주세요 (생략 가능).`,'');if(note===null)return}
   try{await F.updateDoc(F.doc(db,'requests',id),{status:ap?'approved':'rejected',note:note.trim(),decidedBy:ME.email,updatedAt:Date.now()})}catch(err){alert('처리하지 못했습니다: '+(err.code||err.message))}});
 function statRows(){const y=$('sa-year').value||String(year0),pf=$('sa-prof').value;
-  return ALL.filter(r=>!isTest(r.email)&&r.status==='approved'&&r.start.startsWith(y)&&(!pf||hasProf(r.email,pf)))}
+  return ALL.filter(r=>r.status==='approved'&&r.start.startsWith(y)&&(!pf||hasProf(r.email,pf)))}
 function drawStats(){
   const L=statRows();const sum=(f)=>L.filter(f).reduce((s,r)=>s+r.days,0);
   $('sa-kpis').innerHTML=Object.entries(TYPES).map(([k,t])=>`<div class="kpi"><b>${sum(r=>r.type===k)}</b><span>${t} (일)</span></div>`).join('');
@@ -568,7 +599,7 @@ function drawStats(){
   const P=[...new Map(L.map(r=>[r.email,r.name])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko'));
   const yy=$('sa-year').value||String(year0);
   $('sa-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th>${Object.values(TYPES).map(t=>`<th class="n">${t}</th>`).join('')}<th class="n">합계</th><th class="n">건수</th></tr></thead><tbody>`+P.map(([e,n])=>{const R=L.filter(r=>r.email===e);const s=k=>R.filter(r=>r.type===k).reduce((a,r)=>a+r.days,0);
-    return `<tr><td><b>${esc(n)}</b></td><td>${profTxt(e)}</td>${Object.keys(TYPES).map(k=>`<td class="n">${s(k)||''}</td>`).join('')}<td class="n"><b>${R.reduce((a,r)=>a+r.days,0)}</b></td><td class="n">${R.length}</td>${LIMITED.map(k=>{const left=limOf(memOf(e),k)-usedOf(ALL,e,yy,k);return `<td class="n"${left<0?' style="color:var(--bad);font-weight:700"':''}>${fmtN(left)}</td>`}).join('')}</tr>`}).join('')+'</tbody>'
+    return `<tr><td><b>${esc(n)}</b>${testTag(e)}</td><td>${profTxt(e)}</td>${Object.keys(TYPES).map(k=>`<td class="n">${s(k)||''}</td>`).join('')}<td class="n"><b>${R.reduce((a,r)=>a+r.days,0)}</b></td><td class="n">${R.length}</td>${LIMITED.map(k=>{const left=limOf(memOf(e),k)-usedOf(ALL,e,yy,k);return `<td class="n"${left<0?' style="color:var(--bad);font-weight:700"':''}>${fmtN(left)}</td>`}).join('')}</tr>`}).join('')+'</tbody>'
     :`<tr><td class="empty">승인된 신청이 없습니다.</td></tr>`;
 }
 function csvStats(){const y=$('sa-year').value||String(year0);
@@ -602,14 +633,15 @@ $('m-table').addEventListener('change',async e=>{const q=e.target.closest('[data
     try{await F.updateDoc(F.doc(db,'members',q.dataset.em),{[q.dataset.q]:v===''?F.deleteField():+v})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}return}
   const s=e.target.closest('[data-pf]');if(!s)return;try{await F.updateDoc(F.doc(db,'members',s.dataset.pf),{[s.dataset.fld||'prof']:s.value})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
 
-/* ---------- 활동 기록 ---------- */
+/* ---------- 출퇴근 · 연구일지 ---------- */
+// 하루 한 문서 logs/{이메일}__{날짜}: 출퇴근(in, out)과 연구일지(work, progress, issue, plan, tags)를 함께 담습니다.
+// 예전 방식(items: 시간 배분, memo)으로 쓴 기록도 그대로 읽어 보여 줍니다.
 const CATS={research:'연구',design:'설계',measure:'측정',trip:'출장·학회',class:'수업·조교',meeting:'회의·세미나'};
 const CCOL={research:'#3b82c4',design:'#8b5cc0',measure:'#1f8a5b',trip:'#c97a3d',class:'#c9a227',meeting:'#6b7a8c'};
 const XCOL=['#0e9aa7','#d64f8a','#6b8e23','#9a6b4a','#5b6ee1','#c2453a'];
-const CHINT={research:'주제 (선택)',design:'회로·칩 이름',measure:'장비·칩 (예: VNA, PA v2)',trip:'장소·행사 이름',class:'과목',meeting:'회의 이름'};
 const catName=c=>CATS[c]||(c.startsWith('x:')?c.slice(2):c);
 const catCol=c=>CCOL[c]||XCOL[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%XCOL.length];
-const icHTML=(c,h)=>`<span class="ic"><i style="background:${catCol(c)}"></i>${esc(catName(c))}${h!=null?` ${fmtH(h)}`:''}</span>`;
+const icHTML=c=>`<span class="ic"><i style="background:${catCol(c)}"></i>${esc(catName(c))}</span>`;
 const p2=n=>String(n).padStart(2,'0');
 const todayS=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
 const nowHM=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes())}`};
@@ -619,161 +651,157 @@ const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
 const isWork=s=>{const w=dow(s);return w>0&&w<6&&!HOLI.has(s)};
 const mins=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):null;
 const hm=m=>m==null||isNaN(m)?'–':`${p2(Math.floor(m/60))}:${p2(Math.round(m%60))}`;
-const fmtH=h=>{const r=Math.round(h*10)/10;return (Number.isInteger(r)?r:r.toFixed(1))+'h'};
-const span=l=>{const a=mins(l.in),b=mins(l.out);if(a==null||b==null)return 0;return ((b-a+1440)%1440)/60};
-const itemsH=l=>(l.items||[]).reduce((a,i)=>a+(+i.h||0),0);
-const dayH=l=>itemsH(l)||span(l);
-// 승인된 휴가가 걸친 날 → {date:{type,half}}
+const avgT=a=>{const v=a.filter(x=>x!=null);return v.length?hm(v.reduce((x,y)=>x+y,0)/v.length):'–'};
+const md=s=>`${+s.slice(5,7)}/${+s.slice(8)} (${DOW[dow(s)]})`;
+const tagsOf=l=>[...new Set([...(l.tags||[]),...(l.items||[]).map(i=>i.c)])];
+const hasJ=l=>!!(l&&(l.work||l.progress||l.issue||l.plan||(l.items||[]).length||l.memo));
+const hasA=l=>!!(l&&(l.in||l.out));
+const pastWork=m=>{const last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();return [...Array(last)].map((_,i)=>`${m}-${p2(i+1)}`).filter(d=>isWork(d)&&d<=todayS())};
 function leaveMap(reqs){const m={};reqs.filter(r=>r.status==='approved').forEach(r=>{for(let d=r.start;d<=r.end;d=addDay(d,1))m[d]={type:r.type,half:r.half||''}});return m}
+// 일지 본문 (학생·교수 공용)
+function jBody(l){const f=(t,v)=>v?`<div style="margin-top:6px"><span class="muted" style="font-size:12.5px;font-weight:600">${t}</span><div style="white-space:pre-wrap;word-break:break-word">${esc(v)}</div></div>`:'';
+  const legacy=(l.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join(' · ');
+  return f('오늘 한 연구',l.work||legacy)+f('진행 상황',l.progress)+f('어려웠던 점',l.issue)+f('다음 계획',l.plan)+f('메모',l.memo)}
 
-let LG_ON=false,MYLOG=[],MYCATS=[],LGF={date:'',dirty:false},MULTI=false,MSEL=new Set();
-let LA_MONTH=[],LA_TODAY=[],LA_PERSON=null,LA_PLOG=[],laUnsub=null,laPUnsub=null;
-function logRedraw(){if(!LG_ON)return;if(ME.admin){drawLA();if(LA_PERSON)drawLAP()}else{drawMiss();drawLgStat()}}
-function startLog(){LG_ON=true;
-  $('lg-stu').hidden=ME.admin;$('lg-adm').hidden=!ME.admin;
-  ME.admin?startLogAdmin():startLogStudent()}
+let LG_ON=false,MYLOG=[],MYCATS=[],LGF={date:'',dirty:false};
+let AT_M=[],LJ_M=[],TODAY_L=[],atUnsub=null,ljUnsub=null;
+function logRedraw(){if(!LG_ON)return;if(ME.admin){drawAtToday();drawAtMonth();drawLjToday();drawLj()}else{drawAtSum();drawMiss();drawLgStat();loadPrevPlan()}}
+function startLog(){LG_ON=true;$('lg-stu').hidden=ME.admin;$('lg-adm').hidden=!ME.admin;ME.admin?startLogAdmin():startLogStudent()}
+const logRef=d=>F.doc(db,'logs',`${ME.email}__${d}`);
+async function putLog(date,fields){const ex=MYLOG.find(x=>x.date===date);
+  await F.setDoc(logRef(date),{email:ME.email,uid:ME.uid,name:ME.name,date,...fields,updatedAt:Date.now(),...(ex?{}:{createdAt:Date.now()})},{merge:true})}
 
-/* 통계 블록 (학생 본인, 관리자 학생 상세 공용) */
-function statHTML(logs,reqs,month,clickable){
-  const y=month.slice(0,4),L=logs.filter(l=>l.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date)),LV=leaveMap(reqs);
-  const tot=L.reduce((a,l)=>a+dayH(l),0),days=L.filter(l=>dayH(l)>0||l.in).length;
-  const ins=L.map(l=>mins(l.in)).filter(x=>x!=null),outs=L.map(l=>mins(l.out)).filter(x=>x!=null),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  const last=new Date(Date.UTC(+y,+month.slice(5),0)).getUTCDate(),wd=[...Array(last)].map((_,i)=>`${month}-${p2(i+1)}`).filter(d=>isWork(d)&&d<=todayS()).length;
-  const measureDays=L.filter(l=>(l.items||[]).some(i=>i.c==='measure')).length;
-  let h=`<div class="kpis" style="margin-top:14px"><div class="kpi"><b>${days}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${wd}일</small></b><span>기록한 날 / 지난 근무일</span></div>
-    <div class="kpi"><b>${fmtH(tot)}</b><span>총 시간 · 하루 평균 ${days?fmtH(tot/days):'–'}</span></div>
-    <div class="kpi"><b>${hm(avg(ins))}</b><span>평균 출근 · 퇴근 ${hm(avg(outs))}</span></div>
-    <div class="kpi"><b>${measureDays}일</b><span>측정한 날</span></div></div>`;
-  // 달력
-  const first=dow(`${month}-01`),by=Object.fromEntries(L.map(l=>[l.date,l])),mx=Math.max(8,...L.map(dayH));
-  h+=`<div class="cal">${[...DOW].map(d=>`<div class="hd">${d}</div>`).join('')}${'<div class="d e"></div>'.repeat(first)}`;
-  for(let i=1;i<=last;i++){const d=`${month}-${p2(i)}`,l=by[d],hh=l?dayH(l):0,lv=LV[d],we=!isWork(d);
-    const bg=hh?`background:color-mix(in srgb,var(--acc) ${Math.round(12+hh/mx*58)}%,var(--card))`:'';
-    h+=`<div class="d${we?' we':''}${clickable&&d<=todayS()?' click':''}${clickable&&d===LGF.date?' sel':''}" data-cd="${d}" style="${bg}" title="${d}${l?' · '+fmtH(hh):''}${lv?' · '+TYPES[lv.type]:''}"><b>${i}</b>${hh?`<span class="hr">${fmtH(hh)}</span>`:''}${lv?`<span class="lv" style="color:${TCOL(lv.type)}">${TYPES[lv.type].split('·')[0]}${lv.half?' ½':''}</span>`:''}</div>`}
-  h+='</div>';
-  // 항목별
-  const C={};L.forEach(l=>(l.items||[]).forEach(i=>C[i.c]=(C[i.c]||0)+(+i.h||0)));const CE=Object.entries(C).sort((a,b)=>b[1]-a[1]),cs=CE.reduce((a,b)=>a+b[1],0),cm=Math.max(1,...CE.map(x=>x[1]));
-  h+=`<h3 style="font-size:15px;margin:22px 0 4px">항목별 시간</h3>`+(CE.length?CE.map(([c,v])=>`<div class="hb"><span>${esc(catName(c))}</span><span class="tr"><span style="width:${v/cm*100}%;background:${catCol(c)}"></span></span><span class="v">${fmtH(v)} · ${Math.round(v/cs*100)}%</span></div>`).join(''):`<p class="muted" style="font-size:14px">이 달에 적은 활동이 없습니다.</p>`);
-  // 연간 막대
-  const Y=logs.filter(l=>l.date.startsWith(y)),keys=[...new Set(Y.flatMap(l=>(l.items||[]).map(i=>i.c)))];
-  const M=[...Array(12)].map((_,m)=>{const o={};Y.filter(l=>+l.date.slice(5,7)===m+1).forEach(l=>(l.items||[]).forEach(i=>o[i.c]=(o[i.c]||0)+(+i.h||0)));return o});
-  const MT=M.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),MM=Math.max(1,...MT);
-  h+=`<h3 style="font-size:15px;margin:24px 0 0">${y}년 월별 시간</h3><div class="bars" style="margin-top:26px;height:140px">${M.map((o,i)=>`<div class="col" title="${i+1}월 ${fmtH(MT[i])}">${MT[i]?`<em>${Math.round(MT[i])}</em>`:''}${keys.map(k=>o[k]?`<span style="height:${o[k]/MM*100}%;background:${catCol(k)}"></span>`:'').join('')}</div>`).join('')}</div><div class="bars lab">${M.map((_,i)=>`<span>${i+1}월</span>`).join('')}</div>`
-    +(keys.length?`<div class="legend">${keys.map(k=>icHTML(k)).join('')}</div>`:'');
-  // 일별 목록
-  h+=`<h3 style="font-size:15px;margin:24px 0 4px">일별 기록</h3>`+(L.length?`<div class="tw"><table class="resp"><thead><tr><th>날짜</th><th>출근</th><th>퇴근</th><th class="n">시간</th><th>한 일</th><th>메모</th></tr></thead><tbody>`
-    +[...L].reverse().map(l=>`<tr${clickable?` class="clk" data-cd="${l.date}"`:''}><td data-l="날짜">${l.date.slice(5).replace('-','.')} (${DOW[dow(l.date)]})</td><td data-l="출근">${l.in||'–'}</td><td data-l="퇴근">${l.out||'–'}</td><td data-l="시간" class="n">${fmtH(dayH(l))}</td>
-      <td data-l="한 일">${(l.items||[]).map(i=>icHTML(i.c,+i.h)+(i.t?`<span class="muted" style="font-size:12.5px">${esc(i.t)}</span> `:'')).join('')}</td><td data-l="메모" style="max-width:260px;white-space:pre-wrap;font-size:13.5px">${esc(l.memo||'')}</td></tr>`).join('')+'</tbody></table></div>'
-    :`<p class="muted" style="font-size:14px">이 달 기록이 없습니다.</p>`);
-  return h}
+/* ----- 학생: 출퇴근 (근태 탭) ----- */
+function loadAt(d){const l=MYLOG.find(x=>x.date===d);$('at-date').value=d;$('at-date').max=todayS();$('at-in').value=l?.in||'';$('at-out').value=l?.out||'';
+  $('at-in-now').hidden=$('at-out-now').hidden=d!==todayS();say($('at-msg'),'');drawAtSum()}
+function drawAtSum(){if(!$('at-sum'))return;const m=todayS().slice(0,7),L=MYLOG.filter(l=>l.date.startsWith(m)&&hasA(l));
+  $('at-sum').textContent=`이번 달 출퇴근 기록 ${L.length}일 · 평균 출근 ${avgT(L.map(l=>mins(l.in)))} · 평균 퇴근 ${avgT(L.map(l=>mins(l.out)))}`}
+async function saveAt(msg){const d=$('at-date').value;if(!d||d>todayS())return say($('at-msg'),'오늘이나 지난 날만 적을 수 있어요.');
+  try{await putLog(d,{in:$('at-in').value||'',out:$('at-out').value||''});say($('at-msg'),msg||`${md(d)} 출퇴근 시간을 저장했습니다.`,1)}catch(err){say($('at-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
 
-/* ----- 학생 ----- */
-function startLogStudent(){
-  const t=todayS();$('lg-month').value=t.slice(0,7);
-  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','==',ME.email)),s=>{MYLOG=s.docs.map(d=>({id:d.id,...d.data()}));if(!LGF.dirty)loadDay(LGF.date||t);else drawSum();drawMiss();drawLgStat()},e=>{$('lg-stat').innerHTML=`<p class="empty">기록을 불러오지 못했습니다 (${esc(e.code)})</p>`}));
+/* ----- 학생: 연구일지 ----- */
+function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','==',ME.email)),s=>{MYLOG=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(!LGF.dirty)loadDay(LGF.date||t);loadAt($('at-date').value||t);drawMiss();drawLgStat()},e=>{$('lg-stat').innerHTML=`<p class="empty">일지를 불러오지 못했습니다 (${esc(e.code)})</p>`}));
   unsub.push(F.onSnapshot(F.doc(db,'prefs',ME.email),d=>{MYCATS=d.exists()?(d.data().cats||[]):[];drawChips();drawCats()},()=>{}));
+  // 출퇴근
+  $('at-date').onchange=()=>$('at-date').value&&loadAt($('at-date').value);
+  $('at-in-now').onclick=()=>{$('at-in').value=nowHM();saveAt(`출근 ${$('at-in').value} 기록했습니다.`)};
+  $('at-out-now').onclick=()=>{$('at-out').value=nowHM();saveAt(`퇴근 ${$('at-out').value} 기록했습니다.`)};
+  $('at-save').onclick=()=>saveAt();loadAt(t);
+  // 일지
   const go=d=>{if(LGF.dirty&&!confirm('저장하지 않은 내용이 있어요. 다른 날로 옮길까요?'))return;loadDay(d)};
   $('lg-date').onchange=()=>$('lg-date').value&&go($('lg-date').value);
   $('lg-prev').onclick=()=>go(addDay(LGF.date,-1));$('lg-next').onclick=()=>go(addDay(LGF.date,1));$('lg-today').onclick=()=>go(todayS());
-  ['lg-in','lg-out','lg-memo'].forEach(id=>$(id).oninput=()=>{LGF.dirty=true;drawSum()});
-  $('lg-items').oninput=()=>{LGF.dirty=true;drawSum()};
-  $('lg-items').onclick=e=>{const x=e.target.closest('.x');if(x){x.closest('.lg-it').remove();LGF.dirty=true;drawSum()}};
-  $('lg-chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;addRow({c:b.dataset.c,h:'',t:''},true);LGF.dirty=true;drawSum()};
-  $('lg-in-now').onclick=()=>stamp('in');$('lg-out-now').onclick=()=>stamp('out');
-  $('lg-save').onclick=()=>saveDay();
-  $('lg-del').onclick=async()=>{if(!confirm(`${LGF.date} 기록을 삭제할까요?`))return;try{await F.deleteDoc(F.doc(db,'logs',`${ME.email}__${LGF.date}`));LGF.dirty=false;loadDay(LGF.date);say($('lg-msg'),'삭제했습니다.',1)}catch(err){say($('lg-msg'),'삭제하지 못했습니다: '+(err.code||err.message))}};
-  $('lg-copy').onclick=()=>{const p=[...MYLOG].filter(l=>l.date<LGF.date&&(l.items||[]).length).sort((a,b)=>b.date.localeCompare(a.date))[0];
-    if(!p)return say($('lg-msg'),'불러올 이전 기록이 없어요.');$('lg-items').innerHTML='';p.items.forEach(i=>addRow(i));if(!$('lg-in').value)$('lg-in').value=p.in||'';if(!$('lg-out').value)$('lg-out').value=p.out||'';LGF.dirty=true;drawSum();say($('lg-msg'),`${p.date} 기록을 불러왔어요. 고친 뒤 저장하세요.`,1)};
+  ['lg-work','lg-prog','lg-issue','lg-plan'].forEach(id=>$(id).oninput=()=>{LGF.dirty=true;drawSum()});
+  $('lg-chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');LGF.dirty=true;drawSum()};
+  $('lg-save').onclick=saveDay;
+  $('lg-del').onclick=async()=>{if(!confirm(`${md(LGF.date)} 일지를 삭제할까요? 출퇴근 시간은 남습니다.`))return;const l=MYLOG.find(x=>x.date===LGF.date);
+    try{if(hasA(l))await F.updateDoc(logRef(LGF.date),{work:'',progress:'',issue:'',plan:'',tags:[],items:[],memo:'',updatedAt:Date.now()});else await F.deleteDoc(logRef(LGF.date));
+      LGF.dirty=false;loadDay(LGF.date);say($('lg-msg'),'삭제했습니다.',1)}catch(err){say($('lg-msg'),'삭제하지 못했습니다: '+(err.code||err.message))}};
   $('lg-month').onchange=drawLgStat;
   $('lg-stat').onclick=e=>{const c=e.target.closest('[data-cd]');if(c&&c.dataset.cd<=todayS()){go(c.dataset.cd);$('lg-date').scrollIntoView({behavior:'smooth',block:'center'})}};
-  $('lg-multi').onclick=()=>{MULTI=!MULTI;MSEL.clear();$('lg-multi').setAttribute('aria-pressed',MULTI);$('lg-multi').textContent=MULTI?'선택 끝내기':'여러 날 선택';$('lg-bulk').hidden=!MULTI;drawMiss()};
-  $('lg-miss').onclick=e=>{const b=e.target.closest('[data-md]');if(!b)return;const d=b.dataset.md;
-    if(MULTI){MSEL.has(d)?MSEL.delete(d):MSEL.add(d);drawMiss()}else{go(d);$('lg-date').scrollIntoView({behavior:'smooth',block:'center'})}};
-  $('lg-bulk').onclick=bulkSave;
+  $('lg-miss').onclick=e=>{const b=e.target.closest('[data-md]');if(b){go(b.dataset.md);$('lg-date').scrollIntoView({behavior:'smooth',block:'center'})}};
   $('lg-cat-f').onsubmit=async e=>{e.preventDefault();const v=$('lg-cat-in').value.trim();if(!v)return;
-    if(Object.values(CATS).includes(v)||MYCATS.includes(v))return say($('lg-cat-msg'),'이미 있는 항목이에요.');if(MYCATS.length>=20)return say($('lg-cat-msg'),'항목은 20개까지 만들 수 있어요.');
+    if(Object.values(CATS).includes(v)||MYCATS.includes(v))return say($('lg-cat-msg'),'이미 있는 태그예요.');if(MYCATS.length>=20)return say($('lg-cat-msg'),'태그는 20개까지 만들 수 있어요.');
     try{await F.setDoc(F.doc(db,'prefs',ME.email),{cats:[...MYCATS,v],updatedAt:Date.now()});$('lg-cat-in').value='';say($('lg-cat-msg'),'')}catch(err){say($('lg-cat-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
-  $('lg-cats').onclick=async e=>{const b=e.target.closest('[data-rc]');if(!b)return;if(!confirm(`‘${b.dataset.rc}’ 항목을 목록에서 뺄까요? 이미 적은 기록은 그대로 남아요.`))return;
+  $('lg-cats').onclick=async e=>{const b=e.target.closest('[data-rc]');if(!b)return;if(!confirm(`‘${b.dataset.rc}’ 태그를 목록에서 뺄까요? 이미 쓴 일지는 그대로 남아요.`))return;
     try{await F.setDoc(F.doc(db,'prefs',ME.email),{cats:MYCATS.filter(c=>c!==b.dataset.rc),updatedAt:Date.now()})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}};
   drawChips();loadDay(t)}
 const allCats=()=>[...Object.keys(CATS),...MYCATS.map(c=>'x:'+c)];
-function drawChips(){$('lg-chips').innerHTML=allCats().map(c=>`<button type="button" class="chip" data-c="${esc(c)}"><i style="background:${catCol(c)}"></i>+ ${esc(catName(c))}</button>`).join('')}
+function drawChips(sel){const cur=sel||[...$('lg-chips').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.c);
+  $('lg-chips').innerHTML=[...new Set([...allCats(),...cur])].map(c=>`<button type="button" class="chip tg" data-c="${esc(c)}" aria-pressed="${cur.includes(c)}"><i style="background:${catCol(c)}"></i>${esc(catName(c))}</button>`).join('')}
 function drawCats(){$('lg-cats').innerHTML=Object.keys(CATS).map(c=>`<span class="ic" style="font-size:13.5px;padding:4px 12px"><i style="background:${catCol(c)}"></i>${CATS[c]}</span>`).join('')
   +MYCATS.map(c=>`<span class="ic" style="font-size:13.5px;padding:4px 6px 4px 12px"><i style="background:${catCol('x:'+c)}"></i>${esc(c)}<button type="button" data-rc="${esc(c)}" aria-label="${esc(c)} 빼기" style="border:0;background:none;color:var(--ink2);cursor:pointer;font-size:15px;padding:0 4px">×</button></span>`).join('')}
-function addRow(i,focus){const opts=[...new Set([...allCats(),i.c])].map(c=>`<option value="${esc(c)}"${c===i.c?' selected':''}>${esc(catName(c))}</option>`).join('');
-  const r=document.createElement('div');r.className='lg-it';
-  r.innerHTML=`<select class="c" aria-label="항목">${opts}</select><input class="h" type="number" min="0.5" max="24" step="0.5" placeholder="시간" aria-label="시간" value="${i.h??''}"><input class="t" maxlength="100" placeholder="${esc(CHINT[i.c]||'내용 (선택)')}" aria-label="내용" value="${esc(i.t||'')}"><button type="button" class="x" aria-label="줄 삭제">×</button>`;
-  r.querySelector('.c').onchange=e=>{r.querySelector('.t').placeholder=CHINT[e.target.value]||'내용 (선택)'};
-  $('lg-items').appendChild(r);if(focus)r.querySelector('.h').focus()}
-const readItems=()=>[...$('lg-items').querySelectorAll('.lg-it')].map(r=>({c:r.querySelector('.c').value,h:+r.querySelector('.h').value||0,t:r.querySelector('.t').value.trim()}));
+function loadPrevPlan(){const p=[...MYLOG].filter(l=>l.date<LGF.date&&l.plan).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  $('lg-prevplan').hidden=!p;if(p)$('lg-prevplan').innerHTML=`<b>${md(p.date)}에 적은 다음 계획</b><br>${esc(p.plan).replace(/\n/g,'<br>')}`}
 function loadDay(d){LGF={date:d,dirty:false};const l=MYLOG.find(x=>x.date===d);
   $('lg-date').value=d;$('lg-date').max=todayS();$('lg-next').disabled=d>=todayS();
   const lv=leaveMap(MY)[d];$('lg-day').textContent=`${DOW[dow(d)]}요일${d===todayS()?' · 오늘':''}${HOLI.has(d)?' · 공휴일':''}${lv?' · '+TYPES[lv.type]+(lv.half?' 반차':'')+' 승인됨':''}`;
-  $('lg-in').value=l?.in||'';$('lg-out').value=l?.out||'';$('lg-memo').value=l?.memo||'';$('lg-items').innerHTML='';(l?.items||[]).forEach(i=>addRow(i));
-  $('lg-del').hidden=!l;$('lg-in-now').hidden=$('lg-out-now').hidden=d!==todayS();say($('lg-msg'),'');drawSum();
+  const legacy=(l?.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join('\n');
+  $('lg-work').value=l?.work||[legacy,l?.memo].filter(Boolean).join('\n');$('lg-prog').value=l?.progress||'';$('lg-issue').value=l?.issue||'';$('lg-plan').value=l?.plan||'';
+  drawChips(l?tagsOf(l):[]);$('lg-del').hidden=!hasJ(l);say($('lg-msg'),'');drawSum();loadPrevPlan();
   const m=$('lg-month');if(m.value!==d.slice(0,7))m.value=d.slice(0,7);drawLgStat()}
-function drawSum(){const it=readItems(),s=it.reduce((a,i)=>a+i.h,0),sp=span({in:$('lg-in').value,out:$('lg-out').value});
-  $('lg-sum').textContent=`활동 ${fmtH(s)}${sp?` · 출근~퇴근 ${fmtH(sp)}`:''}${LGF.dirty?' · 저장 안 됨':''}`}
-function formDoc(date){const it=readItems().filter(i=>i.c);
-  return {email:ME.email,uid:ME.uid,name:ME.name,date,in:$('lg-in').value||'',out:$('lg-out').value||'',items:it,memo:$('lg-memo').value.trim(),updatedAt:Date.now()}}
-function checkDoc(d){if(d.items.some(i=>!(i.h>=0.5&&i.h<=24&&i.h*2===Math.round(i.h*2))))return '활동 시간은 0.5~24시간, 0.5 단위로 적어 주세요.';
-  if(d.items.reduce((a,i)=>a+i.h,0)>24)return '하루 활동 시간이 24시간을 넘어요.';if(d.items.length>12)return '한 날에 12줄까지 적을 수 있어요.';
-  if(!d.in&&!d.out&&!d.items.length&&!d.memo)return '출근·퇴근 시간이나 한 일을 하나 이상 적어 주세요.';return ''}
-async function putDoc(d){const ex=MYLOG.find(x=>x.date===d.date);await F.setDoc(F.doc(db,'logs',`${ME.email}__${d.date}`),{...d,createdAt:ex?.createdAt||Date.now()})}
-async function saveDay(){const d=formDoc(LGF.date),bad=checkDoc(d);if(bad)return say($('lg-msg'),bad);if(d.date>todayS())return say($('lg-msg'),'앞으로의 날짜는 적을 수 없어요.');
-  $('lg-save').disabled=true;try{await putDoc(d);LGF.dirty=false;say($('lg-msg'),`${d.date} 기록을 저장했습니다.`,1);drawSum()}catch(err){say($('lg-msg'),'저장하지 못했습니다: '+(err.code||err.message))}$('lg-save').disabled=false}
-async function stamp(k){const t=nowHM();$('lg-'+k).value=t;LGF.dirty=true;const d=formDoc(LGF.date);
-  try{await putDoc(d);LGF.dirty=false;say($('lg-msg'),`${k==='in'?'출근':'퇴근'} ${t} 기록했습니다.${k==='out'&&!d.items.length?' 오늘 한 일도 적어 주세요.':''}`,1);drawSum()}catch(err){say($('lg-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
-function missing(){const t=todayS(),done=new Set(MYLOG.map(l=>l.date)),LV=leaveMap(MY),out=[];
-  for(let i=0;i<30;i++){const d=addDay(t,-i);if(isWork(d)&&!done.has(d)&&!(LV[d]&&!LV[d].half))out.push(d)}return out}
-function drawMiss(){if(!$('lg-miss'))return;const M=missing();[...MSEL].forEach(d=>{if(!M.includes(d))MSEL.delete(d)});
-  $('lg-miss').innerHTML=M.length?M.map(d=>`<button type="button" data-md="${d}" aria-pressed="${MSEL.has(d)}">${+d.slice(5,7)}/${+d.slice(8)} (${DOW[dow(d)]})</button>`).join(''):'<span class="muted" style="font-size:14px">최근 30일 근무일은 모두 기록했어요. 👍</span>';
-  $('lg-bulk').disabled=!MSEL.size;$('lg-bulk').textContent=MSEL.size?`위 내용으로 ${MSEL.size}일 저장`:'위 내용으로 저장';
-  $('lg-miss-h').textContent=MULTI?'같은 내용을 넣을 날을 고른 뒤, 위 칸에 출퇴근·한 일을 적고 저장을 누르세요.':'날짜를 누르면 위에서 그날을 적을 수 있어요. 같은 내용을 여러 날에 넣으려면 ‘여러 날 선택’을 켜세요.'}
-async function bulkSave(){const ds=[...MSEL].sort(),tmpl=formDoc(ds[0]),bad=checkDoc(tmpl);if(bad)return say($('lg-msg'),bad);
-  if(!confirm(`지금 위에 적힌 출퇴근·한 일을 ${ds.length}일(${ds.map(d=>d.slice(5).replace('-','/')).join(', ')})에 똑같이 저장할까요?`))return;
-  $('lg-bulk').disabled=true;let ok=0;for(const d of ds){try{await putDoc({...tmpl,date:d});ok++}catch(e){}}
-  MSEL.clear();MULTI=false;$('lg-multi').setAttribute('aria-pressed','false');$('lg-multi').textContent='여러 날 선택';$('lg-bulk').hidden=true;
-  LGF.dirty=false;loadDay(ds[ds.length-1]);say($('lg-msg'),ok===ds.length?`${ok}일 기록을 저장했습니다.`:`${ds.length}일 중 ${ok}일만 저장했습니다. 다시 시도해 주세요.`,ok===ds.length);drawMiss();$('lg-msg').scrollIntoView({behavior:'smooth',block:'center'})}
+function drawSum(){const l=MYLOG.find(x=>x.date===LGF.date);$('lg-sum').textContent=LGF.dirty?'저장 안 됨':hasJ(l)?'저장됨':''}
+async function saveDay(){const d=LGF.date,work=$('lg-work').value.trim();if(d>todayS())return say($('lg-msg'),'앞으로의 날짜는 적을 수 없어요.');
+  if(!work)return say($('lg-msg'),'‘오늘 한 연구’를 한 줄 이상 적어 주세요.');
+  const tags=[...$('lg-chips').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.c).slice(0,12);
+  $('lg-save').disabled=true;try{await putLog(d,{work,progress:$('lg-prog').value.trim(),issue:$('lg-issue').value.trim(),plan:$('lg-plan').value.trim(),tags,items:[],memo:''});
+    LGF.dirty=false;say($('lg-msg'),`${md(d)} 일지를 저장했습니다.`,1);drawSum()}catch(err){say($('lg-msg'),'저장하지 못했습니다: '+(err.code||err.message))}$('lg-save').disabled=false}
+function missing(){const t=todayS(),LV=leaveMap(MY),out=[];
+  for(let i=0;i<30;i++){const d=addDay(t,-i);if(isWork(d)&&!hasJ(MYLOG.find(l=>l.date===d))&&!(LV[d]&&!LV[d].half))out.push(d)}return out}
+function drawMiss(){if(!$('lg-miss'))return;const M=missing();
+  $('lg-miss').innerHTML=M.length?M.map(d=>`<button type="button" data-md="${d}">${md(d)}</button>`).join(''):'<span class="muted" style="font-size:14px">최근 30일 근무일은 모두 썼어요. 👍</span>'}
+function calHTML(logs,reqs,month,clickable){const LV=leaveMap(reqs),by=Object.fromEntries(logs.filter(l=>l.date.startsWith(month)).map(l=>[l.date,l]));
+  const first=dow(`${month}-01`),last=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).getUTCDate();
+  let h=`<div class="cal">${[...DOW].map(d=>`<div class="hd">${d}</div>`).join('')}${'<div class="d e"></div>'.repeat(first)}`;
+  for(let i=1;i<=last;i++){const d=`${month}-${p2(i)}`,l=by[d],lv=LV[d],j=hasJ(l);
+    h+=`<div class="d${!isWork(d)?' we':''}${clickable&&d<=todayS()?' click':''}${clickable&&d===LGF.date?' sel':''}" data-cd="${d}" style="${j?'background:color-mix(in srgb,var(--acc) 30%,var(--card))':''}" title="${d}${j?' · 일지 있음':''}${lv?' · '+TYPES[lv.type]:''}"><b>${i}</b>${j?'<span class="hr">✓</span>':''}${lv?`<span class="lv" style="color:${TCOL(lv.type)}">${TYPES[lv.type].split('·')[0]}${lv.half?' ½':''}</span>`:''}</div>`}
+  return h+'</div>'}
+function statHTML(logs,reqs,month,clickable){const L=logs.filter(l=>l.date.startsWith(month)&&hasJ(l)).sort((a,b)=>b.date.localeCompare(a.date)),wd=pastWork(month).length;
+  const T={};L.forEach(l=>tagsOf(l).forEach(c=>T[c]=(T[c]||0)+1));const TE=Object.entries(T).sort((a,b)=>b[1]-a[1]),tm=Math.max(1,...TE.map(x=>x[1]));
+  let h=`<div class="kpis" style="margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b>${L.length}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${wd}일</small></b><span>일지 쓴 날 / 지난 근무일</span></div>
+    <div class="kpi"><b>${L.filter(l=>l.issue).length}일</b><span>어려운 점을 적은 날</span></div><div class="kpi"><b>${TE[0]?esc(catName(TE[0][0])):'–'}</b><span>가장 많이 쓴 태그</span></div></div>`;
+  h+=calHTML(logs,reqs,month,clickable);
+  if(TE.length)h+=`<h3 style="font-size:15px;margin:22px 0 4px">태그별 일수</h3>`+TE.map(([c,v])=>`<div class="hb"><span>${esc(catName(c))}</span><span class="tr"><span style="width:${v/tm*100}%;background:${catCol(c)}"></span></span><span class="v">${v}일</span></div>`).join('');
+  h+=`<h3 style="font-size:15px;margin:24px 0 4px">이 달 일지</h3>`+(L.length?L.map(l=>`<div class="nt${clickable?' clk':''}" ${clickable?`data-cd="${l.date}"`:''} style="padding:14px 18px"><div class="row" style="gap:6px"><b>${md(l.date)}</b>${tagsOf(l).map(icHTML).join('')}</div>${jBody(l)}</div>`).join('')
+    :`<p class="muted" style="font-size:14px">이 달에 쓴 일지가 없습니다.</p>`);
+  return h}
 function drawLgStat(){if(!$('lg-month').value)return;$('lg-stat').innerHTML=statHTML(MYLOG,MY,$('lg-month').value,true)}
 
-/* ----- 관리자 ----- */
-function startLogAdmin(){const t=todayS();$('la-month').value=t.slice(0,7);$('la-tday').textContent=`${t.slice(5).replace('-','/')} (${DOW[dow(t)]})`;
-  $('la-prof').innerHTML='<option value="">지도교수 전체</option>'+Object.entries(PROFS).map(([k,v])=>`<option value="${k}">${v} 교수</option>`).join('');
-  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','==',t)),s=>{LA_TODAY=s.docs.map(d=>d.data());drawLAToday()},()=>{}));
-  const sub=()=>{laUnsub&&laUnsub();const m=$('la-month').value;laUnsub=F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',m+'-01'),F.where('date','<=',m+'-31')),s=>{LA_MONTH=s.docs.map(d=>d.data());drawLA()},e=>{$('la-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`});unsub.push(()=>laUnsub&&laUnsub())};
-  $('la-month').onchange=sub;$('la-prof').onchange=drawLA;sub();
-  $('la-table').onclick=e=>{const r=e.target.closest('[data-pe]');if(r)openPerson(r.dataset.pe)};
-  $('la-today').onclick=e=>{const r=e.target.closest('[data-pe]');if(r)openPerson(r.dataset.pe)};
-  $('la-close').onclick=()=>{$('la-person').hidden=true;LA_PERSON=null;laPUnsub&&laPUnsub()};
-  $('la-pmonth').onchange=drawLAP;
-  $('la-csv').onclick=()=>{const m=$('la-month').value,keys=[...Object.keys(CATS)],xs=[...new Set(LA_MONTH.flatMap(l=>(l.items||[]).map(i=>i.c)).filter(c=>!CATS[c]))];
-    const rows=[['이름','이메일','지도교수','날짜','요일','출근','퇴근','총 시간',...keys.map(k=>CATS[k]),...xs.map(catName),'세부 내용','메모']];
-    [...LA_MONTH].filter(l=>!isTest(l.email)).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>{const s=c=>(l.items||[]).filter(i=>i.c===c).reduce((a,i)=>a+(+i.h||0),0)||'';
-      rows.push([l.name,l.email,profTxt(l.email),l.date,DOW[dow(l.date)],l.in||'',l.out||'',Math.round(dayH(l)*10)/10,...keys.map(s),...xs.map(s),(l.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join(' / '),l.memo||''])});
-    download(`HBNU-RF_활동기록_${m}.csv`,rows)}}
-function drawLAToday(){const t=todayS(),LV=leaveMap(ALL.filter(r=>r.start<=t&&r.end>=t)),act=MEM.filter(m=>m.active);
-  const by=Object.fromEntries(LA_TODAY.map(l=>[l.email,l]));
-  const R=act.map(m=>({m,l:by[m.email],lv:ALL.find(r=>r.email===m.email&&r.status==='approved'&&r.start<=t&&r.end>=t)})).filter(x=>x.l||x.lv);
-  $('la-today').innerHTML=R.length?`<thead><tr><th>이름</th><th>출근</th><th>퇴근</th><th>한 일</th></tr></thead><tbody>`+R.sort((a,b)=>(a.l?.in||'99').localeCompare(b.l?.in||'99')).map(({m,l,lv})=>`<tr class="clk" data-pe="${esc(m.email)}"><td data-l="이름"><b>${esc(m.name)}</b>${lv?` <span class="ty" style="font-size:12.5px"><i style="background:${TCOL(lv.type)}"></i>${TYPES[lv.type]}${lv.half?' 반차':''}</span>`:''}</td><td data-l="출근">${l?.in||'–'}</td><td data-l="퇴근">${l?.out||'–'}</td><td data-l="한 일">${(l?.items||[]).map(i=>icHTML(i.c,+i.h)).join('')}</td></tr>`).join('')+'</tbody>'
-    :`<tr><td class="empty">아직 오늘 기록이 없습니다.</td></tr>`;
-  const none=act.filter(m=>!by[m.email]&&!R.some(x=>x.m.email===m.email)).map(m=>m.name);
-  $('la-none').textContent=none.length?`아직 기록 없음: ${none.join(', ')}`:''}
-function drawLA(){if(!$('la-month').value)return;drawLAToday();const m=$('la-month').value,pf=$('la-prof').value,keys=Object.keys(CATS);
-  const last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate(),wd=[...Array(last)].map((_,i)=>`${m}-${p2(i+1)}`).filter(d=>isWork(d)&&d<=todayS()).length;
-  const people=[...new Map([...MEM.filter(x=>x.active).map(x=>[x.email,x.name]),...LA_MONTH.map(l=>[l.email,l.name])]).entries()].filter(([e])=>!isTest(e)&&(!pf||hasProf(e,pf))).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
-  $('la-table').innerHTML=people.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">기록일</th><th class="n">총 시간</th><th class="n">하루 평균</th><th class="n">평균 출근</th><th class="n">평균 퇴근</th>${keys.map(k=>`<th class="n">${CATS[k]}</th>`).join('')}<th class="n">기타</th><th>마지막 기록</th></tr></thead><tbody>`
-    +people.map(([e,n])=>{const L=LA_MONTH.filter(l=>l.email===e),tot=L.reduce((a,l)=>a+dayH(l),0),days=L.filter(l=>dayH(l)>0||l.in).length;
-      const av=a=>{const v=a.filter(x=>x!=null);return v.length?hm(v.reduce((x,y)=>x+y,0)/v.length):'–'};const s=f=>L.reduce((a,l)=>a+(l.items||[]).filter(f).reduce((b,i)=>b+(+i.h||0),0),0);
-      const lastD=L.map(l=>l.date).sort().pop();
-      return `<tr class="clk" data-pe="${esc(e)}"><td><b>${esc(n)}</b></td><td>${profTxt(e)}</td><td class="n">${days} / ${wd}</td><td class="n"><b>${tot?fmtH(tot):''}</b></td><td class="n">${days&&tot?fmtH(tot/days):''}</td><td class="n">${av(L.map(l=>mins(l.in)))}</td><td class="n">${av(L.map(l=>mins(l.out)))}</td>
-        ${keys.map(k=>{const v=s(i=>i.c===k);return `<td class="n">${v?fmtH(v):''}</td>`}).join('')}<td class="n">${(v=>v?fmtH(v):'')(s(i=>!CATS[i.c]))}</td><td>${lastD?lastD.slice(5).replace('-','/'):'<span class="muted">없음</span>'}</td></tr>`}).join('')+'</tbody>'
+/* ----- 교수: 출퇴근 (근태 → 출퇴근 탭) · 연구일지 ----- */
+const profSel=id=>{$(id).innerHTML='<option value="">지도교수 전체</option>'+Object.entries(PROFS).map(([k,v])=>`<option value="${k}">${v} 교수</option>`).join('');const mp=myProf();if(mp)$(id).value=mp};
+const nameOf=e=>(MEM.find(m=>m.email===e)||{}).name||([...AT_M,...LJ_M,...TODAY_L].find(l=>l.email===e)||{}).name||e;
+const peopleFor=(pf,extra)=>[...new Set([...MEM.filter(m=>m.active).map(m=>m.email),...extra.map(l=>l.email)])].filter(e=>!pf||hasProf(e,pf)||(isTest(e)&&!profsOf(e).length)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ko'));
+function monthSub(m,cb){return F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',m+'-01'),F.where('date','<=',m+'-31')),s=>cb(s.docs.map(d=>d.data())),()=>{})}
+function startLogAdmin(){const t=todayS();
+  $('at-tday').textContent=$('lj-tday').textContent=md(t);profSel('at-prof');profSel('lj-prof');$('at-month').value=$('lj-month').value=t.slice(0,7);
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','==',t)),s=>{TODAY_L=s.docs.map(d=>d.data());drawAtToday();drawLjToday()},()=>{}));
+  const subA=()=>{atUnsub&&atUnsub();atUnsub=monthSub($('at-month').value,L=>{AT_M=L;drawAtMonth()})},subJ=()=>{ljUnsub&&ljUnsub();ljUnsub=monthSub($('lj-month').value,L=>{LJ_M=L;drawLj()})};
+  unsub.push(()=>{atUnsub&&atUnsub();ljUnsub&&ljUnsub()});subA();subJ();
+  $('at-month').onchange=subA;$('lj-month').onchange=subJ;$('at-prof').onchange=()=>{drawAtToday();drawAtMonth()};$('lj-prof').onchange=()=>{drawLjToday();drawLj()};$('lj-person').onchange=drawLj;
+  $('lj-table').onclick=e=>{const r=e.target.closest('[data-pe]');if(r){$('lj-person').value=r.dataset.pe;drawLj();$('lj-feed').scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('at-csv').onclick=()=>{const m=$('at-month').value,rows=[['이름','이메일','지도교수','날짜','요일','출근','퇴근']];
+    AT_M.filter(hasA).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>rows.push([l.name+(isTest(l.email)?' (테스트)':''),l.email,profTxt(l.email),l.date,DOW[dow(l.date)],l.in||'',l.out||'']));download(`HBNU-RF_출퇴근_${m}.csv`,rows)};
+  $('lj-csv').onclick=()=>{const m=$('lj-month').value,rows=[['이름','이메일','지도교수','날짜','요일','태그','오늘 한 연구','진행 상황','어려웠던 점','다음 계획']];
+    LJ_M.filter(hasJ).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>rows.push([l.name+(isTest(l.email)?' (테스트)':''),l.email,profTxt(l.email),l.date,DOW[dow(l.date)],tagsOf(l).map(catName).join(', '),l.work||(l.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join(' / ')||l.memo||'',l.progress||'',l.issue||'',l.plan||'']));download(`HBNU-RF_연구일지_${m}.csv`,rows)}}
+function onLeave(e,d){return ALL.find(r=>r.email===e&&r.status==='approved'&&r.start<=d&&r.end>=d)}
+function drawAtToday(){if(!$('at-today'))return;const t=todayS(),pf=$('at-prof').value,by=Object.fromEntries(TODAY_L.map(l=>[l.email,l]));
+  const P=peopleFor(pf,TODAY_L.filter(hasA)),R=P.filter(e=>hasA(by[e])||onLeave(e,t));
+  $('at-today').innerHTML=R.length?`<thead><tr><th>이름</th><th>출근</th><th>퇴근</th><th>휴가</th></tr></thead><tbody>`+R.sort((a,b)=>(by[a]?.in||'99').localeCompare(by[b]?.in||'99')).map(e=>{const l=by[e],lv=onLeave(e,t);
+    return `<tr><td data-l="이름"><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td data-l="출근">${l?.in||'–'}</td><td data-l="퇴근">${l?.out||'–'}</td><td data-l="휴가">${lv?`<span class="ty"><i style="background:${TCOL(lv.type)}"></i>${TYPES[lv.type]}${lv.half?' 반차':''}</span>`:''}</td></tr>`}).join('')+'</tbody>'
+    :`<tr><td class="empty">아직 오늘 출근 기록이 없습니다.</td></tr>`;
+  const none=P.filter(e=>!R.includes(e)&&!isTest(e)).map(nameOf);$('at-none').textContent=none.length?`아직 기록 없음: ${none.join(', ')}`:''}
+function drawAtMonth(){if(!$('at-table'))return;const m=$('at-month').value,pf=$('at-prof').value,wd=pastWork(m).length,P=peopleFor(pf,AT_M.filter(hasA));
+  $('at-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">출퇴근 기록</th><th class="n">휴가(승인)</th><th class="n">평균 출근</th><th class="n">평균 퇴근</th><th>마지막 기록</th></tr></thead><tbody>`+P.map(e=>{const L=AT_M.filter(l=>l.email===e&&hasA(l));
+    const lv=ALL.filter(r=>r.email===e&&r.status==='approved'&&r.start.slice(0,7)<=m&&r.end.slice(0,7)>=m).reduce((a,r)=>a+(r.start.slice(0,7)===m&&r.end.slice(0,7)===m?r.days:workdays(r.start<m+'-01'?m+'-01':r.start,r.end>m+'-31'?m+'-31':r.end)),0);
+    return `<tr><td><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td>${profTxt(e)}</td><td class="n">${L.length} / ${wd}</td><td class="n">${lv?lv+'일':''}</td><td class="n">${avgT(L.map(l=>mins(l.in)))}</td><td class="n">${avgT(L.map(l=>mins(l.out)))}</td><td>${L.length?md(L.map(l=>l.date).sort().pop()):'<span class="muted">없음</span>'}</td></tr>`}).join('')+'</tbody>'
     :`<tr><td class="empty">해당하는 학생이 없습니다.</td></tr>`}
-function openPerson(email){LA_PERSON=email;laPUnsub&&laPUnsub();const n=(MEM.find(m=>m.email===email)||LA_MONTH.find(l=>l.email===email)||{}).name||email;
-  $('la-pname').textContent=`${n}의 기록`;$('la-pmonth').value=$('la-month').value;$('la-person').hidden=false;$('la-pstat').innerHTML='<p class="empty">불러오는 중…</p>';
-  laPUnsub=F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','==',email)),s=>{LA_PLOG=s.docs.map(d=>d.data());drawLAP()},e=>{$('la-pstat').innerHTML=`<p class="empty">불러오지 못했습니다 (${esc(e.code)})</p>`});unsub.push(()=>laPUnsub&&laPUnsub());
-  $('la-person').scrollIntoView({behavior:'smooth',block:'start'})}
-function drawLAP(){if(!LA_PERSON)return;$('la-pstat').innerHTML=statHTML(LA_PLOG,ALL.filter(r=>r.email===LA_PERSON),$('la-pmonth').value,false)}
+function drawLjToday(){if(!$('lj-today'))return;const pf=$('lj-prof').value,W=TODAY_L.filter(hasJ),P=peopleFor(pf,W),done=P.filter(e=>W.some(l=>l.email===e));
+  const not=P.filter(e=>!done.includes(e)&&!isTest(e)&&!onLeave(e,todayS()));
+  $('lj-today').innerHTML=(done.length?`<div class="row" style="gap:6px">${done.map(e=>`<span class="ic" style="font-size:13.5px;padding:3px 10px"><i style="background:var(--ok)"></i>${esc(nameOf(e))}</span>`).join('')}</div>`:'<p class="muted" style="font-size:14px">아직 오늘 쓴 일지가 없습니다.</p>')
+    +(not.length?`<p class="muted" style="font-size:13.5px;margin-top:8px">아직 안 씀: ${not.map(e=>esc(nameOf(e))).join(', ')}</p>`:'')}
+function drawLj(){if(!$('lj-table'))return;const m=$('lj-month').value,pf=$('lj-prof').value,wd=pastWork(m).length,W=LJ_M.filter(hasJ),P=peopleFor(pf,W);
+  const cur=$('lj-person').value;$('lj-person').innerHTML='<option value="">전체 학생</option>'+P.map(e=>`<option value="${esc(e)}">${esc(nameOf(e))}</option>`).join('');$('lj-person').value=P.includes(cur)?cur:'';
+  $('lj-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">일지 쓴 날</th><th class="n">어려운 점 적은 날</th><th>자주 쓴 태그</th><th>마지막 일지</th></tr></thead><tbody>`+P.map(e=>{const L=W.filter(l=>l.email===e),T={};L.forEach(l=>tagsOf(l).forEach(c=>T[c]=(T[c]||0)+1));
+    return `<tr class="clk" data-pe="${esc(e)}"><td><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td>${profTxt(e)}</td><td class="n">${L.length} / ${wd}</td><td class="n">${L.filter(l=>l.issue).length||''}</td><td>${Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c])=>icHTML(c)).join('')}</td><td>${L.length?md(L.map(l=>l.date).sort().pop()):'<span class="muted">없음</span>'}</td></tr>`}).join('')+'</tbody>'
+    :`<tr><td class="empty">해당하는 학생이 없습니다.</td></tr>`;
+  const who=$('lj-person').value,F2=W.filter(l=>(who?l.email===who:P.includes(l.email))).sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name,'ko'));
+  $('lj-ftitle').textContent=who?`${nameOf(who)}의 일지`:'일지';
+  $('lj-feed').innerHTML=(who?calHTML(LJ_M.filter(l=>l.email===who),ALL.filter(r=>r.email===who),m,false):'')
+    +(F2.length?F2.map(l=>`<div class="nt" style="padding:14px 18px"><div class="row" style="gap:6px"><b>${esc(l.name)}</b>${testTag(l.email)}<span class="muted">${md(l.date)}</span>${tagsOf(l).map(icHTML).join('')}</div>${jBody(l)}</div>`).join('')
+    :`<p class="muted" style="font-size:14px;margin-top:12px">이 달에 쓴 일지가 없습니다.</p>`)}
+
+/* ----- 알림 ----- */
+// 이메일 알림: leave-config.js에 NOTIFY_URL(구글 Apps Script 웹 앱 주소)이 있으면 새 신청을 결재 교수에게 메일로 보냅니다.
+function notifyProf(r,kind){try{if(!window.NOTIFY_URL||!r.to)return;
+  const body=`${r.name} 학생이 ${TYPES[r.type]}를 ${kind==='변경'?'변경해 다시 ':''}신청했습니다.\n\n기간: ${fmtD(r.start,r.end,r.half)} (${r.days}일)\n사유: ${r.reason||'-'}\n\n승인·반려: https://hbnu-rf.github.io/members.html#leave`;
+  fetch(window.NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:window.NOTIFY_KEY||'',to:r.to,subject:`[HBNU-RF] ${r.name} ${TYPES[r.type]} ${kind} (${fmtD(r.start,r.end,r.half)})`,body})}).catch(()=>{})}catch(e){}}
+// 페이지 안 알림: 나에게 온 대기 신청 수를 탭·창 제목에 표시하고, 새 신청이 오면 브라우저 알림을 띄웁니다.
+function pendAlert(P){const n=P.length,b=$('pt-badge');b.hidden=!n;b.textContent=n;document.title=(n?`(${n}) `:'')+'Members · HBNU-RF Group';
+  const ids=new Set(P.map(r=>r.id));if(SEEN_PEND){const fresh=P.filter(r=>!SEEN_PEND.has(r.id));
+    if(fresh.length&&'Notification' in window&&Notification.permission==='granted')fresh.forEach(r=>{try{new Notification(`${r.name} ${TYPES[r.type]} 신청`,{body:`${fmtD(r.start,r.end,r.half)} · ${r.days}일`})}catch(e){}})}
+  SEEN_PEND=ids}
 </script>
 </body>
 </html>
