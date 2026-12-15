@@ -5,6 +5,7 @@ rules_version = '2';
 // - 관리자(교수님)는 모든 신청을 보고 승인·반려하며, 승인 목록을 관리합니다.
 // - 공지는 승인된 구성원과 관리자만 읽고, 관리자만 쓰고 고칠 수 있습니다.
 // - 활동 기록(logs)은 본인과 관리자만 봅니다.
+// - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
 // 관리자를 추가하려면 아래 목록에 이메일을 넣거나, 관리자가 페이지에서 추가하면 됩니다.
 service cloud.firestore {
@@ -51,7 +52,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (isMember() && resource.data.email == me());
 
       // 새 신청: 승인된 계정이 자기 이름으로, '대기' 상태로만
-      allow create: if isMember()
+      allow create: if (isMember() || isAdmin())
         && request.resource.data.email == me()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
@@ -114,12 +115,12 @@ service cloud.firestore {
     }
     match /logs/{id} {
       allow read: if isAdmin() || (isMember() && resource.data.email == me());
-      allow create: if isMember()
+      allow create: if (isMember() || isAdmin())
         && request.resource.data.email == me()
         && request.resource.data.uid == request.auth.uid
         && id == me() + '__' + request.resource.data.date
         && validLog(request.resource.data);
-      allow update: if isMember()
+      allow update: if (isMember() || isAdmin())
         && resource.data.email == me()
         && request.resource.data.email == me()
         && request.resource.data.uid == request.auth.uid
@@ -131,7 +132,7 @@ service cloud.firestore {
     // 학생이 직접 만든 활동 항목
     match /prefs/{email} {
       allow read: if isAdmin() || (signedIn() && email == me());
-      allow write: if isMember() && email == me()
+      allow write: if (isMember() || isAdmin()) && email == me()
         && request.resource.data.keys().hasOnly(['cats', 'updatedAt'])
         && request.resource.data.cats is list && request.resource.data.cats.size() <= 20;
     }
