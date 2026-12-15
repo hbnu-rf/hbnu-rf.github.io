@@ -106,7 +106,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <!-- 로그인 -->
   <section id="v-login" hidden>
     <h1>구성원 전용 페이지</h1>
-    <p class="muted">HBNU-RF Group 구성원만 들어올 수 있습니다. 교수님이 승인한 Google 계정으로 로그인하세요.<br>연구실 공지를 보고, 휴가·병가를 신청할 수 있습니다. 신청 내용은 본인과 교수님만 볼 수 있습니다.</p>
+    <p class="muted">HBNU-RF Group 구성원만 들어올 수 있습니다. 교수님이 승인한 Gmail 계정으로 로그인하세요.<br>연구실 공지를 보고, 휴가·병가를 신청할 수 있습니다. 신청 내용은 본인과 교수님만 볼 수 있습니다.</p>
     <div class="kakao" id="kakao" hidden><b>카카오톡 안에서는 Google 로그인이 막혀 있어요.</b><br>오른쪽 아래(아이폰) 또는 오른쪽 위(안드로이드) 메뉴에서 <b>'다른 브라우저로 열기'</b>를 눌러 Safari나 Chrome에서 열어 주세요.</div>
     <div class="card" style="text-align:center;padding:36px 22px">
       <button class="gbtn" id="btn-login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-3-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Google 계정으로 로그인</button>
@@ -215,7 +215,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div id="t-mem" hidden>
       <div class="card">
         <h2>승인 계정 추가</h2>
-        <p class="muted" style="font-size:14px;margin-bottom:12px">학생이 로그인하는 Google 계정 이메일을 넣으세요. Gmail이 가장 확실하고, 학교 메일도 Google 계정으로 등록해 둔 주소라면 됩니다.</p>
+        <p class="muted" style="font-size:14px;margin-bottom:12px">학생이 로그인하는 Gmail 주소를 넣으세요. 학교 메일(hanbat.ac.kr)은 Google 계정이 아니라 로그인할 수 없습니다.</p>
         <form id="m-f" class="grid" style="grid-template-columns:2fr 1fr 1fr auto;align-items:end">
           <label>이메일<input type="email" id="m-email" required placeholder="student@gmail.com"></label>
           <label>이름<input id="m-name" required maxlength="40"></label>
@@ -226,7 +226,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="card">
         <h2>관리자 계정 (교수)</h2>
-        <p class="muted" style="font-size:14px;margin-bottom:12px">여기 추가한 계정은 모든 신청을 보고 승인·반려하며, 공지와 계정을 관리할 수 있습니다. 교수님이 실제로 로그인하는 Google 계정(Gmail 등)을 넣으세요.</p>
+        <p class="muted" style="font-size:14px;margin-bottom:12px">여기 추가한 계정은 모든 신청을 보고 승인·반려하며, 공지와 계정을 관리할 수 있습니다. 교수님이 로그인하는 Gmail 주소를 넣으세요. 학교 메일(hanbat.ac.kr)로는 로그인할 수 없습니다.</p>
         <form id="a-f" class="grid" style="grid-template-columns:2fr 1fr auto;align-items:end">
           <label>이메일<input type="email" id="a-email" required placeholder="professor@gmail.com"></label>
           <label>표시 이름<input id="a-name" required maxlength="40" placeholder="이동호 교수"></label>
@@ -269,7 +269,7 @@ const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'�
 const TCOL=k=>`var(--t-${k})`;
 const STAT={pending:'대기',approved:'승인',rejected:'반려',cancelled:'취소'};
 const PROFS={ghjeong:'정광현',dhlee:'이동호',jhlee:'이재훈'};
-const ADMIN_EMAILS=['gh.jeong@hanbat.ac.kr','g.jeong2532@gmail.com','dhlee@hanbat.ac.kr','jh.lee@hanbat.ac.kr'];
+const ADMIN_EMAILS=['g.jeong2532@gmail.com'];
 // 대한민국 공휴일 (대체공휴일 포함). 매년 초에 다음 해를 추가하세요.
 const HOLI=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','2026-05-05','2026-05-25','2026-06-03','2026-08-17','2026-09-24','2026-09-25','2026-10-05','2026-10-09','2026-12-25',
  '2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
@@ -308,7 +308,7 @@ A.onAuthStateChanged(auth,async u=>{
   $('btn-out').onclick=()=>A.signOut(auth);
   let admin=ADMIN_EMAILS.includes(email);
   let adoc=null;try{const d=await F.getDoc(F.doc(db,'admins',email));if(d.exists()){adoc=d.data();admin=true}}catch(e){}
-  const ANAME={'gh.jeong@hanbat.ac.kr':'정광현 교수','g.jeong2532@gmail.com':'정광현 교수','dhlee@hanbat.ac.kr':'이동호 교수','jh.lee@hanbat.ac.kr':'이재훈 교수'};
+  const ANAME={'g.jeong2532@gmail.com':'정광현 교수'};
   if(admin){ME={email,name:(adoc&&adoc.name)||ANAME[email]||u.displayName||email,admin:true};startAdmin();startNotices();LEAVE_VIEW='admin';portal();return}
   let m=null;try{const s=await F.getDoc(F.doc(db,'members',email));m=s.exists()?s.data():null}catch(e){}
   if(!m||!m.active){$('den-email').textContent=email;
@@ -494,7 +494,7 @@ function csvStats(){const y=$('sa-year').value||String(year0);
     .forEach(r=>rows.push([r.name,r.email,PROFS[profOf(r.email)]||'',TYPES[r.type],r.start,r.end,r.half==='am'?'오전':r.half==='pm'?'오후':'',r.days,STAT[r.status],r.reason||'',r.note||'',r.decidedBy||'']));
   download(`HBNU-RF_휴가신청_${y}.csv`,rows)}
 function drawAdmins(){
-  const fixed=[['g.jeong2532@gmail.com','정광현 교수'],['gh.jeong@hanbat.ac.kr','정광현 교수'],['dhlee@hanbat.ac.kr','이동호 교수'],['jh.lee@hanbat.ac.kr','이재훈 교수']];
+  const fixed=[['g.jeong2532@gmail.com','정광현 교수']];
   $('a-table').innerHTML=`<thead><tr><th>이름</th><th>이메일</th><th>구분</th><th></th></tr></thead><tbody>`
     +fixed.map(([e,n])=>`<tr><td data-l="이름"><b>${n}</b></td><td data-l="이메일">${e}</td><td data-l="구분"><span class="muted" style="font-size:13px">기본 (보안 규칙에 고정)</span></td><td></td></tr>`).join('')
     +ADM.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')).map(a=>`<tr><td data-l="이름"><b>${esc(a.name||'')}</b></td><td data-l="이메일">${esc(a.email)}</td><td data-l="구분"><span class="b approved">추가됨</span></td>

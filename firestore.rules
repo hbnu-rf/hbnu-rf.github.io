@@ -17,7 +17,7 @@ service cloud.firestore {
     }
     function isAdmin() {
       return signedIn() && (
-        me() in ['gh.jeong@hanbat.ac.kr', 'g.jeong2532@gmail.com', 'dhlee@hanbat.ac.kr', 'jh.lee@hanbat.ac.kr']
+        me() in ['g.jeong2532@gmail.com']
         || exists(/databases/$(database)/documents/admins/$(me()))
       );
     }
