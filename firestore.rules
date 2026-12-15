@@ -4,6 +4,7 @@ rules_version = '2';
 // - 학생은 자기 신청만 읽고, 고치고, 취소할 수 있습니다. 다른 사람 신청은 읽을 수 없습니다.
 // - 관리자(교수님)는 모든 신청을 보고 승인·반려하며, 승인 목록을 관리합니다.
 // - 공지는 승인된 구성원과 관리자만 읽고, 관리자만 쓰고 고칠 수 있습니다.
+// - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
 // 관리자를 추가하려면 아래 목록에 이메일을 넣거나, 관리자가 페이지에서 추가하면 됩니다.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -82,9 +83,21 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && email == me());
       allow write: if isAdmin()
         && (request.resource == null || (
-          request.resource.data.keys().hasOnly(['name', 'prof', 'active', 'addedAt', 'addedBy'])
+          request.resource.data.keys().hasOnly(['name', 'prof', 'active', 'addedAt', 'addedBy', 'annual', 'sick'])
           && request.resource.data.name is string && request.resource.data.name.size() > 0
-          && request.resource.data.active is bool));
+          && request.resource.data.active is bool
+          && (!('annual' in request.resource.data) || (request.resource.data.annual is number && request.resource.data.annual >= 0 && request.resource.data.annual <= 365))
+          && (!('sick' in request.resource.data) || (request.resource.data.sick is number && request.resource.data.sick >= 0 && request.resource.data.sick <= 365))));
+    }
+
+    // 휴가 기본값(연차·병가 한도, 진단서 기준): 구성원은 읽기, 관리자만 쓰기
+    match /settings/{id} {
+      allow read: if isAdmin() || isMember();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['annual', 'sick', 'sickDoc', 'updatedAt', 'updatedBy'])
+        && request.resource.data.annual is number && request.resource.data.annual >= 0 && request.resource.data.annual <= 365
+        && request.resource.data.sick is number && request.resource.data.sick >= 0 && request.resource.data.sick <= 365
+        && request.resource.data.sickDoc is number && request.resource.data.sickDoc >= 0 && request.resource.data.sickDoc <= 365;
     }
 
     // 연구실 공지: 구성원과 관리자만 읽기, 관리자만 쓰기

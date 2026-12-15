@@ -150,7 +150,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="card">
       <h2 id="f-title">새 신청</h2>
       <form id="f" autocomplete="off">
-        <label>종류<div class="seg" id="f-type" role="group" aria-label="종류"></div></label>
+        <label>종류<div class="seg" id="f-type" role="group" aria-label="종류"></div><span class="h" id="f-quota"></span></label>
         <div class="grid" style="margin-top:14px">
           <label>시작일<input type="date" id="f-start" required></label>
           <label>종료일<input type="date" id="f-end" required></label>
@@ -225,9 +225,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         <p class="msg" id="m-msg" hidden></p>
       </div>
       <div class="card">
+        <h2>기본 한도</h2>
+        <p class="muted" style="font-size:14px;margin-bottom:12px">학생별 한도를 따로 정하지 않으면 이 값을 씁니다. 반차는 0.5일로 셉니다. 해마다 1월 1일에 새로 시작합니다.</p>
+        <form id="s-f" class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end">
+          <label>연차 (일/년)<input type="number" id="s-annual" min="0" max="365" step="0.5" required></label>
+          <label>병가 (일/년)<input type="number" id="s-sick" min="0" max="365" step="0.5" required></label>
+          <label>진단서 기준 (연간 누계 일수)<input type="number" id="s-doc" min="0" max="365" step="0.5" required></label>
+          <button class="btn" type="submit">저장</button>
+        </form>
+        <p class="note" style="margin-top:12px">기본값은 연차 15일, 병가 연 60일, 병가가 연간 6일을 넘거나 7일 이상 이어지면 진단서 제출이에요. 병가는 근로기준법에 정해진 기준이 없어 회사마다 취업규칙으로 정하는데, 여기서는 공무원 기준(국가공무원 복무규정 제18조)을 가져왔어요.</p>
+        <p class="msg" id="s-msg" hidden></p>
+      </div>
+      <div class="card">
         <h2>승인 계정 목록</h2>
         <div class="tw"><table class="resp" id="m-table"></table></div>
-        <p class="muted" style="font-size:13px;margin-top:10px">'중지'하면 그 계정은 더 이상 신청하거나 자기 신청을 볼 수 없습니다. 지난 기록은 그대로 남습니다.</p>
+        <p class="muted" style="font-size:13px;margin-top:10px">연차·병가 한도 칸을 비우면 기본 한도를 씁니다. 숫자를 고치면 바로 저장됩니다. '중지'하면 그 계정은 더 이상 신청하거나 자기 신청을 볼 수 없고, 지난 기록은 그대로 남습니다.</p>
       </div>
     </div>
   </section>
@@ -323,17 +335,31 @@ $('nt-list').addEventListener('click',async e=>{const ed=e.target.closest('[data
   if(ed){const n=NT.find(x=>x.id===ed.dataset.ne);NT_EDIT=n.id;$('nt-title').value=n.title;$('nt-body').value=n.body||'';$('nt-pin').checked=!!n.pinned;$('nt-ftitle').textContent='공지 수정';$('nt-submit').textContent='수정 저장';$('nt-cancel').hidden=false;$('nt-form-card').scrollIntoView({behavior:'smooth'})}
   if(dl){const n=NT.find(x=>x.id===dl.dataset.nd);if(!confirm(`"${n.title}" 공지를 삭제할까요? 되돌릴 수 없습니다.`))return;try{await F.deleteDoc(F.doc(db,'notices',n.id))}catch(err){alert('삭제하지 못했습니다: '+(err.code||err.message))}}});
 
+/* ---------- 연차·병가 한도 ---------- */
+// 기본값: 연차 15일(근로기준법 제60조 기준 연차와 같은 수), 병가 연 60일·누계 6일 초과 시 진단서(국가공무원 복무규정 제18조 준용)
+let SET={annual:15,sick:60,sickDoc:6};
+const LIMITED=['annual','sick'];
+const limOf=(m,k)=>m&&typeof m[k]==='number'?m[k]:SET[k];
+const halfTxt=d=>`반차 ${Math.round(d*2)}번`;
+const fmtN=d=>(Math.round(d*2)/2).toString();
+// 같은 해(시작일 기준) 승인+대기 사용량. exclude: 변경 중인 신청 id
+const usedOf=(list,email,y,k,exclude)=>list.filter(r=>r.email===email&&r.type===k&&r.start.startsWith(y)&&(r.status==='approved'||r.status==='pending')&&r.id!==exclude).reduce((a,r)=>a+r.days,0);
+function watchSettings(cb){unsub.push(F.onSnapshot(F.doc(db,'settings','leave'),d=>{if(d.exists()){const v=d.data();SET={annual:v.annual,sick:v.sick,sickDoc:v.sickDoc}}cb&&cb()},()=>{}))}
+
 /* ---------- 학생 ---------- */
 let MY=[],EDIT=null,fType='annual',fHalf='';
 const year0=new Date().getFullYear();
 function yearOpts(sel,list){const ys=[...new Set([year0,...list])].sort((a,b)=>b-a);sel.innerHTML=ys.map(y=>`<option value="${y}">${y}년</option>`).join('');}
+function quotaHint(){const el=$('f-quota');if(!el)return;if(!LIMITED.includes(fType)||!ME||ME.admin){el.textContent='';return}
+  const y=($('f-start').value||String(year0)).slice(0,4),L=limOf(ME.m,fType),u=usedOf(MY,ME.email,y,fType,EDIT),left=Math.max(0,L-u);
+  el.textContent=`${y}년 ${TYPES[fType]} 한도 ${fmtN(L)}일 중 남은 일수 ${fmtN(left)}일 (${halfTxt(left)}). 대기 중인 신청도 포함해 계산해요.`}
 function setType(k){fType=k;$('f-type').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
   const R={annual:['사유 (선택)','적지 않아도 됩니다.'],sick:['메모 (선택)','진단명 같은 건강 정보는 적지 마세요. 필요한 서류는 따로 제출하세요.'],official:['내용','학회명, 출장지, 예비군 훈련 등을 적어 주세요.'],personal:['사유 (필수)','개인 사유를 간단히 적어 주세요.']}[k];
-  $('f-reason-l').textContent=R[0];$('f-reason-h').textContent=R[1];$('f-reason').required=k==='personal';}
+  $('f-reason-l').textContent=R[0];$('f-reason-h').textContent=R[1];$('f-reason').required=k==='personal';quotaHint()}
 function setHalf(v){if(v&&$('f-start').value!==$('f-end').value)v='';fHalf=v;$('f-half').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));calc()}
 function calc(){const a=$('f-start').value,b=$('f-end').value;if(b&&a&&b<a)$('f-end').value=a;const one=a&&a===($('f-end').value);
   $('f-half').querySelectorAll('button[data-v=am],button[data-v=pm]').forEach(x=>x.disabled=!one);if(!one&&fHalf){fHalf='';$('f-half').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===''))}
-  const w=workdays(a,$('f-end').value);$('f-days').value=fHalf?0.5:(w||'');$('f-days-h').textContent=a&&!w?'고른 기간이 모두 주말·공휴일이에요. 실제로 쉬는 일수를 직접 적어 주세요.':'주말과 공휴일을 뺀 근무일로 자동 계산됩니다. 필요하면 고치세요.'}
+  const w=workdays(a,$('f-end').value);$('f-days').value=fHalf?0.5:(w||'');quotaHint&&quotaHint();$('f-days-h').textContent=a&&!w?'고른 기간이 모두 주말·공휴일이에요. 실제로 쉬는 일수를 직접 적어 주세요.':'주말과 공휴일을 뺀 근무일로 자동 계산됩니다. 필요하면 고치세요.'}
 function resetForm(){EDIT=null;$('f').reset();setType('annual');fHalf='';const t=dstr(new Date(Date.now()+9*3600e3));$('f-start').value=t;$('f-end').value=t;setHalf('');
   $('f-title').textContent='새 신청';$('f-submit').textContent='신청하기';$('f-cancel').hidden=true}
 function startStudent(){
@@ -341,27 +367,36 @@ function startStudent(){
   $('f-type').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button type="button" data-v="${k}">${t}</button>`).join('');
   $('f-type').onclick=e=>{const b=e.target.closest('button');if(b)setType(b.dataset.v)};
   $('f-half').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setHalf(b.dataset.v)};
-  $('f-start').oninput=()=>{if(!$('f-end').value||$('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value;calc()};$('f-end').oninput=calc;
+  $('f-start').oninput=()=>{if(!$('f-end').value||$('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value;calc();quotaHint()};$('f-end').oninput=calc;
   $('f-cancel').onclick=resetForm;resetForm();
   $('f').onsubmit=async e=>{e.preventDefault();say($('f-msg'),'');
     const d={type:fType,half:fHalf,start:$('f-start').value,end:$('f-end').value,days:+$('f-days').value,reason:$('f-reason').value.trim()};
     if(!d.start||!d.end||d.end<d.start)return say($('f-msg'),'날짜를 확인해 주세요.');
     if(!(d.days>=0.5&&d.days<=60))return say($('f-msg'),'일수는 0.5일에서 60일 사이로 적어 주세요.');
     if(d.type==='personal'&&!d.reason)return say($('f-msg'),'개인사유는 사유를 적어 주세요.');
+    if(d.days*2!==Math.round(d.days*2))return say($('f-msg'),'일수는 반차(0.5일) 단위로 적어 주세요.');
+    let docNote='';
+    if(LIMITED.includes(d.type)){const y=d.start.slice(0,4),L=limOf(ME.m,d.type),u=usedOf(MY,ME.email,y,d.type,EDIT);
+      if(u+d.days>L)return say($('f-msg'),`${y}년 ${TYPES[d.type]} 한도(${fmtN(L)}일)를 넘습니다. 남은 일수는 ${fmtN(Math.max(0,L-u))}일(${halfTxt(Math.max(0,L-u))})이에요. 더 필요하면 교수님께 문의해 주세요.`);
+      if(d.type==='sick'&&(u+d.days>SET.sickDoc||workdays(d.start,d.end)>=7||d.days>=7))docNote=` 올해 병가가 ${fmtN(SET.sickDoc)}일을 넘거나 7일 이상 이어지면 진단서를 교수님께 따로 제출해 주세요 (이 페이지에는 올리지 마세요).`}
     $('f-submit').disabled=true;
     try{const now=Date.now();
-      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});say($('f-msg'),o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.',1)}
-      else{await F.addDoc(F.collection(db,'requests'),{...d,email:ME.email,uid:ME.uid,name:ME.name,status:'pending',note:'',decidedBy:'',createdAt:now,updatedAt:now});say($('f-msg'),'신청했습니다. 교수님 승인을 기다립니다.',1)}
+      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});say($('f-msg'),(o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.')+docNote,1)}
+      else{await F.addDoc(F.collection(db,'requests'),{...d,email:ME.email,uid:ME.uid,name:ME.name,status:'pending',note:'',decidedBy:'',createdAt:now,updatedAt:now});say($('f-msg'),'신청했습니다. 교수님 승인을 기다립니다.'+docNote,1)}
       resetForm();
     }catch(err){say($('f-msg'),'저장하지 못했습니다. 다시 시도하거나 교수님께 알려 주세요. ('+(err.code||err.message)+')')}
     $('f-submit').disabled=false};
   $('st-year').onchange=drawMine;
+  watchSettings(()=>{drawMine();quotaHint()});
+  unsub.push(F.onSnapshot(F.doc(db,'members',ME.email),d=>{ME.m=d.exists()?d.data():{};drawMine();quotaHint()},()=>{}));
   unsub.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('email','==',ME.email)),s=>{MY=s.docs.map(d=>({id:d.id,...d.data()}));yearOpts($('st-year'),MY.map(r=>+r.start.slice(0,4)));drawMine()},e=>{$('st-table').innerHTML=`<tr><td class="empty">목록을 불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
 }
 function drawMine(){const y=$('st-year').value||String(year0);
   const L=MY.filter(r=>r.start.startsWith(y)).sort((a,b)=>b.start.localeCompare(a.start)||b.createdAt-a.createdAt);
   const used=k=>L.filter(r=>r.status==='approved'&&r.type===k).reduce((s,r)=>s+r.days,0);
-  $('st-kpis').innerHTML=Object.entries(TYPES).map(([k,t])=>`<div class="kpi"><b>${used(k)}</b><span>${t} (승인, 일)</span></div>`).join('');
+  $('st-kpis').innerHTML=Object.entries(TYPES).map(([k,t])=>{if(LIMITED.includes(k)){const lim=limOf(ME.m,k),u=usedOf(MY,ME.email,y,k),left=Math.max(0,lim-u);
+      return `<div class="kpi"><b>${fmtN(left)}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${fmtN(lim)}일</small></b><span>남은 ${t} · ${halfTxt(left)}</span></div>`}
+    return `<div class="kpi"><b>${fmtN(used(k))}</b><span>${t} (승인, 일)</span></div>`}).join('');
   $('st-table').innerHTML=L.length?`<thead><tr><th>기간</th><th>종류</th><th class="n">일수</th><th>상태</th><th>사유·메모</th><th></th></tr></thead><tbody>`+L.map(r=>`<tr>
     <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}</td><td data-l="일수" class="n">${r.days}</td><td data-l="상태">${badge(r.status)}</td>
     <td data-l="사유">${esc(r.reason)}${r.note?`<div class="muted" style="font-size:13px">교수님: ${esc(r.note)}</div>`:''}</td>
@@ -369,7 +404,7 @@ function drawMine(){const y=$('st-year').value||String(year0);
 }
 $('st-table').addEventListener('click',async e=>{const ed=e.target.closest('[data-ed]'),cx=e.target.closest('[data-cx]');
   if(ed){const r=MY.find(x=>x.id===ed.dataset.ed);EDIT=r.id;setType(r.type);$('f-start').value=r.start;$('f-end').value=r.end;calc();setHalf(r.half||'');$('f-days').value=r.days;$('f-reason').value=r.reason||'';
-    $('f-title').textContent='신청 변경';$('f-submit').textContent=r.status==='approved'?'변경하고 다시 승인 요청':'변경 저장';$('f-cancel').hidden=false;$('f').scrollIntoView({behavior:'smooth',block:'center'})}
+    $('f-title').textContent='신청 변경';quotaHint();$('f-submit').textContent=r.status==='approved'?'변경하고 다시 승인 요청':'변경 저장';$('f-cancel').hidden=false;$('f').scrollIntoView({behavior:'smooth',block:'center'})}
   if(cx){const r=MY.find(x=>x.id===cx.dataset.cx);if(!confirm(`${fmtD(r.start,r.end,r.half)} ${TYPES[r.type]} 신청을 취소할까요?`))return;
     try{await F.updateDoc(F.doc(db,'requests',r.id),{status:'cancelled',updatedAt:Date.now()})}catch(err){alert('취소하지 못했습니다: '+(err.code||err.message))}}});
 
@@ -383,6 +418,10 @@ function startAdmin(){
   $('ad-prof').innerHTML=profOpts('지도교수 전체');$('sa-prof').innerHTML=profOpts('지도교수 전체');$('m-prof').innerHTML=`<option value="">선택 안 함</option>`+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
   ['ad-person','ad-prof','ad-month'].forEach(id=>$(id).oninput=drawAdmin);['sa-year','sa-prof'].forEach(id=>$(id).oninput=drawStats);
   $('sa-csv').onclick=csvStats;
+  watchSettings(()=>{$('s-annual').value=SET.annual;$('s-sick').value=SET.sick;$('s-doc').value=SET.sickDoc;drawMembers();drawAdmin();drawStats()});
+  $('s-f').onsubmit=async e=>{e.preventDefault();const v={annual:+$('s-annual').value,sick:+$('s-sick').value,sickDoc:+$('s-doc').value};
+    if([v.annual,v.sick,v.sickDoc].some(x=>!(x>=0&&x<=365)||x*2!==Math.round(x*2)))return say($('s-msg'),'0~365 사이, 반차(0.5) 단위로 적어 주세요.');
+    try{await F.setDoc(F.doc(db,'settings','leave'),{...v,updatedAt:Date.now(),updatedBy:ME.email});say($('s-msg'),'기본 한도를 저장했습니다.',1)}catch(err){say($('s-msg'),'저장하지 못했습니다: '+(err.code||err.message))}};
   unsub.push(F.onSnapshot(F.collection(db,'requests'),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));yearOpts($('sa-year'),ALL.map(r=>+r.start.slice(0,4)));persons();drawAdmin();drawStats()},e=>{$('ad-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
   unsub.push(F.onSnapshot(F.collection(db,'members'),s=>{MEM=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'ko'));persons();drawMembers();drawAdmin();drawStats()}));
   $('m-f').onsubmit=async e=>{e.preventDefault();const em=$('m-email').value.trim().toLowerCase(),nm=$('m-name').value.trim();
@@ -390,8 +429,16 @@ function startAdmin(){
     try{await F.setDoc(F.doc(db,'members',em),{name:nm,prof:$('m-prof').value,active:true,addedAt:Date.now(),addedBy:ME.email});say($('m-msg'),`${nm} (${em}) 계정을 승인했습니다.`,1);$('m-f').reset()}catch(err){say($('m-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
 }
 const profOf=email=>(MEM.find(m=>m.email===email)||{}).prof||'';
+const memOf=email=>MEM.find(m=>m.email===email)||null;
 function persons(){const cur=$('ad-person').value;const ps=[...new Map([...MEM.map(m=>[m.email,m.name]),...ALL.map(r=>[r.email,r.name])]).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko'));
   $('ad-person').innerHTML='<option value="">전체 인원</option>'+ps.map(([e,n])=>`<option value="${esc(e)}">${esc(n)}</option>`).join('');$('ad-person').value=cur}
+function qBadge(r){if(!LIMITED.includes(r.type)||r.status==='cancelled'||r.status==='rejected')return'';
+  const y=r.start.slice(0,4),L=limOf(memOf(r.email),r.type),other=usedOf(ALL,r.email,y,r.type,r.id),after=other+r.days;let h='';
+  if(after>L)h+=`<div><span class="b rejected">한도 초과 ${fmtN(after-L)}일</span></div>`;
+  else h+=`<div class="muted" style="font-size:12.5px">승인 후 남는 ${TYPES[r.type]} ${fmtN(L-after)}일</div>`;
+  if(r.type==='sick'){const before=ALL.filter(x=>x.email===r.email&&x.type==='sick'&&x.start.startsWith(y)&&(x.status==='approved'||x.status==='pending')&&x.id!==r.id&&x.start<=r.start).reduce((a,x)=>a+x.days,0);
+    if(before+r.days>SET.sickDoc||r.days>=7)h+=`<div><span class="b pending">진단서 확인</span></div>`}
+  return h}
 function drawAdmin(){
   const p=$('ad-person').value,pf=$('ad-prof').value,mo=$('ad-month').value;
   const n=ALL.filter(r=>r.status==='pending').length;$('pend-n').textContent=n?`(${n})`:'';
@@ -399,7 +446,7 @@ function drawAdmin(){
     .sort((a,b)=>aStatus==='pending'?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
   $('ad-table').innerHTML=L.length?`<thead><tr><th>이름</th><th>기간</th><th>종류</th><th class="n">일수</th><th>사유</th><th>상태</th><th>처리</th></tr></thead><tbody>`+L.map(r=>`<tr>
     <td data-l="이름"><b>${esc(r.name)}</b>${profOf(r.email)?`<div class="muted" style="font-size:12.5px">${PROFS[profOf(r.email)]} 교수</div>`:''}</td>
-    <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}</td><td data-l="일수" class="n">${r.days}</td>
+    <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}${qBadge(r)}</td><td data-l="일수" class="n">${r.days}</td>
     <td data-l="사유">${esc(r.reason)}</td><td data-l="상태">${badge(r.status)}${r.note?`<div class="muted" style="font-size:12.5px">${esc(r.note)}</div>`:''}</td>
     <td data-l="처리">${r.status==='pending'?`<div class="act"><button class="btn ok sm" data-ap="${r.id}">승인</button><button class="btn bad sm" data-rj="${r.id}">반려</button></div><div class="decide"><input data-nt="${r.id}" placeholder="메모 (선택)" maxlength="300"></div>`
       :r.status==='approved'?`<button class="btn ghost sm" data-rj="${r.id}">승인 취소</button>`:r.status==='rejected'?`<button class="btn ghost sm" data-ap="${r.id}">승인으로 변경</button>`:''}</td></tr>`).join('')+'</tbody>'
@@ -419,8 +466,9 @@ function drawStats(){
   $('sa-bars').innerHTML=`<div class="bars" style="margin-top:26px">${M.map((m,i)=>`<div class="col" title="${i+1}월 ${tot[i]}일">${tot[i]?`<em>${tot[i]}</em>`:''}${Object.keys(TYPES).map(k=>m[k]?`<span style="height:${m[k]/mx*100}%;background:${TCOL(k)}"></span>`:'').join('')}</div>`).join('')}</div>
     <div class="bars lab">${M.map((_,i)=>`<span>${i+1}월</span>`).join('')}</div><div class="legend">${Object.keys(TYPES).map(k=>typeHTML(k)).join('')}</div>`;
   const P=[...new Map(L.map(r=>[r.email,r.name])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko'));
-  $('sa-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th>${Object.values(TYPES).map(t=>`<th class="n">${t}</th>`).join('')}<th class="n">합계</th><th class="n">건수</th></tr></thead><tbody>`+P.map(([e,n])=>{const R=L.filter(r=>r.email===e);const s=k=>R.filter(r=>r.type===k).reduce((a,r)=>a+r.days,0);
-    return `<tr><td><b>${esc(n)}</b></td><td>${PROFS[profOf(e)]||''}</td>${Object.keys(TYPES).map(k=>`<td class="n">${s(k)||''}</td>`).join('')}<td class="n"><b>${R.reduce((a,r)=>a+r.days,0)}</b></td><td class="n">${R.length}</td></tr>`}).join('')+'</tbody>'
+  const yy=$('sa-year').value||String(year0);
+  $('sa-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th>${Object.values(TYPES).map(t=>`<th class="n">${t}</th>`).join('')}<th class="n">합계</th><th class="n">건수</th><th class="n">남은 연차</th><th class="n">남은 병가</th></tr></thead><tbody>`+P.map(([e,n])=>{const R=L.filter(r=>r.email===e);const s=k=>R.filter(r=>r.type===k).reduce((a,r)=>a+r.days,0);
+    return `<tr><td><b>${esc(n)}</b></td><td>${PROFS[profOf(e)]||''}</td>${Object.keys(TYPES).map(k=>`<td class="n">${s(k)||''}</td>`).join('')}<td class="n"><b>${R.reduce((a,r)=>a+r.days,0)}</b></td><td class="n">${R.length}</td>${LIMITED.map(k=>{const left=limOf(memOf(e),k)-usedOf(ALL,e,yy,k);return `<td class="n"${left<0?' style="color:var(--bad);font-weight:700"':''}>${fmtN(left)}</td>`}).join('')}</tr>`}).join('')+'</tbody>'
     :`<tr><td class="empty">승인된 신청이 없습니다.</td></tr>`;
 }
 function csvStats(){const y=$('sa-year').value||String(year0);
@@ -429,9 +477,11 @@ function csvStats(){const y=$('sa-year').value||String(year0);
     .forEach(r=>rows.push([r.name,r.email,PROFS[profOf(r.email)]||'',TYPES[r.type],r.start,r.end,r.half==='am'?'오전':r.half==='pm'?'오후':'',r.days,STAT[r.status],r.reason||'',r.note||'',r.decidedBy||'']));
   download(`HBNU-RF_휴가신청_${y}.csv`,rows)}
 function drawMembers(){
-  $('m-table').innerHTML=MEM.length?`<thead><tr><th>이름</th><th>이메일</th><th>지도교수</th><th>상태</th><th></th></tr></thead><tbody>`+MEM.map(m=>`<tr>
+  const qin=(m,k)=>`<input type="number" data-q="${k}" data-em="${esc(m.email)}" min="0" max="365" step="0.5" value="${typeof m[k]==='number'?m[k]:''}" placeholder="기본 ${fmtN(SET[k])}" style="width:92px;min-height:34px;padding:4px 8px">`;
+  $('m-table').innerHTML=MEM.length?`<thead><tr><th>이름</th><th>이메일</th><th>지도교수</th><th>연차 한도</th><th>병가 한도</th><th>상태</th><th></th></tr></thead><tbody>`+MEM.map(m=>`<tr>
     <td data-l="이름"><b>${esc(m.name)}</b></td><td data-l="이메일">${esc(m.email)}</td>
     <td data-l="지도교수"><select data-pf="${esc(m.email)}" style="width:auto;min-height:34px;padding:4px 8px">${['',...Object.keys(PROFS)].map(k=>`<option value="${k}"${k===(m.prof||'')?' selected':''}>${k?PROFS[k]:'-'}</option>`).join('')}</select></td>
+    <td data-l="연차 한도">${qin(m,'annual')}</td><td data-l="병가 한도">${qin(m,'sick')}</td>
     <td data-l="상태">${m.active?'<span class="b approved">사용 중</span>':'<span class="b cancelled">중지</span>'}</td>
     <td><button class="btn ghost sm" data-tg="${esc(m.email)}">${m.active?'중지':'다시 사용'}</button></td></tr>`).join('')+'</tbody>'
     :`<tr><td class="empty">아직 승인한 계정이 없습니다. 위에서 학생 이메일을 추가하세요.</td></tr>`;
@@ -439,7 +489,10 @@ function drawMembers(){
 $('m-table').addEventListener('click',async e=>{const b=e.target.closest('[data-tg]');if(!b)return;const m=MEM.find(x=>x.email===b.dataset.tg);
   if(m.active&&!confirm(`${m.name} 계정을 중지할까요? 중지하면 신청하거나 자기 신청을 볼 수 없습니다.`))return;
   try{await F.updateDoc(F.doc(db,'members',m.email),{active:!m.active})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
-$('m-table').addEventListener('change',async e=>{const s=e.target.closest('[data-pf]');if(!s)return;try{await F.updateDoc(F.doc(db,'members',s.dataset.pf),{prof:s.value})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
+$('m-table').addEventListener('change',async e=>{const q=e.target.closest('[data-q]');
+  if(q){const v=q.value.trim();if(v!==''&&(!(+v>=0&&+v<=365)||(+v)*2!==Math.round(+v*2))){alert('0~365 사이, 반차(0.5) 단위로 적어 주세요.');return}
+    try{await F.updateDoc(F.doc(db,'members',q.dataset.em),{[q.dataset.q]:v===''?F.deleteField():+v})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}return}
+  const s=e.target.closest('[data-pf]');if(!s)return;try{await F.updateDoc(F.doc(db,'members',s.dataset.pf),{prof:s.value})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
 </script>
 </body>
 </html>
