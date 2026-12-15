@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Members · HBNU-RF Group</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1b2330">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#16202c;--ink2:#5a6676;--line:#e3e1dc;--acc:#b9773f;--acc2:#e0a36b;--ok:#1f8a5b;--bad:#c2453a;--wait:#b7791f;--soft:#f1ede6;
+ --t-annual:#3b82c4;--t-sick:#c2453a;--t-official:#1f8a5b;--t-personal:#8b5cc0;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#11161d;--card:#18202a;--ink:#e8edf3;--ink2:#a3afbd;--line:#2a3441;--soft:#1f2834;--acc:#e0a36b}}
+*{box-sizing:border-box;margin:0}
+body{font:15.5px/1.6 'IBM Plex Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+a{color:var(--acc)}
+header{background:#1b2330;color:#fff}
+header .w{display:flex;align-items:center;gap:14px;min-height:60px}
+header img{height:30px}
+header .ttl{font:700 17px 'Space Grotesk','IBM Plex Sans KR',sans-serif}
+header .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:#cfd8e3}
+header .who:empty{display:none}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+main{padding:28px 0 60px}
+h1{font:700 26px 'Space Grotesk','IBM Plex Sans KR',sans-serif;margin-bottom:6px}
+h2{font-size:19px;margin-bottom:14px}
+.muted{color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:20px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:99px;padding:9px 18px;min-height:40px;cursor:pointer;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#2b1f14}
+.btn.ghost{background:transparent;color:inherit;border:1px solid var(--line)}
+.btn.sm{padding:4px 12px;min-height:32px;font-size:13.5px}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+header .btn.ghost{border-color:#3a4656;color:#fff}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:99px;padding:10px 20px;font:600 15px inherit;cursor:pointer}
+.gbtn svg{width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+label .h{font-weight:400;color:var(--ink2);font-size:13px}
+input,select,textarea{font:inherit;font-weight:400;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:99px;padding:6px 14px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.b{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.b.pending{background:color-mix(in srgb,var(--wait) 18%,transparent);color:var(--wait)}
+.b.approved{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.b.rejected{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.b.cancelled{background:var(--soft);color:var(--ink2)}
+.ty{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ty i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:22px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--ink2);padding:10px 14px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--soft);border-radius:12px;padding:12px 14px}.kpi b{display:block;font:700 24px 'Space Grotesk',sans-serif}.kpi span{font-size:13px;color:var(--ink2)}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink2)}
+.msg{margin-top:12px;font-size:14px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.empty{padding:26px 0;text-align:center;color:var(--ink2)}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:170px;margin-top:8px}
+.bars .col{display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.bars .col span{display:block;width:100%}
+.bars .col em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:var(--ink2)}
+.bars .lab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin-top:10px}
+.act{display:flex;flex-wrap:wrap;gap:6px}
+.decide{display:flex;gap:6px;margin-top:6px}.decide input{min-height:34px;padding:4px 10px;font-size:13.5px}
+.ptabs{display:flex;gap:6px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.ptabs a{font-weight:700;font-size:16px;color:var(--ink2);text-decoration:none;padding:10px 16px;border-bottom:3px solid transparent}
+.ptabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.nt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:14px}
+.nt h3{font-size:18px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nt .meta{font-size:13px;color:var(--ink2);margin-top:2px}
+.nt .bd{margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.nt.pin{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.tag.new{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.kakao{background:#fee500;color:#191600;border-radius:14px;padding:16px 18px;margin-top:16px;font-size:14.5px}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header .who .em{display:none}
+ table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}table.resp td{display:flex;gap:10px;border:0;padding:3px 0}table.resp td::before{content:attr(data-l);min-width:64px;color:var(--ink2);font-size:13px}table.resp td.n{text-align:left}table.resp td:empty{display:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <a href="./"><img src="assets/logo-light.png" alt="HBNU-RF Group 홈"></a>
+  <span class="ttl">Members</span>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="w">
+  <!-- 설정 전 -->
+  <section id="v-setup" hidden>
+    <h1>아직 설정 중입니다</h1>
+    <p class="muted">Firebase 연결 정보가 들어가면 이 페이지에서 로그인할 수 있습니다.</p>
+  </section>
+
+  <!-- 로그인 -->
+  <section id="v-login" hidden>
+    <h1>구성원 전용 페이지</h1>
+    <p class="muted">HBNU-RF Group 구성원만 들어올 수 있습니다. 교수님이 승인한 Google 계정으로 로그인하세요.<br>연구실 공지를 보고, 휴가·병가를 신청할 수 있습니다. 신청 내용은 본인과 교수님만 볼 수 있습니다.</p>
+    <div class="kakao" id="kakao" hidden><b>카카오톡 안에서는 Google 로그인이 막혀 있어요.</b><br>오른쪽 아래(아이폰) 또는 오른쪽 위(안드로이드) 메뉴에서 <b>'다른 브라우저로 열기'</b>를 눌러 Safari나 Chrome에서 열어 주세요.</div>
+    <div class="card" style="text-align:center;padding:36px 22px">
+      <button class="gbtn" id="btn-login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-3-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Google 계정으로 로그인</button>
+      <p class="msg err" id="login-err" hidden></p>
+    </div>
+  </section>
+
+  <!-- 미승인 -->
+  <section id="v-denied" hidden>
+    <h1>승인되지 않은 계정입니다</h1>
+    <p class="muted" style="margin-top:6px">지금 로그인한 계정은 <b id="den-email"></b>입니다.<br>교수님께 이 이메일을 승인 목록에 추가해 달라고 요청하세요. 추가되면 새로고침만 하면 됩니다.</p>
+    <div class="row" style="margin-top:18px"><a class="btn" id="den-mail" href="#">교수님께 승인 요청 메일</a><button class="btn ghost" id="den-other">다른 계정으로 로그인</button></div>
+  </section>
+
+  <!-- 구성원 탭 -->
+  <nav class="ptabs" id="ptabs" hidden role="tablist" aria-label="구성원 메뉴">
+    <a href="#notice" role="tab" data-pt="notice">공지</a>
+    <a href="#leave" role="tab" data-pt="leave">휴가·병가</a>
+  </nav>
+
+  <!-- 공지 -->
+  <section id="v-notice" hidden>
+    <div class="card" id="nt-form-card" hidden>
+      <h2 id="nt-ftitle">새 공지</h2>
+      <form id="nt-f" autocomplete="off">
+        <label>제목<input id="nt-title" maxlength="120" required></label>
+        <label style="margin-top:12px">내용<textarea id="nt-body" maxlength="5000" style="min-height:120px"></textarea><span class="h">링크는 그대로 붙여 넣으면 눌러서 열 수 있게 보입니다.</span></label>
+        <div class="row" style="margin-top:12px"><label style="flex-direction:row;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="nt-pin" style="width:18px;min-height:18px">맨 위에 고정</label><span class="sp"></span>
+          <button class="btn ghost" type="button" id="nt-cancel" hidden>수정 취소</button><button class="btn" type="submit" id="nt-submit">게시</button></div>
+        <p class="msg" id="nt-msg" hidden></p>
+      </form>
+    </div>
+    <div id="nt-list"></div>
+  </section>
+
+  <!-- 학생 -->
+  <section id="v-student" hidden>
+    <h1 id="st-hi"></h1>
+    <p class="muted">신청하면 교수님께 '대기'로 올라가고, 승인되면 '승인'으로 바뀝니다. 승인된 뒤에도 날짜를 바꾸거나 취소할 수 있으며, 바꾸면 다시 '대기'가 됩니다.</p>
+
+    <div class="card">
+      <h2 id="f-title">새 신청</h2>
+      <form id="f" autocomplete="off">
+        <label>종류<div class="seg" id="f-type" role="group" aria-label="종류"></div></label>
+        <div class="grid" style="margin-top:14px">
+          <label>시작일<input type="date" id="f-start" required></label>
+          <label>종료일<input type="date" id="f-end" required></label>
+        </div>
+        <div class="grid" style="margin-top:14px">
+          <label>시간<div class="seg" id="f-half" role="group" aria-label="시간">
+            <button type="button" data-v="" aria-pressed="true">종일</button><button type="button" data-v="am" aria-pressed="false">오전 반차</button><button type="button" data-v="pm" aria-pressed="false">오후 반차</button></div>
+            <span class="h">반차는 하루짜리 신청에서만 고를 수 있어요.</span></label>
+          <label>일수<input type="number" id="f-days" min="0.5" max="60" step="0.5" required>
+            <span class="h" id="f-days-h">주말과 공휴일을 뺀 근무일로 자동 계산됩니다. 필요하면 고치세요.</span></label>
+        </div>
+        <label style="margin-top:14px"><span id="f-reason-l">사유</span><textarea id="f-reason" maxlength="300"></textarea><span class="h" id="f-reason-h"></span></label>
+        <div class="row" style="margin-top:16px"><button class="btn" id="f-submit" type="submit">신청하기</button><button class="btn ghost" id="f-cancel" type="button" hidden>수정 취소</button></div>
+        <p class="msg" id="f-msg" hidden></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2 style="margin:0">내 신청</h2><span class="sp"></span><select id="st-year" aria-label="연도" style="width:auto"></select></div>
+      <div class="kpis" id="st-kpis" style="margin-top:14px"></div>
+      <div class="tw" style="margin-top:14px"><table class="resp" id="st-table"></table></div>
+    </div>
+  </section>
+
+  <!-- 관리자 -->
+  <section id="v-admin" hidden>
+    <h1>휴가·병가 관리</h1>
+    <p class="muted">신청을 확인해 승인하거나 반려하고, 사람별·월별 사용 현황을 봅니다.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="req" aria-selected="true">신청 목록 <span id="pend-n"></span></button>
+      <button role="tab" data-tab="stat" aria-selected="false">통계</button>
+      <button role="tab" data-tab="mem" aria-selected="false">승인 계정</button>
+    </div>
+
+    <div id="t-req">
+      <div class="card">
+        <div class="row">
+          <div class="seg" id="ad-status"></div><span class="sp"></span>
+          <select id="ad-person" aria-label="사람" style="width:auto"></select>
+          <select id="ad-prof" aria-label="지도교수" style="width:auto"></select>
+          <input type="month" id="ad-month" aria-label="월" style="width:auto">
+        </div>
+        <div class="tw" style="margin-top:12px"><table class="resp" id="ad-table"></table></div>
+      </div>
+    </div>
+
+    <div id="t-stat" hidden>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">승인된 사용 일수</h2><span class="sp"></span>
+          <select id="sa-year" aria-label="연도" style="width:auto"></select>
+          <select id="sa-prof" aria-label="지도교수" style="width:auto"></select>
+          <button class="btn ghost sm" id="sa-csv">CSV 내려받기</button></div>
+        <div class="kpis" id="sa-kpis" style="margin-top:14px"></div>
+        <h2 style="margin-top:22px">월별</h2>
+        <div id="sa-bars"></div>
+        <h2 style="margin-top:26px">사람별</h2>
+        <div class="tw"><table id="sa-table"></table></div>
+        <p class="muted" style="font-size:13px;margin-top:10px">승인된 신청만 셉니다. 기간이 두 달에 걸치면 시작일이 속한 달로 셉니다.</p>
+      </div>
+    </div>
+
+    <div id="t-mem" hidden>
+      <div class="card">
+        <h2>승인 계정 추가</h2>
+        <p class="muted" style="font-size:14px;margin-bottom:12px">학생이 로그인하는 Google 계정 이메일을 넣으세요. 학교 계정과 개인 Gmail 모두 됩니다.</p>
+        <form id="m-f" class="grid" style="grid-template-columns:2fr 1fr 1fr auto;align-items:end">
+          <label>이메일<input type="email" id="m-email" required placeholder="student@gmail.com"></label>
+          <label>이름<input id="m-name" required maxlength="40"></label>
+          <label>지도교수<select id="m-prof"></select></label>
+          <button class="btn" type="submit">추가</button>
+        </form>
+        <p class="msg" id="m-msg" hidden></p>
+      </div>
+      <div class="card">
+        <h2>승인 계정 목록</h2>
+        <div class="tw"><table class="resp" id="m-table"></table></div>
+        <p class="muted" style="font-size:13px;margin-top:10px">'중지'하면 그 계정은 더 이상 신청하거나 자기 신청을 볼 수 없습니다. 지난 기록은 그대로 남습니다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="leave-config.js"></script>
+<script type="module">
+const V='12.19.0';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LEAVE_VIEW=null;
+const show=v=>{['setup','login','denied','student','admin','notice'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice'].includes(v)};
+function portal(){const t=location.hash==='#leave'?'leave':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:'notice')}
+addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
+const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
+const TCOL=k=>`var(--t-${k})`;
+const STAT={pending:'대기',approved:'승인',rejected:'반려',cancelled:'취소'};
+const PROFS={ghjeong:'정광현',dhlee:'이동호',jhlee:'이재훈'};
+const ADMIN_EMAILS=['gh.jeong@hanbat.ac.kr','g.jeong2532@gmail.com','dhlee@hanbat.ac.kr','jh.lee@hanbat.ac.kr'];
+// 대한민국 공휴일 (대체공휴일 포함). 매년 초에 다음 해를 추가하세요.
+const HOLI=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','2026-05-05','2026-05-25','2026-06-03','2026-08-17','2026-09-24','2026-09-25','2026-10-05','2026-10-09','2026-12-25',
+ '2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
+const dstr=d=>d.toISOString().slice(0,10);
+function workdays(a,b){if(!a||!b||b<a)return 0;let n=0;for(let d=new Date(a+'T00:00:00Z');dstr(d)<=b;d.setUTCDate(d.getUTCDate()+1)){const w=d.getUTCDay();if(w&&w<6&&!HOLI.has(dstr(d)))n++}return n}
+const fmtD=(a,b,h)=>{const f=s=>s.slice(5).replace('-','.');return a===b?`${a.slice(0,4)}.${f(a)}${h?` (${h==='am'?'오전':'오후'} 반차)`:''}`:`${a.slice(0,4)}.${f(a)} ~ ${b.slice(0,4)!==a.slice(0,4)?b.slice(0,4)+'.':''}${f(b)}`};
+const typeHTML=k=>`<span class="ty"><i style="background:${TCOL(k)}"></i>${TYPES[k]}</span>`;
+const badge=s=>`<span class="b ${s}">${STAT[s]}</span>`;
+const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+function download(name,rows){const b=new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const say=(el,t,ok)=>{el.hidden=!t;el.textContent=t||'';el.className='msg '+(ok?'ok':'err')};
+
+// 카카오톡 인앱 브라우저에서는 Google 로그인이 막히므로 외부 브라우저로 넘김
+if(/KAKAOTALK/i.test(navigator.userAgent)){$('kakao').hidden=false;location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
+if(!window.FB_CONFIG){show('setup');throw new Error('no config')}
+const [{initializeApp},A,F]=await Promise.all([
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+const app=initializeApp(window.FB_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
+auth.languageCode='ko';
+// 개발용: leave-config.js에 FB_EMU가 있을 때만 로컬 에뮬레이터에 연결 (실제 사이트에는 없음)
+if(window.FB_EMU){A.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',8085);
+  const as=new URLSearchParams(location.search).get('as');if(as)await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(JSON.stringify({sub:as,email:as,email_verified:true,name:as.split('@')[0]})));}
+const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+$('btn-login').onclick=async()=>{say($('login-err'),'');try{await A.signInWithPopup(auth,prov)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request')A.signInWithRedirect(auth,prov);else if(e.code!=='auth/popup-closed-by-user')say($('login-err'),'로그인하지 못했습니다: '+e.code)}};
+$('den-other').onclick=()=>A.signOut(auth).then(()=>$('btn-login').click());
+let unsub=[];const stop=()=>{unsub.forEach(f=>f());unsub=[]};
+let ME=null;
+
+A.onAuthStateChanged(auth,async u=>{
+  stop();
+  if(!u){LEAVE_VIEW=null;$('who').innerHTML='';show('login');return}
+  const email=(u.email||'').toLowerCase();
+  $('who').innerHTML=`<span class="em">${esc(email)}</span><button class="btn ghost sm" id="btn-out">로그아웃</button>`;
+  $('btn-out').onclick=()=>A.signOut(auth);
+  let admin=ADMIN_EMAILS.includes(email);
+  if(!admin){try{admin=(await F.getDoc(F.doc(db,'admins',email))).exists()}catch(e){}}
+  const ANAME={'gh.jeong@hanbat.ac.kr':'정광현 교수','g.jeong2532@gmail.com':'정광현 교수','dhlee@hanbat.ac.kr':'이동호 교수','jh.lee@hanbat.ac.kr':'이재훈 교수'};
+  if(admin){ME={email,name:ANAME[email]||u.displayName||email,admin:true};startAdmin();startNotices();LEAVE_VIEW='admin';portal();return}
+  let m=null;try{const s=await F.getDoc(F.doc(db,'members',email));m=s.exists()?s.data():null}catch(e){}
+  if(!m||!m.active){$('den-email').textContent=email;
+    $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
+    show('denied');return}
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',admin:false};startStudent();startNotices();LEAVE_VIEW='student';portal();
+});
+
+
+/* ---------- 공지 ---------- */
+let NT=[],NT_EDIT=null;
+const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const fmtT=t=>{const d=new Date(t);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+function startNotices(){
+  $('nt-form-card').hidden=!ME.admin;
+  if(ME.admin){
+    $('nt-f').onsubmit=async e=>{e.preventDefault();say($('nt-msg'),'');const d={title:$('nt-title').value.trim(),body:$('nt-body').value.trim(),pinned:$('nt-pin').checked};
+      if(!d.title)return say($('nt-msg'),'제목을 적어 주세요.');$('nt-submit').disabled=true;
+      try{const now=Date.now();
+        if(NT_EDIT){await F.updateDoc(F.doc(db,'notices',NT_EDIT),{...d,updatedAt:now});say($('nt-msg'),'수정했습니다.',1)}
+        else{await F.addDoc(F.collection(db,'notices'),{...d,author:ME.name,createdAt:now,updatedAt:now});say($('nt-msg'),'게시했습니다. 구성원 모두에게 보입니다.',1)}
+        ntReset()}catch(err){say($('nt-msg'),'저장하지 못했습니다: '+(err.code||err.message))}
+      $('nt-submit').disabled=false};
+    $('nt-cancel').onclick=ntReset;
+  }
+  unsub.push(F.onSnapshot(F.collection(db,'notices'),s=>{NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pinned-a.pinned)||(b.createdAt-a.createdAt));drawNotices()},e=>{$('nt-list').innerHTML=`<p class="empty">공지를 불러오지 못했습니다 (${esc(e.code)})</p>`}));
+}
+function ntReset(){NT_EDIT=null;$('nt-f').reset();$('nt-ftitle').textContent='새 공지';$('nt-submit').textContent='게시';$('nt-cancel').hidden=true}
+function drawNotices(){const wk=Date.now()-7*864e5;
+  $('nt-list').innerHTML=NT.length?NT.map(n=>`<article class="nt${n.pinned?' pin':''}"><h3>${n.pinned?'<span class="tag">고정</span>':''}${n.createdAt>wk?'<span class="tag new">새 글</span>':''}${esc(n.title)}</h3>
+    <div class="meta">${fmtT(n.createdAt)} · ${esc(n.author)}${n.updatedAt>n.createdAt+60e3?` · ${fmtT(n.updatedAt)} 수정`:''}</div>${n.body?`<div class="bd">${linkify(n.body)}</div>`:''}
+    ${ME.admin?`<div class="act" style="margin-top:10px"><button class="btn ghost sm" data-ne="${n.id}">수정</button><button class="btn ghost sm" data-nd="${n.id}">삭제</button></div>`:''}</article>`).join('')
+    :`<p class="empty">${ME.admin?'아직 공지가 없습니다. 위에서 첫 공지를 써 보세요.':'아직 공지가 없습니다.'}</p>`}
+$('nt-list').addEventListener('click',async e=>{const ed=e.target.closest('[data-ne]'),dl=e.target.closest('[data-nd]');
+  if(ed){const n=NT.find(x=>x.id===ed.dataset.ne);NT_EDIT=n.id;$('nt-title').value=n.title;$('nt-body').value=n.body||'';$('nt-pin').checked=!!n.pinned;$('nt-ftitle').textContent='공지 수정';$('nt-submit').textContent='수정 저장';$('nt-cancel').hidden=false;$('nt-form-card').scrollIntoView({behavior:'smooth'})}
+  if(dl){const n=NT.find(x=>x.id===dl.dataset.nd);if(!confirm(`"${n.title}" 공지를 삭제할까요? 되돌릴 수 없습니다.`))return;try{await F.deleteDoc(F.doc(db,'notices',n.id))}catch(err){alert('삭제하지 못했습니다: '+(err.code||err.message))}}});
+
+/* ---------- 학생 ---------- */
+let MY=[],EDIT=null,fType='annual',fHalf='';
+const year0=new Date().getFullYear();
+function yearOpts(sel,list){const ys=[...new Set([year0,...list])].sort((a,b)=>b-a);sel.innerHTML=ys.map(y=>`<option value="${y}">${y}년</option>`).join('');}
+function setType(k){fType=k;$('f-type').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
+  const R={annual:['사유 (선택)','적지 않아도 됩니다.'],sick:['메모 (선택)','진단명 같은 건강 정보는 적지 마세요. 필요한 서류는 따로 제출하세요.'],official:['내용','학회명, 출장지, 예비군 훈련 등을 적어 주세요.'],personal:['사유 (필수)','개인 사유를 간단히 적어 주세요.']}[k];
+  $('f-reason-l').textContent=R[0];$('f-reason-h').textContent=R[1];$('f-reason').required=k==='personal';}
+function setHalf(v){if(v&&$('f-start').value!==$('f-end').value)v='';fHalf=v;$('f-half').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));calc()}
+function calc(){const a=$('f-start').value,b=$('f-end').value;if(b&&a&&b<a)$('f-end').value=a;const one=a&&a===($('f-end').value);
+  $('f-half').querySelectorAll('button[data-v=am],button[data-v=pm]').forEach(x=>x.disabled=!one);if(!one&&fHalf){fHalf='';$('f-half').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===''))}
+  const w=workdays(a,$('f-end').value);$('f-days').value=fHalf?0.5:(w||'');$('f-days-h').textContent=a&&!w?'고른 기간이 모두 주말·공휴일이에요. 실제로 쉬는 일수를 직접 적어 주세요.':'주말과 공휴일을 뺀 근무일로 자동 계산됩니다. 필요하면 고치세요.'}
+function resetForm(){EDIT=null;$('f').reset();setType('annual');fHalf='';const t=dstr(new Date(Date.now()+9*3600e3));$('f-start').value=t;$('f-end').value=t;setHalf('');
+  $('f-title').textContent='새 신청';$('f-submit').textContent='신청하기';$('f-cancel').hidden=true}
+function startStudent(){
+  $('st-hi').textContent=`${ME.name}님, 안녕하세요`;
+  $('f-type').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button type="button" data-v="${k}">${t}</button>`).join('');
+  $('f-type').onclick=e=>{const b=e.target.closest('button');if(b)setType(b.dataset.v)};
+  $('f-half').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setHalf(b.dataset.v)};
+  $('f-start').oninput=()=>{if(!$('f-end').value||$('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value;calc()};$('f-end').oninput=calc;
+  $('f-cancel').onclick=resetForm;resetForm();
+  $('f').onsubmit=async e=>{e.preventDefault();say($('f-msg'),'');
+    const d={type:fType,half:fHalf,start:$('f-start').value,end:$('f-end').value,days:+$('f-days').value,reason:$('f-reason').value.trim()};
+    if(!d.start||!d.end||d.end<d.start)return say($('f-msg'),'날짜를 확인해 주세요.');
+    if(!(d.days>=0.5&&d.days<=60))return say($('f-msg'),'일수는 0.5일에서 60일 사이로 적어 주세요.');
+    if(d.type==='personal'&&!d.reason)return say($('f-msg'),'개인사유는 사유를 적어 주세요.');
+    $('f-submit').disabled=true;
+    try{const now=Date.now();
+      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});say($('f-msg'),o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.',1)}
+      else{await F.addDoc(F.collection(db,'requests'),{...d,email:ME.email,uid:ME.uid,name:ME.name,status:'pending',note:'',decidedBy:'',createdAt:now,updatedAt:now});say($('f-msg'),'신청했습니다. 교수님 승인을 기다립니다.',1)}
+      resetForm();
+    }catch(err){say($('f-msg'),'저장하지 못했습니다. 다시 시도하거나 교수님께 알려 주세요. ('+(err.code||err.message)+')')}
+    $('f-submit').disabled=false};
+  $('st-year').onchange=drawMine;
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('email','==',ME.email)),s=>{MY=s.docs.map(d=>({id:d.id,...d.data()}));yearOpts($('st-year'),MY.map(r=>+r.start.slice(0,4)));drawMine()},e=>{$('st-table').innerHTML=`<tr><td class="empty">목록을 불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+}
+function drawMine(){const y=$('st-year').value||String(year0);
+  const L=MY.filter(r=>r.start.startsWith(y)).sort((a,b)=>b.start.localeCompare(a.start)||b.createdAt-a.createdAt);
+  const used=k=>L.filter(r=>r.status==='approved'&&r.type===k).reduce((s,r)=>s+r.days,0);
+  $('st-kpis').innerHTML=Object.entries(TYPES).map(([k,t])=>`<div class="kpi"><b>${used(k)}</b><span>${t} (승인, 일)</span></div>`).join('');
+  $('st-table').innerHTML=L.length?`<thead><tr><th>기간</th><th>종류</th><th class="n">일수</th><th>상태</th><th>사유·메모</th><th></th></tr></thead><tbody>`+L.map(r=>`<tr>
+    <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}</td><td data-l="일수" class="n">${r.days}</td><td data-l="상태">${badge(r.status)}</td>
+    <td data-l="사유">${esc(r.reason)}${r.note?`<div class="muted" style="font-size:13px">교수님: ${esc(r.note)}</div>`:''}</td>
+    <td>${r.status==='pending'||r.status==='approved'?`<div class="act"><button class="btn ghost sm" data-ed="${r.id}">변경</button><button class="btn ghost sm" data-cx="${r.id}">취소</button></div>`:''}</td></tr>`).join('')+'</tbody>':`<tr><td class="empty">${y}년 신청이 없습니다.</td></tr>`;
+}
+$('st-table').addEventListener('click',async e=>{const ed=e.target.closest('[data-ed]'),cx=e.target.closest('[data-cx]');
+  if(ed){const r=MY.find(x=>x.id===ed.dataset.ed);EDIT=r.id;setType(r.type);$('f-start').value=r.start;$('f-end').value=r.end;calc();setHalf(r.half||'');$('f-days').value=r.days;$('f-reason').value=r.reason||'';
+    $('f-title').textContent='신청 변경';$('f-submit').textContent=r.status==='approved'?'변경하고 다시 승인 요청':'변경 저장';$('f-cancel').hidden=false;$('f').scrollIntoView({behavior:'smooth',block:'center'})}
+  if(cx){const r=MY.find(x=>x.id===cx.dataset.cx);if(!confirm(`${fmtD(r.start,r.end,r.half)} ${TYPES[r.type]} 신청을 취소할까요?`))return;
+    try{await F.updateDoc(F.doc(db,'requests',r.id),{status:'cancelled',updatedAt:Date.now()})}catch(err){alert('취소하지 못했습니다: '+(err.code||err.message))}}});
+
+/* ---------- 관리자 ---------- */
+let ALL=[],MEM=[],aStatus='pending';
+function startAdmin(){
+  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['req','stat','mem'].forEach(k=>$('t-'+k).hidden=k!==b.dataset.tab)};
+  $('ad-status').innerHTML=[['pending','대기'],['approved','승인'],['rejected','반려'],['cancelled','취소'],['all','전체']].map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===aStatus}">${t}</button>`).join('');
+  $('ad-status').onclick=e=>{const b=e.target.closest('button');if(!b)return;aStatus=b.dataset.v;$('ad-status').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAdmin()};
+  const profOpts=all=>`<option value="">${all}</option>`+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t} 교수</option>`).join('');
+  $('ad-prof').innerHTML=profOpts('지도교수 전체');$('sa-prof').innerHTML=profOpts('지도교수 전체');$('m-prof').innerHTML=`<option value="">선택 안 함</option>`+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  ['ad-person','ad-prof','ad-month'].forEach(id=>$(id).oninput=drawAdmin);['sa-year','sa-prof'].forEach(id=>$(id).oninput=drawStats);
+  $('sa-csv').onclick=csvStats;
+  unsub.push(F.onSnapshot(F.collection(db,'requests'),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));yearOpts($('sa-year'),ALL.map(r=>+r.start.slice(0,4)));persons();drawAdmin();drawStats()},e=>{$('ad-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+  unsub.push(F.onSnapshot(F.collection(db,'members'),s=>{MEM=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'ko'));persons();drawMembers();drawAdmin();drawStats()}));
+  $('m-f').onsubmit=async e=>{e.preventDefault();const em=$('m-email').value.trim().toLowerCase(),nm=$('m-name').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say($('m-msg'),'이메일을 확인해 주세요.');
+    try{await F.setDoc(F.doc(db,'members',em),{name:nm,prof:$('m-prof').value,active:true,addedAt:Date.now(),addedBy:ME.email});say($('m-msg'),`${nm} (${em}) 계정을 승인했습니다.`,1);$('m-f').reset()}catch(err){say($('m-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
+}
+const profOf=email=>(MEM.find(m=>m.email===email)||{}).prof||'';
+function persons(){const cur=$('ad-person').value;const ps=[...new Map([...MEM.map(m=>[m.email,m.name]),...ALL.map(r=>[r.email,r.name])]).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+  $('ad-person').innerHTML='<option value="">전체 인원</option>'+ps.map(([e,n])=>`<option value="${esc(e)}">${esc(n)}</option>`).join('');$('ad-person').value=cur}
+function drawAdmin(){
+  const p=$('ad-person').value,pf=$('ad-prof').value,mo=$('ad-month').value;
+  const n=ALL.filter(r=>r.status==='pending').length;$('pend-n').textContent=n?`(${n})`:'';
+  const L=ALL.filter(r=>(aStatus==='all'||r.status===aStatus)&&(!p||r.email===p)&&(!pf||profOf(r.email)===pf)&&(!mo||(r.start.slice(0,7)<=mo&&r.end.slice(0,7)>=mo)))
+    .sort((a,b)=>aStatus==='pending'?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
+  $('ad-table').innerHTML=L.length?`<thead><tr><th>이름</th><th>기간</th><th>종류</th><th class="n">일수</th><th>사유</th><th>상태</th><th>처리</th></tr></thead><tbody>`+L.map(r=>`<tr>
+    <td data-l="이름"><b>${esc(r.name)}</b>${profOf(r.email)?`<div class="muted" style="font-size:12.5px">${PROFS[profOf(r.email)]} 교수</div>`:''}</td>
+    <td data-l="기간">${fmtD(r.start,r.end,r.half)}</td><td data-l="종류">${typeHTML(r.type)}</td><td data-l="일수" class="n">${r.days}</td>
+    <td data-l="사유">${esc(r.reason)}</td><td data-l="상태">${badge(r.status)}${r.note?`<div class="muted" style="font-size:12.5px">${esc(r.note)}</div>`:''}</td>
+    <td data-l="처리">${r.status==='pending'?`<div class="act"><button class="btn ok sm" data-ap="${r.id}">승인</button><button class="btn bad sm" data-rj="${r.id}">반려</button></div><div class="decide"><input data-nt="${r.id}" placeholder="메모 (선택)" maxlength="300"></div>`
+      :r.status==='approved'?`<button class="btn ghost sm" data-rj="${r.id}">승인 취소</button>`:r.status==='rejected'?`<button class="btn ghost sm" data-ap="${r.id}">승인으로 변경</button>`:''}</td></tr>`).join('')+'</tbody>'
+    :`<tr><td class="empty">${aStatus==='pending'?'처리할 신청이 없습니다.':'해당하는 신청이 없습니다.'}</td></tr>`;
+}
+$('ad-table').addEventListener('click',async e=>{const ap=e.target.closest('[data-ap]'),rj=e.target.closest('[data-rj]');const id=(ap||rj)?.dataset[ap?'ap':'rj'];if(!id)return;
+  const r=ALL.find(x=>x.id===id);let note=(document.querySelector(`[data-nt="${id}"]`)||{}).value||'';
+  if(rj&&!note){note=prompt(`${r.name} · ${fmtD(r.start,r.end,r.half)} 신청을 반려합니다. 학생에게 보일 메모를 적어 주세요 (생략 가능).`,'');if(note===null)return}
+  try{await F.updateDoc(F.doc(db,'requests',id),{status:ap?'approved':'rejected',note:note.trim(),decidedBy:ME.email,updatedAt:Date.now()})}catch(err){alert('처리하지 못했습니다: '+(err.code||err.message))}});
+function statRows(){const y=$('sa-year').value||String(year0),pf=$('sa-prof').value;
+  return ALL.filter(r=>r.status==='approved'&&r.start.startsWith(y)&&(!pf||profOf(r.email)===pf))}
+function drawStats(){
+  const L=statRows();const sum=(f)=>L.filter(f).reduce((s,r)=>s+r.days,0);
+  $('sa-kpis').innerHTML=Object.entries(TYPES).map(([k,t])=>`<div class="kpi"><b>${sum(r=>r.type===k)}</b><span>${t} (일)</span></div>`).join('');
+  const M=[...Array(12)].map((_,i)=>Object.fromEntries(Object.keys(TYPES).map(k=>[k,L.filter(r=>r.type===k&&+r.start.slice(5,7)===i+1).reduce((s,r)=>s+r.days,0)])));
+  const tot=M.map(m=>Object.values(m).reduce((a,b)=>a+b,0)),mx=Math.max(1,...tot);
+  $('sa-bars').innerHTML=`<div class="bars" style="margin-top:26px">${M.map((m,i)=>`<div class="col" title="${i+1}월 ${tot[i]}일">${tot[i]?`<em>${tot[i]}</em>`:''}${Object.keys(TYPES).map(k=>m[k]?`<span style="height:${m[k]/mx*100}%;background:${TCOL(k)}"></span>`:'').join('')}</div>`).join('')}</div>
+    <div class="bars lab">${M.map((_,i)=>`<span>${i+1}월</span>`).join('')}</div><div class="legend">${Object.keys(TYPES).map(k=>typeHTML(k)).join('')}</div>`;
+  const P=[...new Map(L.map(r=>[r.email,r.name])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+  $('sa-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th>${Object.values(TYPES).map(t=>`<th class="n">${t}</th>`).join('')}<th class="n">합계</th><th class="n">건수</th></tr></thead><tbody>`+P.map(([e,n])=>{const R=L.filter(r=>r.email===e);const s=k=>R.filter(r=>r.type===k).reduce((a,r)=>a+r.days,0);
+    return `<tr><td><b>${esc(n)}</b></td><td>${PROFS[profOf(e)]||''}</td>${Object.keys(TYPES).map(k=>`<td class="n">${s(k)||''}</td>`).join('')}<td class="n"><b>${R.reduce((a,r)=>a+r.days,0)}</b></td><td class="n">${R.length}</td></tr>`}).join('')+'</tbody>'
+    :`<tr><td class="empty">승인된 신청이 없습니다.</td></tr>`;
+}
+function csvStats(){const y=$('sa-year').value||String(year0);
+  const rows=[['이름','이메일','지도교수','종류','시작일','종료일','반차','일수','상태','사유','교수 메모','처리자']];
+  ALL.filter(r=>r.start.startsWith(y)).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.start.localeCompare(b.start))
+    .forEach(r=>rows.push([r.name,r.email,PROFS[profOf(r.email)]||'',TYPES[r.type],r.start,r.end,r.half==='am'?'오전':r.half==='pm'?'오후':'',r.days,STAT[r.status],r.reason||'',r.note||'',r.decidedBy||'']));
+  download(`HBNU-RF_휴가신청_${y}.csv`,rows)}
+function drawMembers(){
+  $('m-table').innerHTML=MEM.length?`<thead><tr><th>이름</th><th>이메일</th><th>지도교수</th><th>상태</th><th></th></tr></thead><tbody>`+MEM.map(m=>`<tr>
+    <td data-l="이름"><b>${esc(m.name)}</b></td><td data-l="이메일">${esc(m.email)}</td>
+    <td data-l="지도교수"><select data-pf="${esc(m.email)}" style="width:auto;min-height:34px;padding:4px 8px">${['',...Object.keys(PROFS)].map(k=>`<option value="${k}"${k===(m.prof||'')?' selected':''}>${k?PROFS[k]:'-'}</option>`).join('')}</select></td>
+    <td data-l="상태">${m.active?'<span class="b approved">사용 중</span>':'<span class="b cancelled">중지</span>'}</td>
+    <td><button class="btn ghost sm" data-tg="${esc(m.email)}">${m.active?'중지':'다시 사용'}</button></td></tr>`).join('')+'</tbody>'
+    :`<tr><td class="empty">아직 승인한 계정이 없습니다. 위에서 학생 이메일을 추가하세요.</td></tr>`;
+}
+$('m-table').addEventListener('click',async e=>{const b=e.target.closest('[data-tg]');if(!b)return;const m=MEM.find(x=>x.email===b.dataset.tg);
+  if(m.active&&!confirm(`${m.name} 계정을 중지할까요? 중지하면 신청하거나 자기 신청을 볼 수 없습니다.`))return;
+  try{await F.updateDoc(F.doc(db,'members',m.email),{active:!m.active})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
+$('m-table').addEventListener('change',async e=>{const s=e.target.closest('[data-pf]');if(!s)return;try{await F.updateDoc(F.doc(db,'members',s.dataset.pf),{prof:s.value})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
+</script>
+</body>
+</html>

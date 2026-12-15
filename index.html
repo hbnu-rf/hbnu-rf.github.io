@@ -78,11 +78,18 @@ html{scroll-padding-top:72px}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav a[aria-current]{color:#fff;font-weight:700}
 .nav a[aria-current]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:none}
+.mem-btn{flex:none;display:flex;align-items:center;gap:6px;color:#cfd8e3;text-decoration:none;font-size:14px;font-weight:600;padding:0 12px;min-height:40px;border-radius:99px;border:1px solid rgba(255,255,255,.18);margin-left:14px;margin-right:8px;transition:background .2s,color .2s}
+.mem-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mem-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+@media(max-width:1180px) and (min-width:761px){.mem-btn{padding:0 10px;margin-left:8px;margin-right:6px}.mem-btn span{display:none}}
+@media(max-width:1000px) and (min-width:761px){.nav a{padding-left:9px;padding-right:9px;font-size:14px}.join-btn{padding:0 14px;font-size:14px}}
+@media(max-width:820px) and (min-width:761px){.nav a[href="#home"]{display:none}}
+@media(max-width:880px) and (min-width:761px){.nav a{padding-left:6px;padding-right:6px;font-size:13px}.mem-btn{margin-left:4px;margin-right:4px}.join-btn{padding:0 11px;font-size:13px}}
 .join-btn{flex:none;text-decoration:none;font-weight:700;font-size:15px;color:#2b1f14;background:linear-gradient(135deg,var(--a3),var(--a1));padding:0 18px;min-height:40px;border-radius:99px;display:flex;align-items:center;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--a1) 80%,transparent);transition:transform .2s,box-shadow .2s}
 .join-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px color-mix(in srgb,var(--a1) 90%,transparent)}
 .join-btn[aria-current]{outline:2px solid #fff;outline-offset:2px}
 /* 휴대폰: 로고 줄 오른쪽에 Join Us, 아래에 메뉴 4칸 × 2줄 */
-@media(max-width:760px){.join-btn{order:1;margin-left:auto;font-size:14px;min-height:36px;padding:0 14px}
+@media(max-width:760px){.mem-btn{order:1;margin-left:auto;margin-right:6px;min-height:36px;padding:0 10px}.mem-btn span{display:none}.join-btn{order:1;margin-left:0;font-size:14px;min-height:36px;padding:0 14px}
 .nav{order:2;margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible}
 .nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:14px;white-space:nowrap}
 @media(max-width:370px){.nav a{font-size:13px}}
@@ -93,6 +100,7 @@ html{scroll-padding-top:72px}
   <nav class="nav" aria-label="주 메뉴">
     <a href="#home">Home</a><a href="#people">People</a><a href="#research">Research</a><a href="#chips">Chips</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a>
   </nav>
+  <a class="mem-btn" href="members.html" title="구성원 전용 페이지 (로그인)" aria-label="구성원 전용 페이지"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Members</span></a>
   <a class="join-btn" href="#contact">Join Us</a>
 </div></header>
 
@@ -577,7 +585,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 .agencies li:hover{transform:translateY(-2px);border-color:var(--c4)}
 </style>
 <footer><div class="wrap">
-  <div><b>HBNU-RF Group</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>© 2026 HBNU-RF Group<br><a href="leave.html" style="opacity:.7;font-size:13px">구성원 전용 · 휴가·병가 신청</a></div>
+  <div><b>HBNU-RF Group</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>© 2026 HBNU-RF Group<br><a href="members.html" style="opacity:.7;font-size:13px">구성원 전용 페이지</a></div>
   <nav aria-label="바닥 메뉴"><a href="#people">People</a><a href="#research">Research</a><a href="#chips">Chips</a><a href="#publications">Publications</a><a href="#projects">Projects</a><a href="#news">News</a><a href="#contact">Join Us</a></nav>
 </div></footer>
 
