@@ -69,7 +69,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .bars .col{display:flex;flex-direction:column-reverse;height:100%;position:relative}
 .bars .col span{display:block;width:100%}
 .bars .col em{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:var(--ink2)}
-.bars .lab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--ink2);margin-top:6px}
+.bars.lab{height:auto;align-items:start}.bars .lab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--ink2);margin-top:6px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin-top:10px}
 .act{display:flex;flex-wrap:wrap;gap:6px}
 .decide{display:flex;gap:6px;margin-top:6px}.decide input{min-height:34px;padding:4px 10px;font-size:13.5px}
@@ -84,6 +84,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
 .tag.new{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .kakao{background:#fee500;color:#191600;border-radius:14px;padding:16px 18px;margin-top:16px;font-size:14.5px}
+/* 활동 기록 */
+.lg-it{display:grid;grid-template-columns:minmax(0,1.3fr) 92px minmax(0,2fr) 36px;gap:8px;align-items:center;margin-top:8px}
+.lg-it input,.lg-it select{min-height:38px;padding:6px 10px}
+.lg-it .x{border:1px solid var(--line);background:none;color:var(--ink2);border-radius:10px;height:38px;cursor:pointer;font-size:18px}
+.chip{font:inherit;font-size:13.5px;border:1px dashed var(--line);background:var(--bg);color:inherit;border-radius:99px;padding:5px 12px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.miss button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:10px;padding:5px 10px;min-height:34px;cursor:pointer}
+.miss button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}
+.cal .hd{font-size:12px;color:var(--ink2);text-align:center}
+.cal .d{min-height:62px;border-radius:10px;border:1px solid var(--line);padding:5px 7px;font-size:12px;position:relative;background:var(--card);cursor:default}
+.cal .d.click{cursor:pointer}.cal .d.click:hover{outline:2px solid var(--acc)}
+.cal .d b{font-weight:600;color:var(--ink2)}.cal .d.we b{color:var(--bad);opacity:.75}
+.cal .d .hr{display:block;font:700 15px 'Space Grotesk',sans-serif;margin-top:2px;color:var(--ink)}
+.cal .d .lv{display:block;font-size:11px;font-weight:700;margin-top:2px}
+.cal .d.sel{outline:2px solid var(--ink)}
+.cal .e{border:0;background:none}
+.hb{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px;margin-top:7px}
+.hb .tr{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.hb .tr span{display:block;height:100%;border-radius:99px}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.ic{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;background:var(--soft);border-radius:99px;padding:1px 8px;margin:1px 3px 1px 0;white-space:nowrap}
+.ic i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.clk{cursor:pointer}.clk:hover td{background:var(--soft)}
+@media(max-width:700px){.lg-it{grid-template-columns:minmax(0,1fr) 80px 36px}.lg-it .t{grid-column:1/3}.cal .d{min-height:50px;padding:4px}.cal .d .hr{font-size:13px}.hb{grid-template-columns:84px minmax(0,1fr) 70px}}
 [hidden]{display:none!important}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header .who .em{display:none}
  table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}table.resp td{display:flex;gap:10px;border:0;padding:3px 0}table.resp td::before{content:attr(data-l);min-width:64px;color:var(--ink2);font-size:13px}table.resp td.n{text-align:left}table.resp td:empty{display:none}}
@@ -125,6 +149,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <nav class="ptabs" id="ptabs" hidden role="tablist" aria-label="구성원 메뉴">
     <a href="#notice" role="tab" data-pt="notice">공지</a>
     <a href="#leave" role="tab" data-pt="leave">휴가·병가</a>
+    <a href="#log" role="tab" data-pt="log">기록</a>
   </nav>
 
   <!-- 공지 -->
@@ -140,6 +165,54 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       </form>
     </div>
     <div id="nt-list"></div>
+  </section>
+
+  <!-- 활동 기록 -->
+  <section id="v-log" hidden>
+    <div id="lg-stu" hidden>
+      <h1>내 기록</h1>
+      <p class="muted">출근·퇴근과 그날 한 일을 남깁니다. 못 적은 날은 ‘기록 안 한 날’에서 몰아서 채울 수 있어요. 기록은 본인과 교수님만 봅니다.</p>
+      <div class="card">
+        <div class="row"><button class="btn ghost sm" type="button" id="lg-prev" aria-label="이전 날">◀</button><input type="date" id="lg-date" style="width:auto" aria-label="날짜"><button class="btn ghost sm" type="button" id="lg-next" aria-label="다음 날">▶</button>
+          <span id="lg-day" class="muted" style="font-size:14px"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="lg-today">오늘로</button></div>
+        <div class="grid" style="margin-top:14px">
+          <label>출근<div class="row" style="flex-wrap:nowrap"><input type="time" id="lg-in"><button class="btn sm" type="button" id="lg-in-now" style="white-space:nowrap">지금 출근</button></div></label>
+          <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="lg-out"><button class="btn sm" type="button" id="lg-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
+        </div>
+        <div style="margin-top:16px"><div style="font-size:14px;font-weight:600">한 일 <span class="muted" style="font-weight:400;font-size:13px">· 항목을 누르면 줄이 생겨요. 시간은 0.5시간 단위예요.</span></div>
+          <div class="row" id="lg-chips" style="margin-top:8px;gap:6px"></div>
+          <div id="lg-items"></div></div>
+        <label style="margin-top:14px">메모<textarea id="lg-memo" maxlength="500" placeholder="측정 결과, 내일 할 일 등 (선택)"></textarea></label>
+        <div class="row" style="margin-top:14px"><span id="lg-sum" class="muted" style="font-size:14px"></span><span class="sp"></span>
+          <button class="btn ghost" type="button" id="lg-copy">최근 기록 불러오기</button><button class="btn ghost" type="button" id="lg-del" hidden>이 날 기록 삭제</button><button class="btn" type="button" id="lg-save">저장</button></div>
+        <p class="msg" id="lg-msg" hidden></p>
+      </div>
+      <div class="card">
+        <h2>기록 안 한 날 <span class="muted" style="font-size:14px;font-weight:400">· 최근 30일 근무일, 휴가·병가 날은 빼고</span></h2>
+        <div class="row miss" id="lg-miss" style="gap:6px"></div>
+        <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13.5px" id="lg-miss-h">날짜를 누르면 위에서 그날을 적을 수 있어요. 같은 내용을 여러 날에 넣으려면 ‘여러 날 선택’을 켜세요.</span><span class="sp"></span>
+          <button class="btn ghost sm" type="button" id="lg-multi" aria-pressed="false">여러 날 선택</button><button class="btn sm" type="button" id="lg-bulk" hidden disabled>위 내용으로 저장</button></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">내 통계</h2><span class="sp"></span><input type="month" id="lg-month" style="width:auto" aria-label="월"></div>
+        <div id="lg-stat"></div>
+      </div>
+      <div class="card">
+        <h2>내 활동 항목</h2>
+        <p class="muted" style="font-size:14px;margin-bottom:10px">기본 항목 외에 자주 하는 일을 추가할 수 있어요 (예: 테이프아웃, PCB 제작, 논문 작성).</p>
+        <div class="row" id="lg-cats" style="gap:6px"></div>
+        <form id="lg-cat-f" class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="lg-cat-in" maxlength="20" placeholder="새 항목 이름" style="max-width:260px"><button class="btn sm" type="submit">추가</button></form>
+        <p class="msg" id="lg-cat-msg" hidden></p>
+      </div>
+    </div>
+    <div id="lg-adm" hidden>
+      <h1>활동 기록</h1>
+      <p class="muted">학생들이 남긴 출퇴근·활동 기록입니다. 이름을 누르면 그 학생의 달력과 일별 기록을 봅니다.</p>
+      <div class="card"><div class="row"><h2 style="margin:0">오늘</h2><span class="muted" id="la-tday" style="font-size:14px"></span></div><div class="tw" style="margin-top:10px"><table class="resp" id="la-today"></table></div><p class="muted" id="la-none" style="font-size:13.5px;margin-top:10px"></p></div>
+      <div class="card"><div class="row"><h2 style="margin:0">월별 현황</h2><span class="sp"></span><select id="la-prof" style="width:auto" aria-label="지도교수"></select><input type="month" id="la-month" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="la-csv">CSV 받기</button></div>
+        <div class="tw" style="margin-top:12px"><table id="la-table"></table></div></div>
+      <div class="card" id="la-person" hidden><div class="row"><h2 style="margin:0" id="la-pname"></h2><span class="sp"></span><input type="month" id="la-pmonth" style="width:auto" aria-label="월"><button class="btn ghost sm" type="button" id="la-close">닫기</button></div><div id="la-pstat"></div></div>
+    </div>
   </section>
 
   <!-- 학생 -->
@@ -262,8 +335,8 @@ const V='12.19.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LEAVE_VIEW=null;
-const show=v=>{['setup','login','denied','student','admin','notice'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice'].includes(v)};
-function portal(){const t=location.hash==='#leave'?'leave':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:'notice')}
+const show=v=>{['setup','login','denied','student','admin','notice','log'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log'].includes(v)};
+function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
 addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
 const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
 const TCOL=k=>`var(--t-${k})`;
@@ -309,12 +382,12 @@ A.onAuthStateChanged(auth,async u=>{
   let admin=ADMIN_EMAILS.includes(email);
   let adoc=null;try{const d=await F.getDoc(F.doc(db,'admins',email));if(d.exists()){adoc=d.data();admin=true}}catch(e){}
   const ANAME={'g.jeong2532@gmail.com':'정광현 교수'};
-  if(admin){ME={email,name:(adoc&&adoc.name)||ANAME[email]||u.displayName||email,admin:true};startAdmin();startNotices();LEAVE_VIEW='admin';portal();return}
+  if(admin){ME={email,name:(adoc&&adoc.name)||ANAME[email]||u.displayName||email,admin:true};startAdmin();startNotices();startLog();LEAVE_VIEW='admin';portal();return}
   let m=null;try{const s=await F.getDoc(F.doc(db,'members',email));m=s.exists()?s.data():null}catch(e){}
   if(!m||!m.active){$('den-email').textContent=email;
     $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
     show('denied');return}
-  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',admin:false};startStudent();startNotices();LEAVE_VIEW='student';portal();
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',admin:false};startStudent();startNotices();startLog();LEAVE_VIEW='student';portal();
 });
 
 
@@ -400,7 +473,7 @@ function startStudent(){
   $('st-year').onchange=drawMine;
   watchSettings(()=>{drawMine();quotaHint()});
   unsub.push(F.onSnapshot(F.doc(db,'members',ME.email),d=>{ME.m=d.exists()?d.data():{};drawMine();quotaHint()},()=>{}));
-  unsub.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('email','==',ME.email)),s=>{MY=s.docs.map(d=>({id:d.id,...d.data()}));yearOpts($('st-year'),MY.map(r=>+r.start.slice(0,4)));drawMine()},e=>{$('st-table').innerHTML=`<tr><td class="empty">목록을 불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('email','==',ME.email)),s=>{MY=s.docs.map(d=>({id:d.id,...d.data()}));logRedraw();yearOpts($('st-year'),MY.map(r=>+r.start.slice(0,4)));drawMine()},e=>{$('st-table').innerHTML=`<tr><td class="empty">목록을 불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
 }
 function drawMine(){const y=$('st-year').value||String(year0);
   const L=MY.filter(r=>r.start.startsWith(y)).sort((a,b)=>b.start.localeCompare(a.start)||b.createdAt-a.createdAt);
@@ -439,8 +512,8 @@ function startAdmin(){
   $('s-f').onsubmit=async e=>{e.preventDefault();const v={annual:+$('s-annual').value,sick:+$('s-sick').value,sickDoc:+$('s-doc').value};
     if([v.annual,v.sick,v.sickDoc].some(x=>!(x>=0&&x<=365)||x*2!==Math.round(x*2)))return say($('s-msg'),'0~365 사이, 반차(0.5) 단위로 적어 주세요.');
     try{await F.setDoc(F.doc(db,'settings','leave'),{...v,updatedAt:Date.now(),updatedBy:ME.email});say($('s-msg'),'기본 한도를 저장했습니다.',1)}catch(err){say($('s-msg'),'저장하지 못했습니다: '+(err.code||err.message))}};
-  unsub.push(F.onSnapshot(F.collection(db,'requests'),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));yearOpts($('sa-year'),ALL.map(r=>+r.start.slice(0,4)));persons();drawAdmin();drawStats()},e=>{$('ad-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
-  unsub.push(F.onSnapshot(F.collection(db,'members'),s=>{MEM=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'ko'));persons();drawMembers();drawAdmin();drawStats()}));
+  unsub.push(F.onSnapshot(F.collection(db,'requests'),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));logRedraw();yearOpts($('sa-year'),ALL.map(r=>+r.start.slice(0,4)));persons();drawAdmin();drawStats()},e=>{$('ad-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+  unsub.push(F.onSnapshot(F.collection(db,'members'),s=>{MEM=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'ko'));logRedraw();persons();drawMembers();drawAdmin();drawStats()}));
   $('m-f').onsubmit=async e=>{e.preventDefault();const em=$('m-email').value.trim().toLowerCase(),nm=$('m-name').value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say($('m-msg'),'이메일을 확인해 주세요.');
     try{await F.setDoc(F.doc(db,'members',em),{name:nm,prof:$('m-prof').value,active:true,addedAt:Date.now(),addedBy:ME.email});say($('m-msg'),`${nm} (${em}) 계정을 승인했습니다.`,1);$('m-f').reset()}catch(err){say($('m-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
@@ -519,6 +592,179 @@ $('m-table').addEventListener('change',async e=>{const q=e.target.closest('[data
   if(q){const v=q.value.trim();if(v!==''&&(!(+v>=0&&+v<=365)||(+v)*2!==Math.round(+v*2))){alert('0~365 사이, 반차(0.5) 단위로 적어 주세요.');return}
     try{await F.updateDoc(F.doc(db,'members',q.dataset.em),{[q.dataset.q]:v===''?F.deleteField():+v})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}return}
   const s=e.target.closest('[data-pf]');if(!s)return;try{await F.updateDoc(F.doc(db,'members',s.dataset.pf),{prof:s.value})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}});
+
+/* ---------- 활동 기록 ---------- */
+const CATS={research:'연구',design:'설계',measure:'측정',trip:'출장·학회',class:'수업·조교',meeting:'회의·세미나'};
+const CCOL={research:'#3b82c4',design:'#8b5cc0',measure:'#1f8a5b',trip:'#c97a3d',class:'#c9a227',meeting:'#6b7a8c'};
+const XCOL=['#0e9aa7','#d64f8a','#6b8e23','#9a6b4a','#5b6ee1','#c2453a'];
+const CHINT={research:'주제 (선택)',design:'회로·칩 이름',measure:'장비·칩 (예: VNA, PA v2)',trip:'장소·행사 이름',class:'과목',meeting:'회의 이름'};
+const catName=c=>CATS[c]||(c.startsWith('x:')?c.slice(2):c);
+const catCol=c=>CCOL[c]||XCOL[[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%XCOL.length];
+const icHTML=(c,h)=>`<span class="ic"><i style="background:${catCol(c)}"></i>${esc(catName(c))}${h!=null?` ${fmtH(h)}`:''}</span>`;
+const p2=n=>String(n).padStart(2,'0');
+const todayS=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+const nowHM=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const addDay=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return dstr(d)};
+const DOW='일월화수목금토';
+const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
+const isWork=s=>{const w=dow(s);return w>0&&w<6&&!HOLI.has(s)};
+const mins=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):null;
+const hm=m=>m==null||isNaN(m)?'–':`${p2(Math.floor(m/60))}:${p2(Math.round(m%60))}`;
+const fmtH=h=>{const r=Math.round(h*10)/10;return (Number.isInteger(r)?r:r.toFixed(1))+'h'};
+const span=l=>{const a=mins(l.in),b=mins(l.out);if(a==null||b==null)return 0;return ((b-a+1440)%1440)/60};
+const itemsH=l=>(l.items||[]).reduce((a,i)=>a+(+i.h||0),0);
+const dayH=l=>itemsH(l)||span(l);
+// 승인된 휴가가 걸친 날 → {date:{type,half}}
+function leaveMap(reqs){const m={};reqs.filter(r=>r.status==='approved').forEach(r=>{for(let d=r.start;d<=r.end;d=addDay(d,1))m[d]={type:r.type,half:r.half||''}});return m}
+
+let LG_ON=false,MYLOG=[],MYCATS=[],LGF={date:'',dirty:false},MULTI=false,MSEL=new Set();
+let LA_MONTH=[],LA_TODAY=[],LA_PERSON=null,LA_PLOG=[],laUnsub=null,laPUnsub=null;
+function logRedraw(){if(!LG_ON)return;if(ME.admin){drawLA();if(LA_PERSON)drawLAP()}else{drawMiss();drawLgStat()}}
+function startLog(){LG_ON=true;
+  $('lg-stu').hidden=ME.admin;$('lg-adm').hidden=!ME.admin;
+  ME.admin?startLogAdmin():startLogStudent()}
+
+/* 통계 블록 (학생 본인, 관리자 학생 상세 공용) */
+function statHTML(logs,reqs,month,clickable){
+  const y=month.slice(0,4),L=logs.filter(l=>l.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date)),LV=leaveMap(reqs);
+  const tot=L.reduce((a,l)=>a+dayH(l),0),days=L.filter(l=>dayH(l)>0||l.in).length;
+  const ins=L.map(l=>mins(l.in)).filter(x=>x!=null),outs=L.map(l=>mins(l.out)).filter(x=>x!=null),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const last=new Date(Date.UTC(+y,+month.slice(5),0)).getUTCDate(),wd=[...Array(last)].map((_,i)=>`${month}-${p2(i+1)}`).filter(d=>isWork(d)&&d<=todayS()).length;
+  const measureDays=L.filter(l=>(l.items||[]).some(i=>i.c==='measure')).length;
+  let h=`<div class="kpis" style="margin-top:14px"><div class="kpi"><b>${days}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${wd}일</small></b><span>기록한 날 / 지난 근무일</span></div>
+    <div class="kpi"><b>${fmtH(tot)}</b><span>총 시간 · 하루 평균 ${days?fmtH(tot/days):'–'}</span></div>
+    <div class="kpi"><b>${hm(avg(ins))}</b><span>평균 출근 · 퇴근 ${hm(avg(outs))}</span></div>
+    <div class="kpi"><b>${measureDays}일</b><span>측정한 날</span></div></div>`;
+  // 달력
+  const first=dow(`${month}-01`),by=Object.fromEntries(L.map(l=>[l.date,l])),mx=Math.max(8,...L.map(dayH));
+  h+=`<div class="cal">${[...DOW].map(d=>`<div class="hd">${d}</div>`).join('')}${'<div class="d e"></div>'.repeat(first)}`;
+  for(let i=1;i<=last;i++){const d=`${month}-${p2(i)}`,l=by[d],hh=l?dayH(l):0,lv=LV[d],we=!isWork(d);
+    const bg=hh?`background:color-mix(in srgb,var(--acc) ${Math.round(12+hh/mx*58)}%,var(--card))`:'';
+    h+=`<div class="d${we?' we':''}${clickable&&d<=todayS()?' click':''}${clickable&&d===LGF.date?' sel':''}" data-cd="${d}" style="${bg}" title="${d}${l?' · '+fmtH(hh):''}${lv?' · '+TYPES[lv.type]:''}"><b>${i}</b>${hh?`<span class="hr">${fmtH(hh)}</span>`:''}${lv?`<span class="lv" style="color:${TCOL(lv.type)}">${TYPES[lv.type].split('·')[0]}${lv.half?' ½':''}</span>`:''}</div>`}
+  h+='</div>';
+  // 항목별
+  const C={};L.forEach(l=>(l.items||[]).forEach(i=>C[i.c]=(C[i.c]||0)+(+i.h||0)));const CE=Object.entries(C).sort((a,b)=>b[1]-a[1]),cs=CE.reduce((a,b)=>a+b[1],0),cm=Math.max(1,...CE.map(x=>x[1]));
+  h+=`<h3 style="font-size:15px;margin:22px 0 4px">항목별 시간</h3>`+(CE.length?CE.map(([c,v])=>`<div class="hb"><span>${esc(catName(c))}</span><span class="tr"><span style="width:${v/cm*100}%;background:${catCol(c)}"></span></span><span class="v">${fmtH(v)} · ${Math.round(v/cs*100)}%</span></div>`).join(''):`<p class="muted" style="font-size:14px">이 달에 적은 활동이 없습니다.</p>`);
+  // 연간 막대
+  const Y=logs.filter(l=>l.date.startsWith(y)),keys=[...new Set(Y.flatMap(l=>(l.items||[]).map(i=>i.c)))];
+  const M=[...Array(12)].map((_,m)=>{const o={};Y.filter(l=>+l.date.slice(5,7)===m+1).forEach(l=>(l.items||[]).forEach(i=>o[i.c]=(o[i.c]||0)+(+i.h||0)));return o});
+  const MT=M.map(o=>Object.values(o).reduce((a,b)=>a+b,0)),MM=Math.max(1,...MT);
+  h+=`<h3 style="font-size:15px;margin:24px 0 0">${y}년 월별 시간</h3><div class="bars" style="margin-top:26px;height:140px">${M.map((o,i)=>`<div class="col" title="${i+1}월 ${fmtH(MT[i])}">${MT[i]?`<em>${Math.round(MT[i])}</em>`:''}${keys.map(k=>o[k]?`<span style="height:${o[k]/MM*100}%;background:${catCol(k)}"></span>`:'').join('')}</div>`).join('')}</div><div class="bars lab">${M.map((_,i)=>`<span>${i+1}월</span>`).join('')}</div>`
+    +(keys.length?`<div class="legend">${keys.map(k=>icHTML(k)).join('')}</div>`:'');
+  // 일별 목록
+  h+=`<h3 style="font-size:15px;margin:24px 0 4px">일별 기록</h3>`+(L.length?`<div class="tw"><table class="resp"><thead><tr><th>날짜</th><th>출근</th><th>퇴근</th><th class="n">시간</th><th>한 일</th><th>메모</th></tr></thead><tbody>`
+    +[...L].reverse().map(l=>`<tr${clickable?` class="clk" data-cd="${l.date}"`:''}><td data-l="날짜">${l.date.slice(5).replace('-','.')} (${DOW[dow(l.date)]})</td><td data-l="출근">${l.in||'–'}</td><td data-l="퇴근">${l.out||'–'}</td><td data-l="시간" class="n">${fmtH(dayH(l))}</td>
+      <td data-l="한 일">${(l.items||[]).map(i=>icHTML(i.c,+i.h)+(i.t?`<span class="muted" style="font-size:12.5px">${esc(i.t)}</span> `:'')).join('')}</td><td data-l="메모" style="max-width:260px;white-space:pre-wrap;font-size:13.5px">${esc(l.memo||'')}</td></tr>`).join('')+'</tbody></table></div>'
+    :`<p class="muted" style="font-size:14px">이 달 기록이 없습니다.</p>`);
+  return h}
+
+/* ----- 학생 ----- */
+function startLogStudent(){
+  const t=todayS();$('lg-month').value=t.slice(0,7);
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','==',ME.email)),s=>{MYLOG=s.docs.map(d=>({id:d.id,...d.data()}));if(!LGF.dirty)loadDay(LGF.date||t);else drawSum();drawMiss();drawLgStat()},e=>{$('lg-stat').innerHTML=`<p class="empty">기록을 불러오지 못했습니다 (${esc(e.code)})</p>`}));
+  unsub.push(F.onSnapshot(F.doc(db,'prefs',ME.email),d=>{MYCATS=d.exists()?(d.data().cats||[]):[];drawChips();drawCats()},()=>{}));
+  const go=d=>{if(LGF.dirty&&!confirm('저장하지 않은 내용이 있어요. 다른 날로 옮길까요?'))return;loadDay(d)};
+  $('lg-date').onchange=()=>$('lg-date').value&&go($('lg-date').value);
+  $('lg-prev').onclick=()=>go(addDay(LGF.date,-1));$('lg-next').onclick=()=>go(addDay(LGF.date,1));$('lg-today').onclick=()=>go(todayS());
+  ['lg-in','lg-out','lg-memo'].forEach(id=>$(id).oninput=()=>{LGF.dirty=true;drawSum()});
+  $('lg-items').oninput=()=>{LGF.dirty=true;drawSum()};
+  $('lg-items').onclick=e=>{const x=e.target.closest('.x');if(x){x.closest('.lg-it').remove();LGF.dirty=true;drawSum()}};
+  $('lg-chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;addRow({c:b.dataset.c,h:'',t:''},true);LGF.dirty=true;drawSum()};
+  $('lg-in-now').onclick=()=>stamp('in');$('lg-out-now').onclick=()=>stamp('out');
+  $('lg-save').onclick=()=>saveDay();
+  $('lg-del').onclick=async()=>{if(!confirm(`${LGF.date} 기록을 삭제할까요?`))return;try{await F.deleteDoc(F.doc(db,'logs',`${ME.email}__${LGF.date}`));LGF.dirty=false;loadDay(LGF.date);say($('lg-msg'),'삭제했습니다.',1)}catch(err){say($('lg-msg'),'삭제하지 못했습니다: '+(err.code||err.message))}};
+  $('lg-copy').onclick=()=>{const p=[...MYLOG].filter(l=>l.date<LGF.date&&(l.items||[]).length).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if(!p)return say($('lg-msg'),'불러올 이전 기록이 없어요.');$('lg-items').innerHTML='';p.items.forEach(i=>addRow(i));if(!$('lg-in').value)$('lg-in').value=p.in||'';if(!$('lg-out').value)$('lg-out').value=p.out||'';LGF.dirty=true;drawSum();say($('lg-msg'),`${p.date} 기록을 불러왔어요. 고친 뒤 저장하세요.`,1)};
+  $('lg-month').onchange=drawLgStat;
+  $('lg-stat').onclick=e=>{const c=e.target.closest('[data-cd]');if(c&&c.dataset.cd<=todayS()){go(c.dataset.cd);$('lg-date').scrollIntoView({behavior:'smooth',block:'center'})}};
+  $('lg-multi').onclick=()=>{MULTI=!MULTI;MSEL.clear();$('lg-multi').setAttribute('aria-pressed',MULTI);$('lg-multi').textContent=MULTI?'선택 끝내기':'여러 날 선택';$('lg-bulk').hidden=!MULTI;drawMiss()};
+  $('lg-miss').onclick=e=>{const b=e.target.closest('[data-md]');if(!b)return;const d=b.dataset.md;
+    if(MULTI){MSEL.has(d)?MSEL.delete(d):MSEL.add(d);drawMiss()}else{go(d);$('lg-date').scrollIntoView({behavior:'smooth',block:'center'})}};
+  $('lg-bulk').onclick=bulkSave;
+  $('lg-cat-f').onsubmit=async e=>{e.preventDefault();const v=$('lg-cat-in').value.trim();if(!v)return;
+    if(Object.values(CATS).includes(v)||MYCATS.includes(v))return say($('lg-cat-msg'),'이미 있는 항목이에요.');if(MYCATS.length>=20)return say($('lg-cat-msg'),'항목은 20개까지 만들 수 있어요.');
+    try{await F.setDoc(F.doc(db,'prefs',ME.email),{cats:[...MYCATS,v],updatedAt:Date.now()});$('lg-cat-in').value='';say($('lg-cat-msg'),'')}catch(err){say($('lg-cat-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
+  $('lg-cats').onclick=async e=>{const b=e.target.closest('[data-rc]');if(!b)return;if(!confirm(`‘${b.dataset.rc}’ 항목을 목록에서 뺄까요? 이미 적은 기록은 그대로 남아요.`))return;
+    try{await F.setDoc(F.doc(db,'prefs',ME.email),{cats:MYCATS.filter(c=>c!==b.dataset.rc),updatedAt:Date.now()})}catch(err){alert('바꾸지 못했습니다: '+(err.code||err.message))}};
+  drawChips();loadDay(t)}
+const allCats=()=>[...Object.keys(CATS),...MYCATS.map(c=>'x:'+c)];
+function drawChips(){$('lg-chips').innerHTML=allCats().map(c=>`<button type="button" class="chip" data-c="${esc(c)}"><i style="background:${catCol(c)}"></i>+ ${esc(catName(c))}</button>`).join('')}
+function drawCats(){$('lg-cats').innerHTML=Object.keys(CATS).map(c=>`<span class="ic" style="font-size:13.5px;padding:4px 12px"><i style="background:${catCol(c)}"></i>${CATS[c]}</span>`).join('')
+  +MYCATS.map(c=>`<span class="ic" style="font-size:13.5px;padding:4px 6px 4px 12px"><i style="background:${catCol('x:'+c)}"></i>${esc(c)}<button type="button" data-rc="${esc(c)}" aria-label="${esc(c)} 빼기" style="border:0;background:none;color:var(--ink2);cursor:pointer;font-size:15px;padding:0 4px">×</button></span>`).join('')}
+function addRow(i,focus){const opts=[...new Set([...allCats(),i.c])].map(c=>`<option value="${esc(c)}"${c===i.c?' selected':''}>${esc(catName(c))}</option>`).join('');
+  const r=document.createElement('div');r.className='lg-it';
+  r.innerHTML=`<select class="c" aria-label="항목">${opts}</select><input class="h" type="number" min="0.5" max="24" step="0.5" placeholder="시간" aria-label="시간" value="${i.h??''}"><input class="t" maxlength="100" placeholder="${esc(CHINT[i.c]||'내용 (선택)')}" aria-label="내용" value="${esc(i.t||'')}"><button type="button" class="x" aria-label="줄 삭제">×</button>`;
+  r.querySelector('.c').onchange=e=>{r.querySelector('.t').placeholder=CHINT[e.target.value]||'내용 (선택)'};
+  $('lg-items').appendChild(r);if(focus)r.querySelector('.h').focus()}
+const readItems=()=>[...$('lg-items').querySelectorAll('.lg-it')].map(r=>({c:r.querySelector('.c').value,h:+r.querySelector('.h').value||0,t:r.querySelector('.t').value.trim()}));
+function loadDay(d){LGF={date:d,dirty:false};const l=MYLOG.find(x=>x.date===d);
+  $('lg-date').value=d;$('lg-date').max=todayS();$('lg-next').disabled=d>=todayS();
+  const lv=leaveMap(MY)[d];$('lg-day').textContent=`${DOW[dow(d)]}요일${d===todayS()?' · 오늘':''}${HOLI.has(d)?' · 공휴일':''}${lv?' · '+TYPES[lv.type]+(lv.half?' 반차':'')+' 승인됨':''}`;
+  $('lg-in').value=l?.in||'';$('lg-out').value=l?.out||'';$('lg-memo').value=l?.memo||'';$('lg-items').innerHTML='';(l?.items||[]).forEach(i=>addRow(i));
+  $('lg-del').hidden=!l;$('lg-in-now').hidden=$('lg-out-now').hidden=d!==todayS();say($('lg-msg'),'');drawSum();
+  const m=$('lg-month');if(m.value!==d.slice(0,7))m.value=d.slice(0,7);drawLgStat()}
+function drawSum(){const it=readItems(),s=it.reduce((a,i)=>a+i.h,0),sp=span({in:$('lg-in').value,out:$('lg-out').value});
+  $('lg-sum').textContent=`활동 ${fmtH(s)}${sp?` · 출근~퇴근 ${fmtH(sp)}`:''}${LGF.dirty?' · 저장 안 됨':''}`}
+function formDoc(date){const it=readItems().filter(i=>i.c);
+  return {email:ME.email,uid:ME.uid,name:ME.name,date,in:$('lg-in').value||'',out:$('lg-out').value||'',items:it,memo:$('lg-memo').value.trim(),updatedAt:Date.now()}}
+function checkDoc(d){if(d.items.some(i=>!(i.h>=0.5&&i.h<=24&&i.h*2===Math.round(i.h*2))))return '활동 시간은 0.5~24시간, 0.5 단위로 적어 주세요.';
+  if(d.items.reduce((a,i)=>a+i.h,0)>24)return '하루 활동 시간이 24시간을 넘어요.';if(d.items.length>12)return '한 날에 12줄까지 적을 수 있어요.';
+  if(!d.in&&!d.out&&!d.items.length&&!d.memo)return '출근·퇴근 시간이나 한 일을 하나 이상 적어 주세요.';return ''}
+async function putDoc(d){const ex=MYLOG.find(x=>x.date===d.date);await F.setDoc(F.doc(db,'logs',`${ME.email}__${d.date}`),{...d,createdAt:ex?.createdAt||Date.now()})}
+async function saveDay(){const d=formDoc(LGF.date),bad=checkDoc(d);if(bad)return say($('lg-msg'),bad);if(d.date>todayS())return say($('lg-msg'),'앞으로의 날짜는 적을 수 없어요.');
+  $('lg-save').disabled=true;try{await putDoc(d);LGF.dirty=false;say($('lg-msg'),`${d.date} 기록을 저장했습니다.`,1);drawSum()}catch(err){say($('lg-msg'),'저장하지 못했습니다: '+(err.code||err.message))}$('lg-save').disabled=false}
+async function stamp(k){const t=nowHM();$('lg-'+k).value=t;LGF.dirty=true;const d=formDoc(LGF.date);
+  try{await putDoc(d);LGF.dirty=false;say($('lg-msg'),`${k==='in'?'출근':'퇴근'} ${t} 기록했습니다.${k==='out'&&!d.items.length?' 오늘 한 일도 적어 주세요.':''}`,1);drawSum()}catch(err){say($('lg-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
+function missing(){const t=todayS(),done=new Set(MYLOG.map(l=>l.date)),LV=leaveMap(MY),out=[];
+  for(let i=0;i<30;i++){const d=addDay(t,-i);if(isWork(d)&&!done.has(d)&&!(LV[d]&&!LV[d].half))out.push(d)}return out}
+function drawMiss(){if(!$('lg-miss'))return;const M=missing();[...MSEL].forEach(d=>{if(!M.includes(d))MSEL.delete(d)});
+  $('lg-miss').innerHTML=M.length?M.map(d=>`<button type="button" data-md="${d}" aria-pressed="${MSEL.has(d)}">${+d.slice(5,7)}/${+d.slice(8)} (${DOW[dow(d)]})</button>`).join(''):'<span class="muted" style="font-size:14px">최근 30일 근무일은 모두 기록했어요. 👍</span>';
+  $('lg-bulk').disabled=!MSEL.size;$('lg-bulk').textContent=MSEL.size?`위 내용으로 ${MSEL.size}일 저장`:'위 내용으로 저장';
+  $('lg-miss-h').textContent=MULTI?'같은 내용을 넣을 날을 고른 뒤, 위 칸에 출퇴근·한 일을 적고 저장을 누르세요.':'날짜를 누르면 위에서 그날을 적을 수 있어요. 같은 내용을 여러 날에 넣으려면 ‘여러 날 선택’을 켜세요.'}
+async function bulkSave(){const ds=[...MSEL].sort(),tmpl=formDoc(ds[0]),bad=checkDoc(tmpl);if(bad)return say($('lg-msg'),bad);
+  if(!confirm(`지금 위에 적힌 출퇴근·한 일을 ${ds.length}일(${ds.map(d=>d.slice(5).replace('-','/')).join(', ')})에 똑같이 저장할까요?`))return;
+  $('lg-bulk').disabled=true;let ok=0;for(const d of ds){try{await putDoc({...tmpl,date:d});ok++}catch(e){}}
+  MSEL.clear();MULTI=false;$('lg-multi').setAttribute('aria-pressed','false');$('lg-multi').textContent='여러 날 선택';$('lg-bulk').hidden=true;
+  LGF.dirty=false;loadDay(ds[ds.length-1]);say($('lg-msg'),ok===ds.length?`${ok}일 기록을 저장했습니다.`:`${ds.length}일 중 ${ok}일만 저장했습니다. 다시 시도해 주세요.`,ok===ds.length);drawMiss();$('lg-msg').scrollIntoView({behavior:'smooth',block:'center'})}
+function drawLgStat(){if(!$('lg-month').value)return;$('lg-stat').innerHTML=statHTML(MYLOG,MY,$('lg-month').value,true)}
+
+/* ----- 관리자 ----- */
+function startLogAdmin(){const t=todayS();$('la-month').value=t.slice(0,7);$('la-tday').textContent=`${t.slice(5).replace('-','/')} (${DOW[dow(t)]})`;
+  $('la-prof').innerHTML='<option value="">지도교수 전체</option>'+Object.entries(PROFS).map(([k,v])=>`<option value="${k}">${v} 교수</option>`).join('');
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','==',t)),s=>{LA_TODAY=s.docs.map(d=>d.data());drawLAToday()},()=>{}));
+  const sub=()=>{laUnsub&&laUnsub();const m=$('la-month').value;laUnsub=F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',m+'-01'),F.where('date','<=',m+'-31')),s=>{LA_MONTH=s.docs.map(d=>d.data());drawLA()},e=>{$('la-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`});unsub.push(()=>laUnsub&&laUnsub())};
+  $('la-month').onchange=sub;$('la-prof').onchange=drawLA;sub();
+  $('la-table').onclick=e=>{const r=e.target.closest('[data-pe]');if(r)openPerson(r.dataset.pe)};
+  $('la-today').onclick=e=>{const r=e.target.closest('[data-pe]');if(r)openPerson(r.dataset.pe)};
+  $('la-close').onclick=()=>{$('la-person').hidden=true;LA_PERSON=null;laPUnsub&&laPUnsub()};
+  $('la-pmonth').onchange=drawLAP;
+  $('la-csv').onclick=()=>{const m=$('la-month').value,keys=[...Object.keys(CATS)],xs=[...new Set(LA_MONTH.flatMap(l=>(l.items||[]).map(i=>i.c)).filter(c=>!CATS[c]))];
+    const rows=[['이름','이메일','지도교수','날짜','요일','출근','퇴근','총 시간',...keys.map(k=>CATS[k]),...xs.map(catName),'세부 내용','메모']];
+    [...LA_MONTH].sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>{const s=c=>(l.items||[]).filter(i=>i.c===c).reduce((a,i)=>a+(+i.h||0),0)||'';
+      rows.push([l.name,l.email,PROFS[profOf(l.email)]||'',l.date,DOW[dow(l.date)],l.in||'',l.out||'',Math.round(dayH(l)*10)/10,...keys.map(s),...xs.map(s),(l.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join(' / '),l.memo||''])});
+    download(`HBNU-RF_활동기록_${m}.csv`,rows)}}
+function drawLAToday(){const t=todayS(),LV=leaveMap(ALL.filter(r=>r.start<=t&&r.end>=t)),act=MEM.filter(m=>m.active);
+  const by=Object.fromEntries(LA_TODAY.map(l=>[l.email,l]));
+  const R=act.map(m=>({m,l:by[m.email],lv:ALL.find(r=>r.email===m.email&&r.status==='approved'&&r.start<=t&&r.end>=t)})).filter(x=>x.l||x.lv);
+  $('la-today').innerHTML=R.length?`<thead><tr><th>이름</th><th>출근</th><th>퇴근</th><th>한 일</th></tr></thead><tbody>`+R.sort((a,b)=>(a.l?.in||'99').localeCompare(b.l?.in||'99')).map(({m,l,lv})=>`<tr class="clk" data-pe="${esc(m.email)}"><td data-l="이름"><b>${esc(m.name)}</b>${lv?` <span class="ty" style="font-size:12.5px"><i style="background:${TCOL(lv.type)}"></i>${TYPES[lv.type]}${lv.half?' 반차':''}</span>`:''}</td><td data-l="출근">${l?.in||'–'}</td><td data-l="퇴근">${l?.out||'–'}</td><td data-l="한 일">${(l?.items||[]).map(i=>icHTML(i.c,+i.h)).join('')}</td></tr>`).join('')+'</tbody>'
+    :`<tr><td class="empty">아직 오늘 기록이 없습니다.</td></tr>`;
+  const none=act.filter(m=>!by[m.email]&&!R.some(x=>x.m.email===m.email)).map(m=>m.name);
+  $('la-none').textContent=none.length?`아직 기록 없음: ${none.join(', ')}`:''}
+function drawLA(){if(!$('la-month').value)return;drawLAToday();const m=$('la-month').value,pf=$('la-prof').value,keys=Object.keys(CATS);
+  const last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate(),wd=[...Array(last)].map((_,i)=>`${m}-${p2(i+1)}`).filter(d=>isWork(d)&&d<=todayS()).length;
+  const people=[...new Map([...MEM.filter(x=>x.active).map(x=>[x.email,x.name]),...LA_MONTH.map(l=>[l.email,l.name])]).entries()].filter(([e])=>!pf||profOf(e)===pf).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+  $('la-table').innerHTML=people.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">기록일</th><th class="n">총 시간</th><th class="n">하루 평균</th><th class="n">평균 출근</th><th class="n">평균 퇴근</th>${keys.map(k=>`<th class="n">${CATS[k]}</th>`).join('')}<th class="n">기타</th><th>마지막 기록</th></tr></thead><tbody>`
+    +people.map(([e,n])=>{const L=LA_MONTH.filter(l=>l.email===e),tot=L.reduce((a,l)=>a+dayH(l),0),days=L.filter(l=>dayH(l)>0||l.in).length;
+      const av=a=>{const v=a.filter(x=>x!=null);return v.length?hm(v.reduce((x,y)=>x+y,0)/v.length):'–'};const s=f=>L.reduce((a,l)=>a+(l.items||[]).filter(f).reduce((b,i)=>b+(+i.h||0),0),0);
+      const lastD=L.map(l=>l.date).sort().pop();
+      return `<tr class="clk" data-pe="${esc(e)}"><td><b>${esc(n)}</b></td><td>${PROFS[profOf(e)]||''}</td><td class="n">${days} / ${wd}</td><td class="n"><b>${tot?fmtH(tot):''}</b></td><td class="n">${days&&tot?fmtH(tot/days):''}</td><td class="n">${av(L.map(l=>mins(l.in)))}</td><td class="n">${av(L.map(l=>mins(l.out)))}</td>
+        ${keys.map(k=>{const v=s(i=>i.c===k);return `<td class="n">${v?fmtH(v):''}</td>`}).join('')}<td class="n">${(v=>v?fmtH(v):'')(s(i=>!CATS[i.c]))}</td><td>${lastD?lastD.slice(5).replace('-','/'):'<span class="muted">없음</span>'}</td></tr>`}).join('')+'</tbody>'
+    :`<tr><td class="empty">해당하는 학생이 없습니다.</td></tr>`}
+function openPerson(email){LA_PERSON=email;laPUnsub&&laPUnsub();const n=(MEM.find(m=>m.email===email)||LA_MONTH.find(l=>l.email===email)||{}).name||email;
+  $('la-pname').textContent=`${n}의 기록`;$('la-pmonth').value=$('la-month').value;$('la-person').hidden=false;$('la-pstat').innerHTML='<p class="empty">불러오는 중…</p>';
+  laPUnsub=F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','==',email)),s=>{LA_PLOG=s.docs.map(d=>d.data());drawLAP()},e=>{$('la-pstat').innerHTML=`<p class="empty">불러오지 못했습니다 (${esc(e.code)})</p>`});unsub.push(()=>laPUnsub&&laPUnsub());
+  $('la-person').scrollIntoView({behavior:'smooth',block:'start'})}
+function drawLAP(){if(!LA_PERSON)return;$('la-pstat').innerHTML=statHTML(LA_PLOG,ALL.filter(r=>r.email===LA_PERSON),$('la-pmonth').value,false)}
 </script>
 </body>
 </html>
