@@ -1,56 +1,134 @@
 {
-  "updated": "2026-12-16",
-  "fullCheck": "2026-12-16",
-  "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다.",
-  "items": [
-    {
-      "id": "isscc", "name": "ISSCC", "full": "IEEE International Solid-State Circuits Conference",
-      "year": 2027, "start": "2027-02-14", "end": "2027-02-18", "city": "San Francisco, USA",
-      "deadline": "2026-09-09", "deadlineNote": "",
-      "url": "https://www.isscc.org", "source": "https://www.isscc.org/call-for-papers-overview-26",
-      "next": {"year": 2028, "start": "2028-02-20", "end": "2028-02-24", "city": "San Francisco, USA", "note": "예정일"}
-    },
-    {
-      "id": "vlsi", "name": "VLSI", "full": "Symposium on VLSI Technology and Circuits",
-      "year": 2027, "start": "2027-06-20", "end": "2027-06-24", "city": "Kyoto, Japan",
-      "deadline": "2027-01-25", "deadlineNote": "23:59 JST",
-      "url": "https://www.vlsisymposium.org", "source": "https://vlsisymposium.org/"
-    },
-    {
-      "id": "ims", "name": "IMS", "full": "IEEE MTT-S International Microwave Symposium",
-      "year": 2027, "start": "2027-05-23", "end": "2027-05-28", "city": "San Antonio, USA",
-      "deadline": "2026-12-08", "deadlineNote": "RFSA·RFTT 논문",
-      "url": "https://ims-ieee.org", "source": "https://ims-ieee.org/2027-symposia-exhibition-schedule"
-    },
-    {
-      "id": "rfic", "name": "RFIC", "full": "IEEE Radio Frequency Integrated Circuits Symposium",
-      "year": 2027, "start": "2027-05-23", "end": "2027-05-25", "city": "San Antonio, USA",
-      "deadline": "2027-01-06", "deadlineNote": "",
-      "url": "https://ims-ieee.org/rfic", "source": "https://ims-ieee.org/rfic/rfic-archive"
-    },
-    {
-      "id": "apmc", "name": "APMC", "full": "Asia-Pacific Microwave Conference",
-      "year": 2027, "start": "2027-12-05", "end": "2027-12-08", "city": "Guangzhou, China",
-      "deadline": null, "deadlineNote": "미발표",
-      "url": "https://www.apmc2027.org", "source": "https://www.apmc2027.org/"
-    },
-    {
-      "id": "sensors", "name": "IEEE SENSORS", "full": "IEEE Conference on Sensors",
-      "year": 2027, "start": "2027-10-24", "end": "2027-10-27", "city": "Sydney, Australia",
-      "deadline": "2027-06-18", "deadlineNote": "Option A (학회 논문집). Sensors Letters 투고(Option B)는 4/26",
-      "url": "https://ieee-sensorsconference.org/2027", "source": "https://ieee-sensorsconference.org/2027/authors/call-for-papers"
-    },
-    {
-      "id": "eumic", "name": "EuMIC", "full": "European Microwave Integrated Circuits Conference (EuMW)",
-      "year": 2027, "start": "2027-10-04", "end": "2027-10-05", "city": "Milan, Italy",
-      "deadline": null, "deadlineNote": "미발표",
-      "url": "https://www.eumw.eu", "source": "https://www.eumw.eu/?p=8"
-    },
-    {
-      "id": "eumc", "name": "EuMC", "full": "European Microwave Conference (EuMW)",
-      "year": 2027, "start": "2027-10-05", "end": "2027-10-07", "city": "Milan, Italy",
-      "deadline": null, "deadlineNote": "미발표",
-      "url": "https://www.eumw.eu", "source": "https://www.eumw.eu/?p=8"
-    }
-  ]
+ "updated": "2026-12-16",
+ "fullCheck": "2026-12-16",
+ "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다.",
+ "items": [
+  {
+   "id": "isscc",
+   "name": "ISSCC",
+   "full": "IEEE International Solid-State Circuits Conference",
+   "year": 2027,
+   "start": "2027-02-14",
+   "end": "2027-02-18",
+   "city": "San Francisco, USA",
+   "deadline": "2026-09-09",
+   "deadlineNote": "",
+   "url": "https://www.isscc.org",
+   "source": "https://www.isscc.org/call-for-papers-overview-26",
+   "next": {
+    "year": 2028,
+    "start": "2028-02-20",
+    "end": "2028-02-24",
+    "city": "San Francisco, USA",
+    "note": "예정일"
+   },
+   "reg": "2027-01-10",
+   "regNote": "미 동부시간 자정 · 이후 1/25까지 늦은 등록"
+  },
+  {
+   "id": "vlsi",
+   "name": "VLSI",
+   "full": "Symposium on VLSI Technology and Circuits",
+   "year": 2027,
+   "start": "2027-06-20",
+   "end": "2027-06-24",
+   "city": "Kyoto, Japan",
+   "deadline": "2027-01-25",
+   "deadlineNote": "23:59 JST",
+   "url": "https://www.vlsisymposium.org",
+   "source": "https://vlsisymposium.org/",
+   "reg": null,
+   "regNote": "미발표"
+  },
+  {
+   "id": "ims",
+   "name": "IMS",
+   "full": "IEEE MTT-S International Microwave Symposium",
+   "year": 2027,
+   "start": "2027-05-23",
+   "end": "2027-05-28",
+   "city": "San Antonio, USA",
+   "deadline": "2026-12-08",
+   "deadlineNote": "RFSA·RFTT 논문",
+   "url": "https://ims-ieee.org",
+   "source": "https://ims-ieee.org/2027-symposia-exhibition-schedule",
+   "reg": null,
+   "regNote": "미발표"
+  },
+  {
+   "id": "rfic",
+   "name": "RFIC",
+   "full": "IEEE Radio Frequency Integrated Circuits Symposium",
+   "year": 2027,
+   "start": "2027-05-23",
+   "end": "2027-05-25",
+   "city": "San Antonio, USA",
+   "deadline": "2027-01-06",
+   "deadlineNote": "",
+   "url": "https://ims-ieee.org/rfic",
+   "source": "https://ims-ieee.org/rfic/rfic-archive",
+   "reg": null,
+   "regNote": "미발표"
+  },
+  {
+   "id": "apmc",
+   "name": "APMC",
+   "full": "Asia-Pacific Microwave Conference",
+   "year": 2027,
+   "start": "2027-12-05",
+   "end": "2027-12-08",
+   "city": "Guangzhou, China",
+   "deadline": null,
+   "deadlineNote": "미발표",
+   "url": "https://www.apmc2027.org",
+   "source": "https://www.apmc2027.org/",
+   "reg": null,
+   "regNote": "미발표"
+  },
+  {
+   "id": "sensors",
+   "name": "IEEE SENSORS",
+   "full": "IEEE Conference on Sensors",
+   "year": 2027,
+   "start": "2027-10-24",
+   "end": "2027-10-27",
+   "city": "Sydney, Australia",
+   "deadline": "2027-06-18",
+   "deadlineNote": "Option A (학회 논문집). Sensors Letters 투고(Option B)는 4/26",
+   "url": "https://ieee-sensorsconference.org/2027",
+   "source": "https://ieee-sensorsconference.org/2027/authors/call-for-papers",
+   "reg": null,
+   "regNote": "미발표"
+  },
+  {
+   "id": "eumic",
+   "name": "EuMIC",
+   "full": "European Microwave Integrated Circuits Conference (EuMW)",
+   "year": 2027,
+   "start": "2027-10-04",
+   "end": "2027-10-05",
+   "city": "Milan, Italy",
+   "deadline": null,
+   "deadlineNote": "미발표",
+   "url": "https://www.eumw.eu",
+   "source": "https://www.eumw.eu/?p=8",
+   "reg": null,
+   "regNote": "미발표"
+  },
+  {
+   "id": "eumc",
+   "name": "EuMC",
+   "full": "European Microwave Conference (EuMW)",
+   "year": 2027,
+   "start": "2027-10-05",
+   "end": "2027-10-07",
+   "city": "Milan, Italy",
+   "deadline": null,
+   "deadlineNote": "미발표",
+   "url": "https://www.eumw.eu",
+   "source": "https://www.eumw.eu/?p=8",
+   "reg": null,
+   "regNote": "미발표"
+  }
+ ]
 }
