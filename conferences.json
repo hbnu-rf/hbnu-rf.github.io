@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-16",
  "fullCheck": "2026-12-16",
- "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다.",
+ "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다. only: \"public\"=홈페이지에만, \"members\"=멤버 페이지에만 표시.",
  "items": [
   {
    "id": "isscc",
@@ -49,11 +49,44 @@
    "end": "2027-05-28",
    "city": "San Antonio, USA",
    "deadline": "2026-12-08",
-   "deadlineNote": "RFSA·RFTT 논문",
+   "deadlineNote": "RFSA·RFTT 논문 (RFIC는 별도)",
    "url": "https://ims-ieee.org",
    "source": "https://ims-ieee.org/2027-symposia-exhibition-schedule",
    "reg": null,
-   "regNote": "미발표"
+   "regNote": "미발표",
+   "only": "public"
+  },
+  {
+   "id": "ims-rfsa",
+   "name": "IMS RFSA",
+   "full": "IEEE MTT-S RF Systems & Applications Symposium",
+   "year": 2027,
+   "start": "2027-05-24",
+   "end": "2027-05-27",
+   "city": "San Antonio, USA",
+   "deadline": "2026-12-08",
+   "deadlineNote": "IMS 주간 중 개최 · Late Breaking 논문은 별도 공지",
+   "url": "https://ims-ieee.org",
+   "source": "https://ims-ieee.org/sites/ims/files/ims2027-call-for-papers_30july2026.pdf",
+   "reg": null,
+   "regNote": "IMS·RFIC와 공통",
+   "only": "members"
+  },
+  {
+   "id": "ims-rftt",
+   "name": "IMS RFTT",
+   "full": "IEEE MTT-S RF Technology & Techniques Symposium",
+   "year": 2027,
+   "start": "2027-05-24",
+   "end": "2027-05-27",
+   "city": "San Antonio, USA",
+   "deadline": "2026-12-08",
+   "deadlineNote": "IMS 주간 중 개최 · Late Breaking 논문은 별도 공지",
+   "url": "https://ims-ieee.org",
+   "source": "https://ims-ieee.org/sites/ims/files/ims2027-call-for-papers_30july2026.pdf",
+   "reg": null,
+   "regNote": "IMS·RFIC와 공통",
+   "only": "members"
   },
   {
    "id": "rfic",
@@ -64,11 +97,11 @@
    "end": "2027-05-25",
    "city": "San Antonio, USA",
    "deadline": "2027-01-06",
-   "deadlineNote": "",
+   "deadlineNote": "RFSA·RFTT보다 약 4주 늦음",
    "url": "https://ims-ieee.org/rfic",
    "source": "https://ims-ieee.org/rfic/rfic-archive",
    "reg": null,
-   "regNote": "미발표"
+   "regNote": "IMS와 공통"
   },
   {
    "id": "apmc",

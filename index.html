@@ -692,7 +692,7 @@ $('home-news').innerHTML=NEWS.slice(0,5).map(n=>`<li><span class="d">${n[0]}</sp
  // Upcoming conferences (conferences.json, updated by a weekly scheduled check)
  fetch('conferences.json?v='+Date.now().toString().slice(0,-5)).then(r=>r.json()).then(C=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],t=new Date().toISOString().slice(0,10);
   const rng=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return m1===m2?`${M[m1-1]} ${d1}–${d2}, ${y1}`:`${M[m1-1]} ${d1} – ${M[m2-1]} ${d2}, ${y2}`};
-  const L=C.items.flatMap(c=>c.end>=t?[{...c}]:(c.next&&c.next.end>=t?[{...c,...c.next}]:[])).sort((a,b)=>a.start.localeCompare(b.start));
+  const L=C.items.filter(c=>c.only!=='members').flatMap(c=>c.end>=t?[{...c}]:(c.next&&c.next.end>=t?[{...c,...c.next}]:[])).sort((a,b)=>a.start.localeCompare(b.start));
   $('conf-list').innerHTML=L.map(c=>`<a href="${c.url}" target="_blank" rel="noopener"><b>${c.name} ${c.year}</b><div class="d">${rng(c.start,c.end)}</div><div class="c">${c.city}</div></a>`).join('');
   $('conf-up').textContent=`Dates from the official conference sites · checked ${C.updated}`}).catch(()=>{$('conf-sec').hidden=true});}
 const td=new Date(),TODAY=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
