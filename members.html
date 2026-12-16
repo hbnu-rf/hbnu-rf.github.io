@@ -164,6 +164,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     <a href="#notice" role="tab" data-pt="notice">공지</a>
     <a href="#leave" role="tab" data-pt="leave">근태 <span class="tag" id="pt-badge" hidden></span></a>
     <a href="#log" role="tab" data-pt="log">연구일지 <span class="tag" id="pt-lj" hidden></span></a>
+    <a href="#conf" role="tab" data-pt="conf">학회</a>
   </nav>
 
   <!-- 공지 -->
@@ -179,6 +180,17 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       </form>
     </div>
     <div id="nt-list"></div>
+  </section>
+
+  <!-- 학회 일정 -->
+  <section id="v-conf" hidden>
+    <h1>주요 학회 일정</h1>
+    <p class="muted">연구실이 주로 참여하는 학회의 다음 회차와 논문 마감일입니다. 공식 사이트를 기준으로 매주 자동으로 확인해 고칩니다. 마감 시각·세부 조건은 꼭 각 학회 공지에서 다시 확인하세요.</p>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">논문 마감 순</h2><span class="sp"></span><div class="seg" id="cf-f"><button type="button" data-v="open" aria-pressed="true">마감 전</button><button type="button" data-v="all" aria-pressed="false">전체</button></div></div>
+      <div class="tw" style="margin-top:12px"><table class="resp" id="cf-table"></table></div>
+      <p class="muted" id="cf-up" style="font-size:13px;margin-top:10px"></p>
+    </div>
   </section>
 
   <!-- 연구일지 -->
@@ -415,8 +427,8 @@ const V='12.19.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LEAVE_VIEW=null;
-const show=v=>{['setup','login','denied','student','admin','notice','log'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log'].includes(v)};
-function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
+const show=v=>{['setup','login','denied','student','admin','notice','log','conf'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf'].includes(v);if(v==='conf')loadConf()};
+function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
 addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
 const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
 const TCOL=k=>`var(--t-${k})`;
@@ -1039,6 +1051,23 @@ function drawAQ(){if(!$('aq-list'))return;const open=AQ.filter(l=>!l.answer&&!l.
     ${l.answer?`<div class="ans"><span class="muted" style="font-size:12.5px;font-weight:600">${esc(whoName(l.answeredBy))} 답변</span><div style="white-space:pre-wrap">${esc(l.answer)}</div></div>`:''}
     ${l.resolved?'':`<div class="row" style="margin-top:10px;flex-wrap:nowrap;align-items:flex-end"><textarea data-aq-t="${esc(l.id)}" maxlength="1000" placeholder="${l.answer?'답변 고치기':'답변 (학생에게만 보여요)'}" style="min-height:44px">${l.answer?esc(l.answer):''}</textarea><button class="btn sm" type="button" data-aq="${esc(l.id)}">${l.answer?'고치기':'답변'}</button></div>`}</div>`).join('')
     :`<p class="muted" style="font-size:14px;margin-top:10px">${AQ_F==='open'?'답변을 기다리는 질문이 없습니다.':'아직 올라온 질문이 없습니다.'}</p>`}
+
+/* ----- 학회 일정 (conferences.json, 매주 자동 확인) ----- */
+let CONF=null,CF_F='open';
+async function loadConf(){if(!CONF){try{CONF=await (await fetch('conferences.json?v='+Date.now())).json()}catch(e){$('cf-table').innerHTML='<tr><td class="empty">학회 일정을 불러오지 못했습니다.</td></tr>';return}
+  $('cf-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;CF_F=b.dataset.v;$('cf-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawConf()}}
+  drawConf()}
+function drawConf(){const t=todayS(),dd=d=>Math.round((new Date(d+'T00:00:00Z')-new Date(t+'T00:00:00Z'))/864e5);
+  const fmt=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[,m2,d2]=b.split('-').map(Number);return m1===m2?`${y1}. ${m1}. ${d1}–${d2}`:`${y1}. ${m1}. ${d1} – ${m2}. ${d2}`};
+  let L=CONF.items.map(c=>c.end<t&&c.next?{...c,...c.next,deadline:null,deadlineNote:c.next.note||'미발표'}:c).filter(c=>c.end>=t);
+  if(CF_F==='open')L=L.filter(c=>!c.deadline||c.deadline>=t);
+  const key=c=>c.deadline&&c.deadline>=t?'0'+c.deadline:c.deadline?'2'+c.start:'1'+c.start;L.sort((a,b)=>key(a).localeCompare(key(b)));
+  $('cf-table').innerHTML=L.length?`<thead><tr><th>학회</th><th>개최</th><th>장소</th><th>논문 마감</th><th></th></tr></thead><tbody>`+L.map(c=>{const n=c.deadline?dd(c.deadline):null;
+    const dl=c.deadline?(n<0?`<span class="muted">${c.deadline.replace(/-/g,'. ')} · 마감됨</span>`:`<b>${c.deadline.replace(/-/g,'. ')}</b> <span class="b ${n<=14?'rejected':n<=45?'pending':'approved'}">D-${n||'day'}</span>`):'<span class="muted">미발표</span>';
+    return `<tr><td data-l="학회"><b>${esc(c.name)} ${c.year}</b><div class="muted" style="font-size:12.5px">${esc(c.full)}</div></td><td data-l="개최">${fmt(c.start,c.end)}<div class="muted" style="font-size:12.5px">개최까지 ${dd(c.start)}일</div></td><td data-l="장소">${esc(c.city)}</td>
+      <td data-l="논문 마감">${dl}${c.deadlineNote&&c.deadlineNote!=='미발표'?`<div class="muted" style="font-size:12.5px">${esc(c.deadlineNote)}</div>`:''}</td><td><a href="${esc(c.url)}" target="_blank" rel="noopener" class="btn ghost sm" style="white-space:nowrap">사이트</a></td></tr>`}).join('')+'</tbody>'
+    :`<tr><td class="empty">마감 전인 학회가 없습니다. ‘전체’를 눌러 보세요.</td></tr>`;
+  $('cf-up').textContent=`마지막 확인 ${CONF.updated} · 날짜는 개최지 기준`}
 </script>
 </body>
 </html>

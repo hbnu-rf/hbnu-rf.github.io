@@ -489,6 +489,11 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
     <div><h2>News</h2><ul class="list" id="news-list" style="margin-top:22px"></ul><p style="margin-top:14px"><button class="chip" id="news-more" hidden></button></p></div>
     <div><h2>Seminars &amp; Workshops</h2><ul class="list" id="sem-list" style="margin-top:22px"></ul></div>
   </div>
+  <div class="wrap band" id="conf-sec" style="padding-top:0">
+    <h2>Upcoming Conferences</h2>
+    <div class="confs" id="conf-list"></div>
+    <p class="conf-up" id="conf-up"></p>
+  </div>
   <div class="wrap band" id="gal-sec" style="padding-top:0">
     <h2>Gallery</h2>
     <div class="years" id="gal-years"></div>
@@ -507,6 +512,11 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--ink2);vertical-align:2px}
 .tag.soon{background:color-mix(in srgb,var(--c4) 14%,transparent);color:var(--ic3)}.tag.now{background:var(--acc);color:#fff}
 .list li.past{opacity:.55}
+.confs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}
+.confs a{display:block;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none;transition:background .2s,border-color .2s}
+.confs a:hover{background:var(--soft);border-color:var(--c4)}
+.confs b{font-size:17px;display:block}.confs .d{font-weight:600;margin-top:4px}.confs .c{color:var(--ink2);font-size:14px;margin-top:2px}
+.conf-up{color:var(--ink2);font-size:13px;margin-top:12px}
 .pl{color:inherit;text-decoration:none;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 1.5px no-repeat;transition:background-size .3s}
 .pl:hover{background-size:100% 1.5px;color:var(--acc)}.pl span{color:var(--acc);font-size:.85em}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px}
@@ -678,7 +688,13 @@ $('home-news').innerHTML=NEWS.slice(0,5).map(n=>`<li><span class="d">${n[0]}</sp
  const nRecent=Math.max(5,NEWS.filter(n=>mo(n[0])>=cut).length);let showAll=false;
  const drawNews=()=>{const L=showAll?NEWS:NEWS.slice(0,nRecent);$('news-list').innerHTML=L.map(n=>`<li><span class="d">${n[0]}</span>${esc(n[1])}</li>`).join('');
   const b=$('news-more');b.hidden=NEWS.length<=nRecent;b.textContent=showAll?'접기':`이전 소식 더 보기 (${NEWS.length-nRecent}개)`};
- $('news-more').onclick=e=>{e.stopPropagation();showAll=!showAll;drawNews()};drawNews();}
+ $('news-more').onclick=e=>{e.stopPropagation();showAll=!showAll;drawNews()};drawNews();
+ // Upcoming conferences (conferences.json, updated by a weekly scheduled check)
+ fetch('conferences.json?v='+Date.now().toString().slice(0,-5)).then(r=>r.json()).then(C=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],t=new Date().toISOString().slice(0,10);
+  const rng=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return m1===m2?`${M[m1-1]} ${d1}–${d2}, ${y1}`:`${M[m1-1]} ${d1} – ${M[m2-1]} ${d2}, ${y2}`};
+  const L=C.items.flatMap(c=>c.end>=t?[{...c}]:(c.next&&c.next.end>=t?[{...c,...c.next}]:[])).sort((a,b)=>a.start.localeCompare(b.start));
+  $('conf-list').innerHTML=L.map(c=>`<a href="${c.url}" target="_blank" rel="noopener"><b>${c.name} ${c.year}</b><div class="d">${rng(c.start,c.end)}</div><div class="c">${c.city}</div></a>`).join('');
+  $('conf-up').textContent=`Dates from the official conference sites · checked ${C.updated}`}).catch(()=>{$('conf-sec').hidden=true});}
 const td=new Date(),TODAY=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
 const md=d=>{const [y,m,dd]=d.split('-');return `${y}.${m}.${dd}`};
 const semLi=x=>{const past=x[1]<TODAY,now=x[0]<=TODAY&&!past;return `<li class="${past?'past':''}"><span class="d">${md(x[0])}${x[1]!==x[0]?' – '+md(x[1]).slice(5):''}</span>${now?'<span class="tag now">진행 중</span>':past?'<span class="tag">지난 일정</span>':'<span class="tag soon">예정</span>'}<br><b>${esc(x[2])}</b><br><span class="small muted">${esc(x[3])} · ${esc(x[4])}</span></li>`};
