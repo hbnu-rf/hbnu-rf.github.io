@@ -187,7 +187,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     <h1>주요 학회 일정</h1>
     <p class="muted">연구실이 주로 참여하는 학회의 다음 회차와 논문·등록 마감일입니다. 공식 사이트를 기준으로 매주 자동으로 확인해 고칩니다. 마감 시각·세부 조건은 꼭 각 학회 공지에서 다시 확인하세요.</p>
     <div class="card">
-      <div class="row"><h2 style="margin:0">다가오는 마감 순</h2></div>
+      <div class="row"><h2 style="margin:0">논문 마감 순</h2></div>
       <p class="muted" style="font-size:13px;margin:4px 0 0">등록 마감은 할인되는 조기 등록(early registration) 기준입니다. 공지 전이면 ‘미발표’로 둡니다.</p>
       <div class="tw" style="margin-top:12px"><table class="resp" id="cf-table"></table></div>
       <p class="muted" id="cf-up" style="font-size:13px;margin-top:10px"></p>
@@ -1062,8 +1062,8 @@ function drawConf(){const t=todayS(),dd=d=>Math.round((new Date(d+'T00:00:00Z')-
   const dl=(d,note)=>{const sub=note&&note!=='미발표'?`<div class="muted" style="font-size:12.5px">${esc(note)}</div>`:'';if(!d)return '<span class="muted">미발표</span>'+sub;const n=dd(d);
     return (n<0?`<span class="muted">${d.replace(/-/g,'. ')} · 마감됨</span>`:`<b>${d.replace(/-/g,'. ')}</b> <span class="b ${n<=14?'rejected':n<=45?'pending':'approved'}">D-${n||'day'}</span>`)+sub};
   let L=CONF.items.filter(c=>c.only!=='public').map(c=>c.end&&c.end<t&&c.next?{...c,...c.next,deadline:null,deadlineNote:c.next.note||'미발표',reg:null,regNote:'미발표'}:c).filter(c=>!c.end||c.end>=t);
-  const nxt=c=>[c.deadline,c.reg].filter(x=>x&&x>=t).sort()[0];
-  const key=c=>nxt(c)?'0'+nxt(c):'1'+(c.start||'9');L.sort((a,b)=>key(a).localeCompare(key(b)));
+  // 논문 마감이 가까운 순 → 마감 미발표(개최일 순) → 마감 지남(개최일 순)
+  const key=c=>c.deadline&&c.deadline>=t?'0'+c.deadline:!c.deadline?'1'+(c.start||'9'):'2'+(c.start||'9');L.sort((a,b)=>key(a).localeCompare(key(b)));
   $('cf-table').innerHTML=L.length?`<thead><tr><th>학회</th><th>개최</th><th>장소</th><th>논문 마감</th><th>등록 마감</th></tr></thead><tbody>`+L.map(c=>
     `<tr><td data-l="학회"><a href="${esc(c.url)}" target="_blank" rel="noopener" style="font-weight:700">${esc(c.name)} ${c.year} ↗</a><div class="muted" style="font-size:12.5px">${esc(c.full)}</div></td><td data-l="개최">${c.start?`${fmt(c.start,c.end)}<div class="muted" style="font-size:12.5px">개최까지 ${dd(c.start)}일</div>`:`<span class="muted">미발표</span>${c.datesNote?`<div class="muted" style="font-size:12.5px">${esc(c.datesNote)}</div>`:''}`}</td><td data-l="장소">${esc(c.city)}</td>
       <td data-l="논문 마감">${dl(c.deadline,c.deadlineNote)}</td><td data-l="등록 마감">${dl(c.reg,c.regNote)}</td></tr>`).join('')+'</tbody>'
