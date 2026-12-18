@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-16",
  "fullCheck": "2026-12-16",
- "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다. only: \"public\"=홈페이지에만, \"members\"=멤버 페이지에만 표시.",
+ "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다. only: \"public\"=홈페이지에만, \"members\"=멤버 페이지에만 표시. start/end가 null이면 개최일 미발표(datesNote에 보통 개최 시기).",
  "items": [
   {
    "id": "isscc",
@@ -162,6 +162,22 @@
    "source": "https://www.eumw.eu/?p=8",
    "reg": null,
    "regNote": "미발표"
+  },
+  {
+   "id": "asscc",
+   "name": "A-SSCC",
+   "full": "IEEE Asian Solid-State Circuits Conference",
+   "year": 2027,
+   "start": null,
+   "end": null,
+   "city": "미발표",
+   "datesNote": "보통 11월 초 개최",
+   "deadline": null,
+   "deadlineNote": "보통 6월 마감",
+   "reg": null,
+   "regNote": "미발표",
+   "url": "https://www.asscc.org/",
+   "source": "https://ieee.org.tw/wp-content/uploads/2026/05/A-SSCC_2026_CFP_260408.pdf"
   }
  ]
 }

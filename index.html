@@ -513,8 +513,8 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .tag.soon{background:color-mix(in srgb,var(--c4) 14%,transparent);color:var(--ic3)}.tag.now{background:var(--acc);color:#fff}
 .list li.past{opacity:.55}
 .confs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}
-.confs a{display:block;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;text-decoration:none;transition:background .2s,border-color .2s}
-.confs a:hover{background:var(--soft);border-color:var(--c4)}
+.confs>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.confs a{color:inherit;text-decoration:none}.confs a:hover b{text-decoration:underline;color:var(--c4)}
 .confs b{font-size:17px;display:block}.confs .d{font-weight:600;margin-top:4px}.confs .c{color:var(--ink2);font-size:14px;margin-top:2px}
 .conf-up{color:var(--ink2);font-size:13px;margin-top:12px}
 .pl{color:inherit;text-decoration:none;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 1.5px no-repeat;transition:background-size .3s}
@@ -692,8 +692,8 @@ $('home-news').innerHTML=NEWS.slice(0,5).map(n=>`<li><span class="d">${n[0]}</sp
  // Upcoming conferences (conferences.json, updated by a weekly scheduled check)
  fetch('conferences.json?v='+Date.now().toString().slice(0,-5)).then(r=>r.json()).then(C=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],t=new Date().toISOString().slice(0,10);
   const rng=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return m1===m2?`${M[m1-1]} ${d1}–${d2}, ${y1}`:`${M[m1-1]} ${d1} – ${M[m2-1]} ${d2}, ${y2}`};
-  const L=C.items.filter(c=>c.only!=='members').flatMap(c=>c.end>=t?[{...c}]:(c.next&&c.next.end>=t?[{...c,...c.next}]:[])).sort((a,b)=>a.start.localeCompare(b.start));
-  $('conf-list').innerHTML=L.map(c=>`<a href="${c.url}" target="_blank" rel="noopener"><b>${c.name} ${c.year}</b><div class="d">${rng(c.start,c.end)}</div><div class="c">${c.city}</div></a>`).join('');
+  const L=C.items.filter(c=>c.only!=='members').flatMap(c=>!c.end||c.end>=t?[{...c}]:(c.next&&c.next.end>=t?[{...c,...c.next}]:[])).sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
+  $('conf-list').innerHTML=L.map(c=>`<div><a href="${c.url}" target="_blank" rel="noopener"><b>${c.name} ${c.year} <span style="font-weight:400;color:var(--ink2)">↗</span></b></a><div class="d">${c.start?rng(c.start,c.end):'Dates TBA'}</div><div class="c">${c.start?c.city:(c.datesNote?'Usually early November':'')}</div></div>`).join('');
   $('conf-up').textContent=`Dates from the official conference sites · checked ${C.updated}`}).catch(()=>{$('conf-sec').hidden=true});}
 const td=new Date(),TODAY=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
 const md=d=>{const [y,m,dd]=d.split('-');return `${y}.${m}.${dd}`};
@@ -899,8 +899,7 @@ function drawReport(k){
    <div><b>${PT.length}</b><span>특허</span><small>등록 ${ptReg} · 출원 ${PT.length-ptReg}<br>국제 ${PT.filter(x=>x.r==='i').length} · 국내 ${PT.filter(x=>x.r==='d').length}</small></div>
    <div><b>${PJs.length}</b><span>연구과제</span><small>연구책임자 ${PJs.filter(lead).length} · 공동 ${PJs.filter(x=>pjRole(x,k)==='co').length} · 참여 ${PJs.filter(x=>pjRole(x,k)==='pa').length}${PJsoon.length?`<br>진행 예정 ${PJsoon.length}건 별도`:''}</small></div>
   </div>
-  ${sec('국제 저널',JI,pubLi)}${sec('국내 저널',JD,pubLi)}${sec('국제학회',C,pubLi)}${sec('특허',PT,ptLi)}${sec('연구과제 (수행 · 완료)',PJs,pjLi)}${sec('연구과제 (진행 예정)',PJsoon,pjLi)}
-  <p class="rp-note">기준: 연구실 홈페이지 등록 자료(기존 구글 사이트에서 매일 자동 동기화). 저자 역할은 저자 순서(맨 앞 = 제1저자)와 * 표시(교신저자)로 판단했고, JCR 사분위는 출판 연도 JCR의 분야 중 최고 순위입니다. 제출 전 원문과 대조해 주세요.</p></div>`;
+  ${sec('국제 저널',JI,pubLi)}${sec('국내 저널',JD,pubLi)}${sec('국제학회',C,pubLi)}${sec('특허',PT,ptLi)}${sec('연구과제 (수행 · 완료)',PJs,pjLi)}${sec('연구과제 (진행 예정)',PJsoon,pjLi)}</div>`;
   const plain=()=>{const L=[`${p.ko} 교수 연구 실적 · ${span}`,''];
     const txt=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.tg').forEach(t=>t.textContent=` [${t.textContent}]`);return d.textContent.replace(/\s+/g,' ').trim()};
     const add=(t,Ls,f)=>{if(!Ls.length)return;L.push(`[${t}] ${Ls.length}건`);Ls.forEach((x,i)=>L.push(`${i+1}. ${txt(f(x))}`));L.push('')};

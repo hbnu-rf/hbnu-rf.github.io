@@ -1061,12 +1061,12 @@ function drawConf(){const t=todayS(),dd=d=>Math.round((new Date(d+'T00:00:00Z')-
   const fmt=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[,m2,d2]=b.split('-').map(Number);return m1===m2?`${y1}. ${m1}. ${d1}–${d2}`:`${y1}. ${m1}. ${d1} – ${m2}. ${d2}`};
   const dl=(d,note)=>{const sub=note&&note!=='미발표'?`<div class="muted" style="font-size:12.5px">${esc(note)}</div>`:'';if(!d)return '<span class="muted">미발표</span>'+sub;const n=dd(d);
     return (n<0?`<span class="muted">${d.replace(/-/g,'. ')} · 마감됨</span>`:`<b>${d.replace(/-/g,'. ')}</b> <span class="b ${n<=14?'rejected':n<=45?'pending':'approved'}">D-${n||'day'}</span>`)+sub};
-  let L=CONF.items.filter(c=>c.only!=='public').map(c=>c.end<t&&c.next?{...c,...c.next,deadline:null,deadlineNote:c.next.note||'미발표',reg:null,regNote:'미발표'}:c).filter(c=>c.end>=t);
+  let L=CONF.items.filter(c=>c.only!=='public').map(c=>c.end&&c.end<t&&c.next?{...c,...c.next,deadline:null,deadlineNote:c.next.note||'미발표',reg:null,regNote:'미발표'}:c).filter(c=>!c.end||c.end>=t);
   const nxt=c=>[c.deadline,c.reg].filter(x=>x&&x>=t).sort()[0];
-  const key=c=>nxt(c)?'0'+nxt(c):'1'+c.start;L.sort((a,b)=>key(a).localeCompare(key(b)));
-  $('cf-table').innerHTML=L.length?`<thead><tr><th>학회</th><th>개최</th><th>장소</th><th>논문 마감</th><th>등록 마감</th><th></th></tr></thead><tbody>`+L.map(c=>
-    `<tr><td data-l="학회"><b>${esc(c.name)} ${c.year}</b><div class="muted" style="font-size:12.5px">${esc(c.full)}</div></td><td data-l="개최">${fmt(c.start,c.end)}<div class="muted" style="font-size:12.5px">개최까지 ${dd(c.start)}일</div></td><td data-l="장소">${esc(c.city)}</td>
-      <td data-l="논문 마감">${dl(c.deadline,c.deadlineNote)}</td><td data-l="등록 마감">${dl(c.reg,c.regNote)}</td><td><a href="${esc(c.url)}" target="_blank" rel="noopener" class="btn ghost sm" style="white-space:nowrap">사이트</a></td></tr>`).join('')+'</tbody>'
+  const key=c=>nxt(c)?'0'+nxt(c):'1'+(c.start||'9');L.sort((a,b)=>key(a).localeCompare(key(b)));
+  $('cf-table').innerHTML=L.length?`<thead><tr><th>학회</th><th>개최</th><th>장소</th><th>논문 마감</th><th>등록 마감</th></tr></thead><tbody>`+L.map(c=>
+    `<tr><td data-l="학회"><a href="${esc(c.url)}" target="_blank" rel="noopener" style="font-weight:700">${esc(c.name)} ${c.year} ↗</a><div class="muted" style="font-size:12.5px">${esc(c.full)}</div></td><td data-l="개최">${c.start?`${fmt(c.start,c.end)}<div class="muted" style="font-size:12.5px">개최까지 ${dd(c.start)}일</div>`:`<span class="muted">미발표</span>${c.datesNote?`<div class="muted" style="font-size:12.5px">${esc(c.datesNote)}</div>`:''}`}</td><td data-l="장소">${esc(c.city)}</td>
+      <td data-l="논문 마감">${dl(c.deadline,c.deadlineNote)}</td><td data-l="등록 마감">${dl(c.reg,c.regNote)}</td></tr>`).join('')+'</tbody>'
     :`<tr><td class="empty">예정된 학회가 없습니다.</td></tr>`;
   $('cf-up').textContent=`마지막 확인 ${CONF.updated} · 날짜는 개최지 기준`}
 </script>
