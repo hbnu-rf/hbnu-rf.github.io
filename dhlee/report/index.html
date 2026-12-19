@@ -455,6 +455,7 @@ th{font-size:14px;color:var(--ink2);font-weight:500;border-bottom:2px solid var(
 .py summary{flex-wrap:wrap;row-gap:4px}
 @media(max-width:600px){.py-n{order:3;flex-basis:100%;font-size:13.5px}.py-t{font-size:14px}}
 .py-t{margin-left:auto;color:var(--ic3);font-weight:600;font-size:14.5px}.py-t::after{content:"펼치기 →"}.py[open] .py-t::after{content:"접기 ↑"}
+html[lang=en] .py-t::after{content:"Expand →"}html[lang=en] .py[open] .py-t::after{content:"Collapse ↑"}
 .py summary:hover .py-t{text-decoration:underline}
 .pj-done{margin-top:36px}.pj-done summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:14px;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}.pj-done summary::-webkit-details-marker{display:none}.pj-done[open] summary{border-bottom:0}.pj-done summary:hover .py-t{text-decoration:underline}.pj-done[open] .py-t::after{content:"접기 ↑"}
 .py:not([open]) summary{padding-bottom:16px}.py+.py:not([open]) summary,.py:not([open])+.py summary{}

@@ -155,7 +155,25 @@
     '정광현 부교수': 'Assoc. Prof. Gwanghyeon Jeong', '이재훈 조교수': 'Asst. Prof. Jaehun Lee',
     '국립한밭대학교 · 대전광역시 유성구 동서대로 125 · 연구실 N4-413, N8-308-1 ·': 'Hanbat National University · 125 Dongseo-daero, Yuseong-gu, Daejeon, Korea · Labs N4-413, N8-308-1 ·',
     '지도에서 보기': 'View on map',
+    '반도체시스템공학과': 'Dept. of Semiconductor System Engineering', '모바일융합공학과': 'Dept. of Mobile Convergence Engineering', '국립한밭대학교': 'Hanbat National University', '부교수': 'Associate Professor', '조교수': 'Assistant Professor',
     'Word로 저장': 'Save as Word', '텍스트 복사': 'Copy text', '인쇄 · PDF': 'Print · PDF',
+    // 연구 성과 · 과제 · 소식 · 실적 보고서 화면의 메뉴와 표시
+    '저널': 'Journals', '특허': 'Patents', '수상': 'Awards', '초청강연': 'Invited talks', '저서': 'Books', '강연·저서': 'Talks & books',
+    '수상·강연·저서': 'Awards, talks & books', '국제 저널': 'Intl. journals', '국내 저널': 'Domestic journals',
+    '막대를 누르면 그 해만 보기': 'Click a bar to show that year only', '전체 종류': 'All types', '준비 중': 'In preparation',
+    '전체 교수': 'All faculty', '전체 기간': 'All years', '국제 · 국내 전체': 'Intl. & domestic', 'Q2 이상': 'Q2 or better',
+    '역할 전체': 'All roles', '제1 · 교신저자': 'First / corresponding', '연도별 연구 성과': 'Publications by year',
+    '연구 성과 검색': 'Search publications', '제목 · 저자 · 학술지 검색 (예: GaN, Doherty, LNA)': 'Search title, author or venue (e.g. GaN, Doherty, LNA)',
+    '맨 위로': 'Back to top', '펼치기 →': 'Expand →', '접기 ↑': 'Collapse ↑', '해당 항목이 없습니다.': 'No matching items.',
+    '해당 과제가 없습니다.': 'No matching projects.', '해당 기간의 과제가 없습니다.': 'No projects in this period.',
+    '진행 예정': 'Upcoming', '추가 예정': 'To be added', '논문 보기 ↗': 'View paper ↗', '사진 보기': 'View photos',
+    '이전 사진': 'Previous photo', '다음 사진': 'Next photo', '최근 3년': 'Last 3 years', '최근 5년': 'Last 5 years', '최근 10년': 'Last 10 years',
+    '시작 연도': 'Start year', '끝 연도': 'End year', '국내': 'Domestic', '국제': 'International', '제1발명자': 'First inventor',
+    '연구책임자': 'PI', '공동연구원': 'Co-PI', '참여연구원': 'Participant', '연구과제': 'Projects',
+    '연구과제 (수행 · 완료)': 'Projects (ongoing & completed)', '연구과제 (진행 예정)': 'Projects (upcoming)',
+    '없음': 'none', '전체': 'All', '복사됨 ✓': 'Copied ✓', '진행 중': 'Ongoing', '완료': 'Completed',
+    '연구 성과': 'Publications', '연구 과제': 'Projects', '소식': 'News', '세미나': 'Seminars', '갤러리': 'Gallery',
+    '등록': 'Granted', '출원': 'Filed', 'PCT 출원': 'PCT filed', '학술지': 'Journal', '학회': 'Conference',
     // 모집: 배우는 일·공정·졸업생·지원서
     '연구 주제마다 배우는 일이 조금씩 다릅니다. 들어와서 한 가지를 깊게 하고, 칩 설계부터 측정까지 한 흐름을 직접 해 봅니다.': 'Each topic teaches slightly different skills. You go deep on one and carry a full flow yourself, from chip design to measurement.',
     'RF 프런트엔드 MMIC': 'RF front-end MMICs', 'GaAs·GaN 공정으로 PA·LNA·스위치·리미터 설계': 'Design PAs, LNAs, switches and limiters in GaAs and GaN',
@@ -192,8 +210,23 @@
     [/^논문 · 성과 (\d+) →$/, 'Publications $1 →'],
     [/^(.+)의 논문 · 성과 \((\d+)\)$/, 'Publications of $1 ($2)'],
     [/^(\d+)건$/, '$1'],
+    [/^진행 예정 (\d+)건 별도$/, 'plus $1 upcoming'],
+    [/^(\d{4})년$/, '$1'],
+    [/^(\d{4})년 (\d+)건$/, '$1: $2'],
+    [/^(\d{4})년 · (.+)$/, (m, y, l) => y + ' · ' + l.split(', ').map(x => { const k = x.match(/^(.+?) (\d+)$/); return k ? (T[k[1]] || k[1]) + ' ' + k[2] : (T[x] || x); }).join(', ')],
+    [/^\(국제 (\d+) · 국내 (\d+)\)$/, '(Intl. $1 · Domestic $2)'],
+    [/^(\d{4}) · (\d+)개 행사$/, (m, y, n) => `${y} · ${n} event${n === '1' ? '' : 's'}`],
+    [/^(\d+)장$/, (m, n) => `${n} photo${n === '1' ? '' : 's'}`],
+    [/^(진행 예정|진행 중|완료) · (\d+)$/, (m, a, n) => `${T[a]} · ${n}`],
+    [/^· (.+)$/, (m, x) => T[x] ? '· ' + T[x] : m],
+    [/^(특허) · (국내|국제)$/, (m, a, b) => `Patent · ${T[b]}`],
+    [/^(등록|출원|PCT 출원) · (.+)$/, (m, a, b) => `${T[a]} · ${b}`],
+    [/^· ([A-Za-z&][^·]*?) · (.+)$/, (m, ag, t) => T[t] ? `· ${ag} · ${T[t]}` : m],
+    [/^← (.+) 교수 페이지$/, (m, n) => NAME[n] ? `← Prof. ${NAME[n]}\u2019s page` : m],
+    [/^(.+) 교수 연구 실적$/, (m, n) => NAME[n] ? `Research record · Prof. ${NAME[n]}` : m],
+    [/^(.+) 교수 역할$/, (m, n) => NAME[n] ? `Role of Prof. ${NAME[n]}` : m],
+    [/^(박사|석사|학사) 졸업 →$/, (m, d) => ({ '박사': 'Ph.D.', '석사': 'M.S.', '학사': 'B.S.' })[d] + ' →'],
     [/^칩 (\d+)개$/, (m, n) => n === '1' ? '1 chip' : n + ' chips'],
-    [/^(박사|석사|학사) 졸업 → $/, (m, d) => ({ '박사': 'Ph.D.', '석사': 'M.S.', '학사': 'B.S.' })[d] + ' → '],
     [/^· (\d{4}) 기준$/, '· as of $1'],
     [/^더 보기 \((-?\d+)개 남음\)$/, 'Show more ($1 left)'],
     [/^이전 소식 더 보기 \((\d+)개\)$/, 'Older news ($1)'],
@@ -221,13 +254,30 @@
   let NRE = null;
 
   const H = /[가-힣]/;
+  // 여러 조각으로 된 표시줄(예: '제1저자 0 · 교신저자 9', '최근 5년 (2022년 1월 ~ 2026년 현재) · 부교수 · …')
+  const P = [
+    [/최근 (\d+)년/g, 'Last $1 years'], [/(\d{4})년 (\d{1,2})월/g, (m, y, mo) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][mo - 1] + ' ' + y],
+    [/(\d{4})년 현재/g, '$1 (present)'], [/(\d{4})년/g, '$1'], [/진행 예정 (\d+)건 별도/g, 'plus $1 upcoming'],
+    [/JCR (Q\d) \((\d{4}) 기준\)/g, 'JCR $1 (as of $2)'], [/(\d+)건/g, '$1'],
+    [/제1저자/g, 'First author'], [/교신저자/g, 'Corresponding'], [/제1발명자/g, 'First inventor'], [/연구책임자/g, 'PI'],
+    [/공동연구원/g, 'Co-PI'], [/참여연구원/g, 'Participant'], [/진행 예정/g, 'upcoming'],
+    [/등록/g, 'Granted'], [/출원/g, 'Filed'], [/국제/g, 'Intl.'], [/국내/g, 'Domestic'], [/공동/g, 'Co-PI'], [/참여/g, 'Participant'],
+    [/부교수/g, 'Associate Professor'], [/조교수/g, 'Assistant Professor'], [/교수/g, 'Professor'],
+  ];
+  function phrases(t) {
+    let x = t;
+    for (const k of Object.keys(T).filter(k => k.length > 3 && x.includes(k)).sort((a, b) => b.length - a.length)) x = x.split(k).join(T[k]);
+    for (const [re, to] of P) x = x.replace(re, to);
+    return x.replace(/Professor 페이지/g, 'page');
+  }
   function tr(s) {
     const t = s.trim();
     if (!t || !H.test(t)) return null;
     let out = T[t];
-    if (out === undefined) for (const [re, to] of R) if (re.test(t)) { out = t.replace(re, to); break; }
+    if (out === undefined) for (const [re, to] of R) if (re.test(t)) { const x = t.replace(re, to); if (x !== t) { out = x; break; } }
     if (out === undefined && NAME[t]) out = NAME[t];
     if (out === undefined && NRE) { const x = t.replace(NRE, n => NAME[n]); if (x !== t && !H.test(x)) out = x; }
+    if (out === undefined) { const x = phrases(t); if (x !== t && !H.test(x)) out = x; }
     if (out === undefined || out === t) return null;
     return s.replace(t, out);
   }
