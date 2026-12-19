@@ -1,0 +1,47 @@
+{
+ "checked": "2026-12-20",
+ "total": 96,
+ "broken": [],
+ "unknown": [
+  {
+   "url": "https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/el.2018.1162",
+   "code": 403,
+   "file": "data.js"
+  },
+  {
+   "url": "https://jkimst.org/journal/view.php?viewtype=pubreader&number=1870",
+   "code": "URLError",
+   "file": "data.js"
+  },
+  {
+   "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/mop.30237",
+   "code": 403,
+   "file": "data.js"
+  },
+  {
+   "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/mop.33019",
+   "code": 403,
+   "file": "data.js"
+  },
+  {
+   "url": "https://scholar.google.com/citations?user=NUBn3rMAAAAJ&hl=ko",
+   "code": 403,
+   "file": "index.html"
+  },
+  {
+   "url": "https://scholar.google.com/citations?user=ahSi9zcAAAAJ&hl=ko",
+   "code": 403,
+   "file": "index.html"
+  },
+  {
+   "url": "https://scholar.google.com/citations?user=cKZYedQAAAAJ&hl=ko",
+   "code": 403,
+   "file": "index.html"
+  },
+  {
+   "url": "https://www.asscc.org/",
+   "code": "URLError",
+   "file": "conferences.json"
+  }
+ ]
+}
