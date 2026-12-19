@@ -7,6 +7,9 @@ on:
     paths:
       - index.html
       - scripts/build_pages.py
+      - scripts/thumbs.py
+      - 'gallery/*.jpg'
+      - 'assets/chips/*.jpg'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install pillow
+      - run: python scripts/thumbs.py
       - run: python scripts/build_pages.py
       - name: 바뀐 페이지가 있으면 올리기
         run: |

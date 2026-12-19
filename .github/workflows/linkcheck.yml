@@ -1,0 +1,35 @@
+name: 링크 점검 (매주)
+
+# 홈페이지의 바깥 링크가 끊겼는지 확인해 reports/links.md 에 적는다.
+# 월요일 홈페이지 주간 업데이트 작업이 이 파일을 읽어 끊긴 링크를 알려 준다.
+on:
+  schedule:
+    - cron: '47 21 * * 0'   # 매주 월요일 06:47 (한국 시간)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linkcheck
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_links.py
+      - name: 결과 올리기
+        run: |
+          if [ -n "$(git status --porcelain reports)" ]; then
+            git config user.name "hbnu-rf-sync"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add reports
+            git commit -m "링크 점검 결과 ($(TZ=Asia/Seoul date +%Y-%m-%d))"
+            git pull --rebase
+            git push
+          fi

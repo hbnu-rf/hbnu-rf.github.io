@@ -14,11 +14,11 @@
 <meta property="og:title" content="Prof. Dong-Ho Lee · HBNU-RF Group">
 <meta property="og:description" content="Prof. Dong-Ho Lee, Hanbat National University: biography, research interests, publications and projects.">
 <meta property="og:url" content="https://hbnu-rf.github.io/en/dhlee/">
-<meta property="og:image" content="https://hbnu-rf.github.io/assets/og.jpg?v=2">
+<meta property="og:image" content="https://hbnu-rf.github.io/assets/og/dhlee-en.jpg?v=1">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hbnu-rf.github.io/assets/og.jpg?v=2">
+<meta name="twitter:image" content="https://hbnu-rf.github.io/assets/og/dhlee-en.jpg?v=1">
 <link rel="canonical" href="https://hbnu-rf.github.io/en/dhlee/">
 <!--hreflang--><link rel="alternate" hreflang="ko" href="https://hbnu-rf.github.io/dhlee/"><link rel="alternate" hreflang="en" href="https://hbnu-rf.github.io/en/dhlee/"><link rel="alternate" hreflang="x-default" href="https://hbnu-rf.github.io/dhlee/"><!--/hreflang-->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ResearchOrganization","name":"HBNU-RF Group","alternateName":"국립한밭대학교 RF 집적회로 연구실","url":"https://hbnu-rf.github.io/","logo":"https://hbnu-rf.github.io/assets/logo-light.png","parentOrganization":{"@type":"CollegeOrUniversity","name":"Hanbat National University","alternateName":"국립한밭대학교"},"address":{"@type":"PostalAddress","streetAddress":"125 Dongseo-daero, Yuseong-gu","addressLocality":"Daejeon","addressCountry":"KR"},"knowsAbout":["RF integrated circuits","GaN MMIC","GaAs MMIC","power amplifier","low-noise amplifier","beamforming IC","cryo-CMOS","5G","6G","satellite communications"],"member":[{"@type":"Person","name":"Dong-Ho Lee","jobTitle":"Professor"},{"@type":"Person","name":"Gwanghyeon Jeong","jobTitle":"Associate Professor"},{"@type":"Person","name":"Jaehun Lee","jobTitle":"Assistant Professor"}]}</script>
@@ -697,12 +697,17 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
   <nav aria-label="바닥 메뉴"><a href="/people/">People</a><a href="/research/">Research</a><a href="/chips/">Chips</a><a href="/publications/">Publications</a><a href="/projects/">Projects</a><a href="/news/">News</a><a href="/contact/">Join Us</a></nav>
 </div></footer>
 
+<!-- 방문 통계: GoatCounter (쿠키·개인정보 저장 없음). 대시보드 https://hbnu-rf.goatcounter.com -->
+<script data-goatcounter="https://hbnu-rf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="en.js"></script>
 <script src="data.js"></script>
 <script src="chips.js"></script>
 <script>
 {
 const LANG=/^\/en(\/|$)/.test(location.pathname)?'en':'ko';
+/* 갤러리·칩 목록은 작은 사진(…/t/*.webp, scripts/thumbs.py), 없으면 원본 */
+const GT=p=>/^(gallery|assets\/chips)\/[^/]+\.(jpe?g|png)$/i.test(p)?p.replace(/\/([^/]+)\.\w+$/,'/t/$1.webp'):p;
+const gimg=(p,extra='')=>`<img src="${GT(p)}" ${extra} onerror="this.onerror=null;this.src='${p}'">`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={
  dhlee:{ko:'이동호',en:'Dong-Ho Lee',ini:'DL',title:'교수',dept:'모바일융합공학과',gs:'https://scholar.google.com/citations?user=ahSi9zcAAAAJ&hl=ko',mail:'dhlee@hanbat.ac.kr',tel:'042-821-1748',room:'N4-306',
@@ -1097,12 +1102,12 @@ function drawProf(k){
 const GAL=window.D.gallery;const GY=[...new Set(GAL.map(g=>g.y))];st.gy=GY[0];
 function drawGal(){
   $('gal-years').innerHTML=GY.map(y=>`<button class="chip" data-k="gy" data-v="${y}" aria-pressed="${st.gy===y}">${y} · ${GAL.filter(g=>g.y===y).length}개 행사</button>`).join('');
-  $('gal-grid').innerHTML=GAL.map((g,i)=>[g,i]).filter(([g])=>g.y===st.gy).map(([g,i])=>`<button class="ev" data-ev="${i}"><span class="cv"><img src="${g.i[0][0]}" alt="" loading="lazy"><span class="n">${g.i.length}장</span></span><span class="cap"><b>${esc(g.d)}</b><span>${esc(g.t)}</span>${g.l?`<em class="lk">${esc(g.ln)} ↗</em>`:''}</span></button>`).join('');
+  $('gal-grid').innerHTML=GAL.map((g,i)=>[g,i]).filter(([g])=>g.y===st.gy).map(([g,i])=>`<button class="ev" data-ev="${i}"><span class="cv">${gimg(g.i[0][0],'alt="" loading="lazy" decoding="async"')}<span class="n">${g.i.length}장</span></span><span class="cap"><b>${esc(g.d)}</b><span>${esc(g.t)}</span>${g.l?`<em class="lk">${esc(g.ln)} ↗</em>`:''}</span></button>`).join('');
   reveal($('gal-grid'));
 }
 let LB={e:0,k:0},lbFrom=null;
 function lbShow(){const g=GAL[LB.e],im=g.i[LB.k];$('lb-img').src=im[0];$('lb-img').alt=g.t;$('lb-t').innerHTML=`<b>${esc(g.d)}</b>${esc(g.t)} <span style="opacity:.6">(${LB.k+1}/${g.i.length})</span>${g.l?` <a class="lbl" href="${esc(g.l)}" target="_blank" rel="noopener">${esc(g.ln)} ↗</a>`:''}${g.cr?` <span style="opacity:.6;font-size:13px">${esc(g.cr)}</span>`:''}`;
-  $('lb-th').innerHTML=g.i.map((x,j)=>`<img src="${x[0]}" alt="" data-k="${j}" class="${j===LB.k?'on':''}">`).join('');$('lb-p').hidden=$('lb-n').hidden=g.i.length<2}
+  $('lb-th').innerHTML=g.i.map((x,j)=>gimg(x[0],`alt="" data-k="${j}" class="${j===LB.k?'on':''}"`)).join('');$('lb-p').hidden=$('lb-n').hidden=g.i.length<2}
 function lbOpen(e){lbFrom=document.activeElement;LB={e,k:0};$('lb').hidden=false;document.body.style.overflow='hidden';lbShow();$('lb-x').focus()}
 function lbClose(){$('lb').hidden=true;document.body.style.overflow='';if(lbFrom)lbFrom.focus()}
 const lbGo=d=>{const n=GAL[LB.e].i.length;LB.k=(LB.k+d+n)%n;lbShow()};
@@ -1121,14 +1126,14 @@ function drawChips(){
   const inC=(c,k)=>k==='all'||c.c===k||(k==='mod'&&c.md);const cn=k=>CH.filter(c=>inC(c,k)).length;
   $('chip-bar').innerHTML=[['all','All'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>inC(c,k))).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
   const L=CH.filter(c=>inC(c,st.cc));
-  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.th||c.img}" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}${c.md?' · Module':''}</span></button>
+  $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${GT(c.th||c.img)}" onerror="this.onerror=null;this.src='${c.th||c.img}'" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}${c.md?' · Module':''}</span></button>
   <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>Size '+esc(c.s):''}</p>
   <p class="src">${c.y} · ${esc(c.v)}<br>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} ↗</a>`:esc(c.t)}</p></div></article>`}).join('')||'<p class="muted">해당하는 칩이 없습니다.</p>';
   $('chip-more').hidden=L.length<=CK.n;$('chip-more').textContent=`더 보기 (${L.length-CK.n}개 남음)`;
   reveal($('chip-grid'));
 }
 /* 첫 화면: 최근 칩 4개 */
-if(CH.length){$('hc-n').textContent=CH.length;$('home-chips').innerHTML=CH.slice(0,4).map(c=>`<a class="hc" href="/chips/"><span class="im"><img src="${c.th||c.img}" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}else $('home-chip-band').hidden=true;
+if(CH.length){$('hc-n').textContent=CH.length;$('home-chips').innerHTML=CH.slice(0,4).map(c=>`<a class="hc" href="/chips/"><span class="im"><img src="${GT(c.th||c.img)}" onerror="this.onerror=null;this.src='${c.th||c.img}'" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}else $('home-chip-band').hidden=true;
 $('chip-more').onclick=e=>{e.stopPropagation();CK.n+=12;drawChips()};
 let czFrom=null;
 function czOpen(i){const c=CH[i];czFrom=document.activeElement;$('cz-img').src=c.img;$('cz-img').alt=c.n+' 칩 사진';
@@ -1200,7 +1205,7 @@ function drawTopic(slug){
   $('tp-body').innerHTML=`<a class="back" href="/research/">← 연구 분야</a>
    <div class="tp-hd">${t.svg('tp'+i)}<div><h1>${esc(t.t)}</h1><div class="tags" style="margin-top:10px">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div></div>
    <p class="tp-lead">${esc(t.s)}</p><ul class="cv" style="margin-top:14px">${t.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-   ${chips.length?`<div class="tp-sec"><div class="sec-head"><h2>Chips</h2><a class="more" href="/chips/">칩 갤러리 →</a></div><div class="hchips">${chips.map(c=>`<a class="hc" href="/chips/"><span class="im"><img src="${c.th||c.img}" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}</div></div>`:''}
+   ${chips.length?`<div class="tp-sec"><div class="sec-head"><h2>Chips</h2><a class="more" href="/chips/">칩 갤러리 →</a></div><div class="hchips">${chips.map(c=>`<a class="hc" href="/chips/"><span class="im"><img src="${GT(c.th||c.img)}" onerror="this.onerror=null;this.src='${c.th||c.img}'" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"></span><span>${esc(c.n)}<small>${c.y} · ${esc(c.p)}</small></span></a>`).join('')}</div></div>`:''}
    ${pubs.length?`<div class="tp-sec"><div class="sec-head"><h2>Recent Papers</h2><a class="more" href="/publications/">전체 성과 →</a></div>${pubs.map(p=>pubRow(p)).join('')}</div>`:''}
    ${pjs.length?`<div class="tp-sec"><div class="sec-head"><h2>Projects</h2><a class="more" href="/projects/">전체 과제 →</a></div>${pjTable(pjs)}</div>`:''}
    ${lr?`<div class="tp-cta"><div><h3>이 분야에서 배우는 것</h3><ul style="margin-top:8px">${lr[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><a class="btn pri" href="/contact/#apply" data-apply-topic="${key}">이 분야로 지원하기</a></div>`:''}`;
@@ -1247,7 +1252,10 @@ function route(){
   window.scrollTo(0,0);if(jump)requestAnimationFrame(()=>$(jump).scrollIntoView());
   reveal(document.querySelector(`.view[data-view="${v}"]`));
   if(window.I18N)window.I18N(document.body);
+  /* 방문 통계(GoatCounter, 쿠키 없음): 첫 화면은 스크립트가 세고, 이후 화면 이동만 여기서 셈 */
+  if(GC_FIRST)GC_FIRST=false;else if(window.goatcounter&&goatcounter.count)goatcounter.count({path:location.pathname,title:document.title});
 }
+let GC_FIRST=true;
 /* 사이트 안 링크는 새로 고치지 않고 화면만 바꿈 */
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href]');if(!a||a.target||a.id==='lang-btn')return;
   const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;const p=u.pathname.replace(/^\/en(\/|$)/,'/');const seg=p.replace(/^\/+|\/+$/g,'').split('/')[0];

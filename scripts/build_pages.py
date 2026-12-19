@@ -69,6 +69,18 @@ for k, (ko, en) in PROFS.items():
 EN_VIEWS = {'', 'research', 'chips', 'people', 'contact', *PROFS, *TOPIC_PAGES}
 
 
+# 공유 미리보기 사진 (scripts/og_images.py 가 만듦). 없는 페이지는 assets/og.jpg
+OG_V = '1'
+
+
+def og_image(lang, path):
+    name = 'research' if path.startswith('research/') else path
+    f = os.path.join(ROOT, 'assets', 'og', name + ('-en' if lang == 'en' else '') + '.jpg')
+    if name and os.path.exists(f):
+        return f"{SITE}/assets/og/{os.path.basename(f)}?v={OG_V}"
+    return f'{SITE}/assets/og.jpg?v=2'
+
+
 def url(lang, path):
     return f"{SITE}{'/en' if lang == 'en' else ''}/{path + '/' if path else ''}"
 
@@ -85,6 +97,9 @@ def page(tpl, lang, path, noindex=False):
     s = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc), s, count=1)
     s = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + u, s, count=1)
     s = re.sub(r'(<meta property="og:locale" content=")[^"]*', lambda m: m.group(1) + ('en_US' if lang == 'en' else 'ko_KR'), s, count=1)
+    img = og_image(lang, path)
+    s = re.sub(r'(<meta property="og:image" content=")[^"]*', lambda m: m.group(1) + img, s, count=1)
+    s = re.sub(r'(<meta name="twitter:image" content=")[^"]*', lambda m: m.group(1) + img, s, count=1)
     s = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m.group(1) + u, s, count=1)
     alt = (f'<link rel="alternate" hreflang="ko" href="{url("ko", path)}">'
            + (f'<link rel="alternate" hreflang="en" href="{url("en", path)}">' if path in EN_VIEWS else '')
