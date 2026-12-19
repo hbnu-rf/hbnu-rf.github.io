@@ -5,6 +5,7 @@ rules_version = '2';
 // - 관리자(교수님)는 모든 신청을 보고 승인·반려하며, 승인 목록을 관리합니다.
 // - 공지는 승인된 구성원과 관리자만 읽고, 관리자만 쓰고 고칠 수 있습니다.
 // - 활동 기록(logs)은 본인과 관리자만 봅니다.
+// - 홈페이지 지원서(applications)는 누구나 낼 수 있고 관리자만 봅니다.
 // - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
 // 관리자를 추가하려면 아래 목록에 이메일을 넣거나, 관리자가 페이지에서 추가하면 됩니다.
@@ -167,6 +168,29 @@ service cloud.firestore {
         && request.resource.data.body is string && request.resource.data.body.size() <= 5000
         && request.resource.data.pinned is bool;
       allow delete: if isAdmin();
+    }
+
+    // 홈페이지 지원서(Join Us): 누구나 새로 낼 수만 있고, 읽기·상태 변경·삭제는 관리자(교수)만
+    match /applications/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'affil', 'email', 'phone', 'kind', 'topics', 'prof', 'intro', 'consent', 'lang', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'affil', 'email', 'kind', 'prof', 'intro', 'consent', 'status', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.affil is string && request.resource.data.affil.size() > 0 && request.resource.data.affil.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 100 && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.get('phone', '') is string && request.resource.data.get('phone', '').size() <= 30
+        && request.resource.data.kind in ['ug', 'ms', 'phd', 'study', 'etc']
+        && request.resource.data.get('topics', []) is list && request.resource.data.get('topics', []).size() <= 4
+        && request.resource.data.prof in ['any', 'dhlee', 'ghjeong', 'jhlee']
+        && request.resource.data.intro is string && request.resource.data.intro.size() > 0 && request.resource.data.intro.size() <= 1500
+        && request.resource.data.consent == true
+        && request.resource.data.get('lang', 'ko') in ['ko', 'en']
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'memo', 'handledBy', 'handledAt'])
+        && request.resource.data.status in ['new', 'contacted', 'done']
+        && request.resource.data.get('memo', '') is string && request.resource.data.get('memo', '').size() <= 1000;
     }
 
     // 추가 관리자 목록: 관리자만 관리
