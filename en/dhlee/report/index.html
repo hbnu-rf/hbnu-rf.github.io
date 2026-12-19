@@ -697,8 +697,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
   <nav aria-label="바닥 메뉴"><a href="/people/">People</a><a href="/research/">Research</a><a href="/chips/">Chips</a><a href="/publications/">Publications</a><a href="/projects/">Projects</a><a href="/news/">News</a><a href="/contact/">Join Us</a></nav>
 </div></footer>
 
-<!-- 방문 통계: GoatCounter (쿠키·개인정보 저장 없음). 대시보드 https://hbnu-rf.goatcounter.com -->
-<script data-goatcounter="https://hbnu-rf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="en.js"></script>
 <script src="data.js"></script>
 <script src="chips.js"></script>
@@ -1252,10 +1250,7 @@ function route(){
   window.scrollTo(0,0);if(jump)requestAnimationFrame(()=>$(jump).scrollIntoView());
   reveal(document.querySelector(`.view[data-view="${v}"]`));
   if(window.I18N)window.I18N(document.body);
-  /* 방문 통계(GoatCounter, 쿠키 없음): 첫 화면은 스크립트가 세고, 이후 화면 이동만 여기서 셈 */
-  if(GC_FIRST)GC_FIRST=false;else if(window.goatcounter&&goatcounter.count)goatcounter.count({path:location.pathname,title:document.title});
 }
-let GC_FIRST=true;
 /* 사이트 안 링크는 새로 고치지 않고 화면만 바꿈 */
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href]');if(!a||a.target||a.id==='lang-btn')return;
   const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;const p=u.pathname.replace(/^\/en(\/|$)/,'/');const seg=p.replace(/^\/+|\/+$/g,'').split('/')[0];
