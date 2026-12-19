@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Members · HBNU-RF Group</title>
 <meta name="robots" content="noindex,nofollow">
@@ -12,7 +13,9 @@
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#16202c;--ink2:#5a6676;--line:#e3e1dc;--acc:#b9773f;--acc2:#e0a36b;--ok:#1f8a5b;--bad:#c2453a;--wait:#b7791f;--soft:#f1ede6;
  --t-annual:#3b82c4;--t-sick:#c2453a;--t-official:#1f8a5b;--t-personal:#8b5cc0;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#11161d;--card:#18202a;--ink:#e8edf3;--ink2:#a3afbd;--line:#2a3441;--soft:#1f2834;--acc:#e0a36b}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11161d;--card:#18202a;--ink:#e8edf3;--ink2:#a3afbd;--line:#2a3441;--soft:#1f2834;--acc:#e0a36b}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#11161d;--card:#18202a;--ink:#e8edf3;--ink2:#a3afbd;--line:#2a3441;--soft:#1f2834;--acc:#e0a36b}
 *{box-sizing:border-box;margin:0}
 body{font:15.5px/1.6 'IBM Plex Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 a{color:var(--acc)}

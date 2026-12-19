@@ -4,6 +4,7 @@
 <!-- 자동 생성 파일 (scripts/build_pages.py): 직접 고치지 말고 index.html 을 고치세요 -->
 <meta charset="utf-8">
 <base href="/">
+<script>/* 밝게·어둡게: 직접 고른 값이 있으면 그것, 없으면 기기 설정 */try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정광현 교수 · HBNU-RF Group</title>
@@ -84,9 +85,12 @@ html{scroll-padding-top:72px}
 .nav a[aria-current]{color:#fff;font-weight:700}
 .nav a[aria-current]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:none}
 .mem-btn{flex:none;display:flex;align-items:center;gap:6px;color:#cfd8e3;text-decoration:none;font-size:14px;font-weight:600;padding:0 12px;min-height:40px;border-radius:99px;border:1px solid rgba(255,255,255,.18);margin-left:14px;margin-right:8px;transition:background .2s,color .2s}
+.th-btn{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:14px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:#cfd8e3;cursor:pointer;transition:background .2s,color .2s}.th-btn:hover{color:#fff;background:rgba(255,255,255,.08)}.th-btn svg{width:18px;height:18px}.th-btn+.lang-btn{margin-left:8px}
+@media(max-width:1180px) and (min-width:761px){.th-btn{margin-left:8px;width:36px;height:36px}.th-btn+.lang-btn{margin-left:6px}}
+@media(max-width:760px){.th-btn{order:1;margin-left:auto;width:36px;height:36px}.th-btn+.lang-btn{margin-left:6px}}
 .lang-btn{flex:none;display:flex;align-items:center;color:#cfd8e3;text-decoration:none;font:700 13px var(--disp);letter-spacing:.04em;padding:0 11px;min-height:40px;border-radius:99px;border:1px solid rgba(255,255,255,.18);margin-left:14px;transition:background .2s,color .2s}.lang-btn:hover{color:#fff;background:rgba(255,255,255,.08)}.lang-btn+.mem-btn{margin-left:8px}
 @media(max-width:1180px) and (min-width:761px){.lang-btn{margin-left:8px;padding:0 9px}.lang-btn+.mem-btn{margin-left:6px}}
-@media(max-width:760px){.lang-btn{order:1;margin-left:auto;min-height:36px;padding:0 9px}.lang-btn+.mem-btn{margin-left:6px}}
+@media(max-width:760px){.lang-btn{order:1;min-height:36px;padding:0 9px}.lang-btn+.mem-btn{margin-left:6px}}
 .mem-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mem-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
 @media(max-width:1180px) and (min-width:761px){.mem-btn{padding:0 10px;margin-left:8px;margin-right:6px}.mem-btn span{display:none}}
@@ -98,6 +102,9 @@ html{scroll-padding-top:72px}
 .join-btn[aria-current]{outline:2px solid #fff;outline-offset:2px}
 /* 휴대폰: 로고 줄 오른쪽에 Join Us, 아래에 메뉴 4칸 × 2줄 */
 @media(max-width:760px){.mem-btn{order:1;margin-left:auto;margin-right:6px;min-height:36px;padding:0 10px}.mem-btn span{display:none}.join-btn{order:1;margin-left:0;font-size:14px;min-height:36px;padding:0 14px}
+@media(max-width:760px){.th-btn{width:34px;height:34px}.th-btn svg{width:16px;height:16px}.lang-btn{min-height:34px;padding:0 8px;font-size:12px}.lang-btn+.mem-btn{margin-left:6px;margin-right:6px;min-height:34px;padding:0 9px}.join-btn{min-height:34px;padding:0 12px;font-size:13.5px}}
+@media(max-width:760px){.top .wrap{column-gap:0}.lang-btn+.mem-btn+.join-btn{margin-left:0}}
+@media(max-width:360px){.lang-btn+.mem-btn{display:none}.lang-btn+.mem-btn+.join-btn{margin-left:6px}}
 .nav{order:2;margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible}
 .nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:14px;white-space:nowrap}
 @media(max-width:370px){.nav a{font-size:13px}}
@@ -108,6 +115,7 @@ html{scroll-padding-top:72px}
   <nav class="nav" aria-label="주 메뉴">
     <a href="/">Home</a><a href="/people/">People</a><a href="/research/">Research</a><a href="/chips/">Chips</a><a href="/publications/">Publications</a><a href="/projects/">Projects</a><a href="/news/">News</a>
   </nav>
+  <button class="th-btn" id="th-btn" type="button" aria-label="밝게·어둡게 바꾸기" title="밝게·어둡게 바꾸기"></button>
   <a class="lang-btn" id="lang-btn" href="/en/" hreflang="en" lang="en" title="English">EN</a>
   <a class="mem-btn" href="members.html" title="구성원 전용 페이지 (로그인)" aria-label="구성원 전용 페이지"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Members</span></a>
   <a class="join-btn" href="/contact/">Join Us</a>
@@ -1195,6 +1203,15 @@ function drawTopic(slug){
    ${lr?`<div class="tp-cta"><div><h3>이 분야에서 배우는 것</h3><ul style="margin-top:8px">${lr[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><a class="btn pri" href="/contact/#apply" data-apply-topic="${key}">이 분야로 지원하기</a></div>`:''}`;
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-apply-topic]');if(!a)return;const c=document.querySelector(`#apf [name=topics][value="${a.dataset.applyTopic}"]`);if(c)c.checked=true},true);
+
+/* 밝게·어둡게 버튼 */
+{const b=$('th-btn'),R=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+ const cur=()=>R.dataset.theme||(mq.matches?'dark':'light');
+ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+ const paint=()=>{const d=cur()==='dark';b.innerHTML=d?SUN:MOON;const t=LANG==='en'?(d?'Switch to light':'Switch to dark'):(d?'밝게 보기':'어둡게 보기');b.title=t;b.setAttribute('aria-label',t)};
+ b.onclick=()=>{const n=cur()==='dark'?'light':'dark';R.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}paint()};
+ mq.addEventListener&&mq.addEventListener('change',paint);paint();}
 /* router: 경로 주소(/research/ 등)와 영어(/en/...)를 쓰고, 예전 #주소도 받아 줌 */
 const VIEWS=['home','research','chips','people','publications','projects','news','contact'];
 const OLDHASH={faculty:['people'],gallery:['news','gal-sec']};
