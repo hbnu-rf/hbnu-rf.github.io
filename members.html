@@ -334,6 +334,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <button role="tab" data-tab="lv" aria-selected="false">휴가 현황</button>
       <button role="tab" data-tab="att" aria-selected="false">출퇴근</button>
       <button role="tab" data-tab="stat" aria-selected="false">휴가 통계</button>
+      <button role="tab" data-tab="rep" aria-selected="false">월간 리포트</button>
+      <button role="tab" data-tab="app" aria-selected="false">지원서 <span id="app-n"></span></button>
       <button role="tab" data-tab="mem" aria-selected="false">승인 계정</button>
     </div>
 
@@ -376,6 +378,25 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         <h2 style="margin-top:26px">사람별</h2>
         <div class="tw"><table id="sa-table"></table></div>
         <p class="muted" style="font-size:13px;margin-top:10px">승인된 신청만 셉니다. 기간이 두 달에 걸치면 시작일이 속한 달로 셉니다.</p>
+      </div>
+    </div>
+
+    <div id="t-rep" hidden>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">월간 리포트</h2><span class="sp"></span>
+          <select id="rp-prof" style="width:auto" aria-label="지도교수"></select><input type="month" id="rp-month" style="width:auto" aria-label="달">
+          <button class="btn ghost sm" type="button" onclick="print()">인쇄 · PDF</button></div>
+        <p class="muted" style="font-size:13.5px;margin-top:6px">학생별로 그 달의 출근, 휴가, 연구일지를 모았습니다. 출근일은 출근 시각을 적은 날, 휴가는 승인된 신청 중 그 달에 걸친 평일 수입니다.</p>
+        <div class="tw" style="margin-top:12px"><table class="resp" id="rp-table"></table></div>
+      </div>
+    </div>
+
+    <div id="t-app" hidden>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">홈페이지 지원서</h2><span class="sp"></span>
+          <div class="seg" id="app-f"><button type="button" data-v="open" aria-pressed="true">처리 전</button><button type="button" data-v="all" aria-pressed="false">전체</button></div></div>
+        <p class="muted" style="font-size:13.5px;margin-top:6px">홈페이지 Join Us 양식으로 들어온 지원서입니다. 지원자 개인정보는 검토 후 1년까지만 보관한다고 안내했으니, 끝난 지원서는 지워 주세요.</p>
+        <div id="app-list" style="margin-top:12px"></div>
       </div>
     </div>
 
@@ -619,7 +640,7 @@ const whoName=e=>{const a=ADM.find(x=>x.email===e);if(a)return a.name;if(ADMIN_E
 const canApprove=r=>{const mp=myProf();if(isTest(r.email))return r.email===ME.email||!mp;const ps=profsOf(r.email);return !mp||!ps.length||ps.includes(mp)};
 const toMe=canApprove;
 function startAdmin(){
-  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['req','lv','att','stat','mem'].forEach(k=>$('t-'+k).hidden=k!==b.dataset.tab)};
+  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['req','lv','att','stat','rep','app','mem'].forEach(k=>$('t-'+k).hidden=k!==b.dataset.tab);if(b.dataset.tab==='rep')drawRep()};
   $('ad-status').innerHTML=[['pending','대기'],['approved','승인'],['rejected','반려'],['cancelled','취소'],['all','전체']].map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===aStatus}">${t}</button>`).join('');
   if(!myProf())$('ad-to').hidden=true;
   $('ad-to').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD_TO=b.dataset.v;$('ad-to').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAdmin()};
@@ -634,6 +655,7 @@ function startAdmin(){
     try{await F.setDoc(F.doc(db,'settings','leave'),{...v,sickDoc:0,updatedAt:Date.now(),updatedBy:ME.email});say($('s-msg'),'기준 일수를 저장했습니다.',1)}catch(err){say($('s-msg'),'저장하지 못했습니다: '+(err.code||err.message))}};
   if(!('Notification' in window)||Notification.permission==='granted')$('nt-perm-row').hidden=true;
   $('nt-perm').onclick=async()=>{try{const r=await Notification.requestPermission();$('nt-perm-row').hidden=r==='granted';if(r==='denied')alert('브라우저 설정에서 이 사이트의 알림이 막혀 있어요.')}catch(e){}};
+  startApps();
   unsub.push(F.onSnapshot(F.collection(db,'admins'),s=>{ADM=s.docs.map(d=>({email:d.id,...d.data()}));drawAdmins()},e=>{$('a-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
   $('a-f').onsubmit=async e=>{e.preventDefault();const em=$('a-email').value.trim().toLowerCase(),nm=$('a-name').value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say($('a-msg'),'이메일을 확인해 주세요.');
@@ -1069,6 +1091,49 @@ function drawConf(){const t=todayS(),dd=d=>Math.round((new Date(d+'T00:00:00Z')-
       <td data-l="논문 마감">${dl(c.deadline,c.deadlineNote)}</td><td data-l="등록 마감">${dl(c.reg,c.regNote)}</td></tr>`).join('')+'</tbody>'
     :`<tr><td class="empty">예정된 학회가 없습니다.</td></tr>`;
   $('cf-up').textContent=`마지막 확인 ${CONF.updated} · 날짜는 개최지 기준`}
+
+/* 월간 리포트: 학생별 출근·휴가·연구일지 요약 */
+let RP_LOGS=[],RP_UNSUB=null,RP_M='';
+function bizDays(a,b){let n=0;for(let d=new Date(a+'T00:00:00');d<=new Date(b+'T00:00:00');d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)n++}return n}
+function drawRep(){
+  if(!$('rp-month').value){const d=new Date();$('rp-month').value=`${d.getFullYear()}-${p2(d.getMonth()+1)}`;
+    $('rp-prof').innerHTML='<option value="">지도교수 전체</option>'+Object.entries(PROFS).map(([k,t])=>`<option value="${k}">${t} 교수</option>`).join('');
+    $('rp-month').oninput=drawRep;$('rp-prof').oninput=drawRep}
+  const m=$('rp-month').value;if(m!==RP_M){RP_M=m;if(RP_UNSUB)RP_UNSUB();RP_LOGS=null;$('rp-table').innerHTML='<tr><td class="empty">불러오는 중…</td></tr>';RP_UNSUB=monthSub(m,L=>{RP_LOGS=L;drawRep()});unsub.push(()=>RP_UNSUB&&RP_UNSUB());return}
+  if(!RP_LOGS)return;
+  const pf=$('rp-prof').value,ms=m+'-01',me=m+'-31';
+  const ppl=MEM.filter(x=>x.active!==false&&(!pf||profsOf(x.email).includes(pf)));
+  const avg=a=>{if(!a.length)return'–';const v=Math.round(a.reduce((s,t)=>s+(+t.slice(0,2))*60+(+t.slice(3,5)),0)/a.length);return `${p2(Math.floor(v/60))}:${p2(v%60)}`};
+  const rows=ppl.map(x=>{const L=RP_LOGS.filter(l=>l.email===x.email);const ins=L.filter(l=>l.in).map(l=>l.in),outs=L.filter(l=>l.out).map(l=>l.out);
+    const lv={};ALL.filter(r=>r.email===x.email&&r.status==='approved'&&r.start<=me&&r.end>=ms).forEach(r=>{const a=r.start<ms?ms:r.start,b=r.end>me?me:r.end;let d=bizDays(a,b);if(r.half)d=Math.min(d,0.5);lv[r.type]=(lv[r.type]||0)+d});
+    const tc={};L.forEach(l=>(l.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`${esc(catName(t))} ${n}`).join(', ');
+    return {x,att:ins.length,ain:avg(ins),aout:avg(outs),lv,jn:L.filter(l=>l.work).length,q:L.filter(l=>l.ask).length,top}});
+  $('rp-table').innerHTML=rows.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">출근일</th><th>평균 출근·퇴근</th><th>휴가·병가·공가</th><th class="n">연구일지</th><th class="n">질문</th><th>많이 쓴 주제</th></tr></thead><tbody>`+rows.map(r=>`<tr>
+    <td data-l="이름"><b>${esc(r.x.name)}</b></td><td data-l="지도교수">${esc(profTxt(r.x.email))||'–'}</td><td data-l="출근일" class="n">${r.att}</td><td data-l="평균 출근·퇴근">${r.ain} · ${r.aout}</td>
+    <td data-l="휴가">${Object.keys(r.lv).length?Object.entries(r.lv).map(([t,d])=>`${TYPES[t]} ${fmtN(d)}일`).join(', '):'–'}</td><td data-l="연구일지" class="n">${r.jn}</td><td data-l="질문" class="n">${r.q}</td><td data-l="주제">${r.top||'–'}</td></tr>`).join('')+'</tbody>'
+    :'<tr><td class="empty">해당하는 학생이 없습니다.</td></tr>'}
+
+/* 홈페이지 지원서 */
+let APPS=[],APP_F='open';
+const APK={ug:'학부연구생',ms:'석사과정',phd:'박사과정',study:'스터디 그룹',etc:'기타·문의'},APT={fem:'RF 프런트엔드 MMIC',bf:'밀리미터파·빔포밍 IC',cryo:'Cryo-CMOS·RF 송수신기',sys:'RF·초음파 응용 시스템'},APS={new:['신규','pending'],contacted:['연락함','approved'],done:['완료','']};
+function startApps(){
+  $('app-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;APP_F=b.dataset.v;$('app-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawApps()};
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'applications'),F.orderBy('createdAt','desc')),s=>{APPS=s.docs.map(d=>({id:d.id,...d.data()}));drawApps()},e=>{$('app-list').innerHTML=`<p class="empty">불러오지 못했습니다 (${esc(e.code)})</p>`}));
+  $('app-list').addEventListener('click',async e=>{const b=e.target.closest('[data-as],[data-adel]');if(!b)return;const id=b.dataset.as?b.dataset.id:b.dataset.adel;
+    try{if(b.dataset.adel){if(!confirm('이 지원서를 지울까요? 지원자 개인정보가 함께 지워지며 되돌릴 수 없습니다.'))return;await F.deleteDoc(F.doc(db,'applications',id))}
+      else{const memo=$('am-'+id).value.slice(0,1000);await F.updateDoc(F.doc(db,'applications',id),{status:b.dataset.as,memo,handledBy:ME.email,handledAt:Date.now()})}}catch(err){alert('처리하지 못했습니다: '+(err.code||err.message))}});
+}
+function drawApps(){const n=APPS.filter(a=>a.status==='new').length;$('app-n').textContent=n?`(${n})`:'';$('app-n').className=n?'tag':'';
+  const L=APPS.filter(a=>APP_F==='all'||a.status!=='done');
+  $('app-list').innerHTML=L.length?L.map(a=>{const t=a.createdAt&&a.createdAt.toDate?a.createdAt.toDate():null,[sl,sc]=APS[a.status]||[a.status,''];
+    return `<div class="card" style="margin:0 0 12px;box-shadow:none;border:1px solid var(--line)">
+      <div class="row"><b style="font-size:16px">${esc(a.name)}</b><span class="muted">${esc(a.affil)}</span><span class="b ${sc}">${sl}</span><span class="sp"></span><span class="muted" style="font-size:13px">${t?`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`:''}${a.lang==='en'?' · 영어 화면':''}</span></div>
+      <p style="margin-top:6px;font-size:14px">${APK[a.kind]||esc(a.kind)} · 희망 교수: ${a.prof==='any'?'정하지 않음':esc(PROFS[a.prof]||a.prof)} · 관심: ${(a.topics||[]).map(x=>APT[x]||esc(x)).join(', ')||'–'}</p>
+      <p style="margin-top:4px;font-size:14px"><a href="mailto:${esc(a.email)}">${esc(a.email)}</a>${a.phone?` · ${esc(a.phone)}`:''}</p>
+      <p style="margin-top:8px;white-space:pre-wrap;font-size:14.5px">${esc(a.intro)}</p>
+      <div class="row" style="margin-top:10px"><input id="am-${a.id}" value="${esc(a.memo||'')}" placeholder="메모 (교수님끼리 보는 내용)" maxlength="1000" style="flex:1;min-width:200px">
+        <button class="btn ghost sm" type="button" data-as="contacted" data-id="${a.id}">연락함</button><button class="btn ghost sm" type="button" data-as="done" data-id="${a.id}">완료</button><button class="btn ghost sm" type="button" data-adel="${a.id}">삭제</button></div>
+      ${a.handledBy?`<p class="muted" style="font-size:12.5px;margin-top:6px">마지막 처리: ${esc(a.handledBy)}</p>`:''}</div>`}).join(''):'<p class="empty">지원서가 없습니다.</p>'}
 </script>
 </body>
 </html>
