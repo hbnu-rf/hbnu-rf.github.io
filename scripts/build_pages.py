@@ -49,12 +49,24 @@ VIEWS = {
     'contact': ('대학원·학부연구생 모집 · HBNU-RF Group', '대학원생과 학부연구생을 모집합니다. 연락처와 찾아오는 길.',
                 'Join Us · HBNU-RF Group', 'We are recruiting graduate students and undergraduate researchers. Contact and directions.'),
 }
+# 연구 분야 상세 (메뉴에는 없고 Research 화면에서 한 번 더 눌러 들어감)
+TOPIC_PAGES = {
+    'research/frontend': ('RF 전력증폭기 · 프런트엔드 MMIC · HBNU-RF Group', 'GaAs pHEMT·GaN 공정의 전력증폭기(PA), 저잡음증폭기(LNA), 스위치, 리미터 MMIC 연구와 칩, 논문, 과제.',
+                          'RF Power Amplifiers & Front-End MMICs · HBNU-RF Group', 'GaAs pHEMT and GaN power amplifiers, low-noise amplifiers, switches and limiter MMICs: chips, papers and projects of HBNU-RF Group.'),
+    'research/beamforming': ('밀리미터파 · 빔포밍 IC · HBNU-RF Group', '5G NR 28/37 GHz 이중대역 프런트엔드, 위상변위기, 빔포밍 모듈, 위성 NB-IoT 빔포밍 프런트엔드 연구.',
+                             'mmWave & Beamforming ICs · HBNU-RF Group', '5G NR 28/37 GHz dual-band front-ends, phase shifters, beamforming modules and satellite NB-IoT beamforming front-ends.'),
+    'research/cryo-cmos': ('Cryo-CMOS · 양자컴퓨터용 극저온 집적회로 · HBNU-RF Group', '큐비트 제어·판독용 극저온 CMOS 회로와 CMOS RF 송수신기, IoT용 CMOS 전력증폭기 연구.',
+                           'Cryo-CMOS for Quantum Computers · HBNU-RF Group', 'Cryogenic CMOS circuits for qubit control and readout, CMOS RF transceivers and CMOS power amplifiers for IoT.'),
+    'research/systems': ('RF · 초음파 응용 시스템 · HBNU-RF Group', '초음파 구동회로, 레이더, 금속탐지기, RF 신호 기반 고장 진단 등 RF 응용 시스템 연구와 산학 과제.',
+                         'RF & Ultrasonic Systems · HBNU-RF Group', 'Ultrasonic drivers, radar, metal detectors and RF-signal-based fault diagnosis: application systems and industry projects.'),
+}
+VIEWS.update(TOPIC_PAGES)
 for k, (ko, en) in PROFS.items():
     VIEWS[k] = (f'{ko} 교수 · HBNU-RF Group', f'국립한밭대학교 {ko} 교수 ({en}): 경력, 연구 관심 분야, 논문, 과제.',
                 f'Prof. {en} · HBNU-RF Group', f'Prof. {en}, Hanbat National University: biography, research interests, publications and projects.')
 
 # 영어로 옮긴 화면 (sitemap 에 영어 주소를 넣는 범위)
-EN_VIEWS = {'', 'research', 'chips', 'people', 'contact', *PROFS}
+EN_VIEWS = {'', 'research', 'chips', 'people', 'contact', *PROFS, *TOPIC_PAGES}
 
 
 def url(lang, path):
@@ -126,7 +138,7 @@ def main():
         for lang in (('ko', 'en') if path in EN_VIEWS else ('ko',)):
             alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{url(l, path)}"/>'
                            for l in (('ko', 'en') if path in EN_VIEWS else ('ko',)))
-            pr = '1.0' if path == '' else ('0.8' if path in ('research', 'chips', 'people', 'contact') else '0.6')
+            pr = '1.0' if path == '' else ('0.8' if path in ('research', 'chips', 'people', 'contact') or path.startswith('research/') else '0.6')
             rows.append(f'<url><loc>{url(lang, path)}</loc><lastmod>{today}</lastmod><priority>{pr}</priority>{alts}</url>')
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(rows) + '\n</urlset>\n')

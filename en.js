@@ -174,6 +174,8 @@
     '없음': 'none', '전체': 'All', '복사됨 ✓': 'Copied ✓', '진행 중': 'Ongoing', '완료': 'Completed',
     '연구 성과': 'Publications', '연구 과제': 'Projects', '소식': 'News', '세미나': 'Seminars', '갤러리': 'Gallery',
     '등록': 'Granted', '출원': 'Filed', 'PCT 출원': 'PCT filed', '학술지': 'Journal', '학회': 'Conference',
+    '자세히 보기 →': 'Learn more →', '← 연구 분야': '← Research', '전체 과제 →': 'All projects →', '이 분야에서 배우는 것': 'What you will learn',
+    '이 분야로 지원하기': 'Apply for this area', '갤러리 →': 'Gallery →', '수상 전체 보기 →': 'All awards →',
     // 모집: 배우는 일·공정·졸업생·지원서
     '연구 주제마다 배우는 일이 조금씩 다릅니다. 들어와서 한 가지를 깊게 하고, 칩 설계부터 측정까지 한 흐름을 직접 해 봅니다.': 'Each topic teaches slightly different skills. You go deep on one and carry a full flow yourself, from chip design to measurement.',
     'RF 프런트엔드 MMIC': 'RF front-end MMICs', 'GaAs·GaN 공정으로 PA·LNA·스위치·리미터 설계': 'Design PAs, LNAs, switches and limiters in GaAs and GaN',
@@ -211,6 +213,8 @@
     [/^(.+)의 논문 · 성과 \((\d+)\)$/, 'Publications of $1 ($2)'],
     [/^(\d+)건$/, '$1'],
     [/^검색 “(.+)”$/, 'Search “$1”'],
+    [/^· (\d+)편$/, (m, n) => `· ${n} papers`],
+    [/^(\d+)번째 사진$/, 'Photo $1'],
     [/^진행 예정 (\d+)건 별도$/, 'plus $1 upcoming'],
     [/^(\d{4})년$/, '$1'],
     [/^(\d{4})년 (\d+)건$/, '$1: $2'],
@@ -307,7 +311,7 @@
     }
   }
   // 번역하지 않은 한국어 제목(국내 논문·특허·행사 등) 옆에 (in Korean) 표시
-  const MARK = '.pub .t, .rp li, #news-list li, #home-news li, #gal-grid .cap, #lb-t, table.stack td:nth-child(3), .ck .src, .pm li';
+  const MARK = '.hl-aw .an, .hl-sl figcaption, .pub .t, .rp li, #news-list li, #home-news li, #gal-grid .cap, #lb-t, table.stack td:nth-child(3), .ck .src, .pm li';
   const st = document.createElement('style');
   st.textContent = '.ink{font-size:.78em;font-weight:500;color:var(--ink2,#666);font-style:normal;margin-left:.35em;white-space:nowrap}#lb-t .ink{color:inherit;opacity:.7}';
   document.head.appendChild(st);
