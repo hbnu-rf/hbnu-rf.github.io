@@ -23,6 +23,8 @@ jobs:
       - run: pip install pillow
       - name: 구글 사이트에서 데이터 가져오기
         run: python scripts/sync.py
+      - name: 메뉴별 페이지·사이트맵 다시 만들기
+        run: python scripts/build_pages.py
       - name: 바뀐 내용이 있으면 올리기
         run: |
           if [ -n "$(git status --porcelain)" ]; then

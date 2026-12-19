@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /members.html
+Disallow: /leave.html
+
+Sitemap: https://hbnu-rf.github.io/sitemap.xml

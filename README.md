@@ -2,6 +2,11 @@
 
 국립한밭대학교 RF 연구실 홈페이지입니다. 주소: https://hbnu-rf.github.io
 
+## 주소와 언어
+- 메뉴마다 주소가 있습니다: `/research/`, `/chips/`, `/people/`, `/ghjeong/` 등. 영어는 앞에 `/en`을 붙입니다(`/en/chips/`). 예전 `#research` 주소도 자동으로 새 주소로 바뀝니다.
+- 원본은 `index.html` 하나입니다. 메뉴별 폴더(`research/`, `en/` 등)와 `sitemap.xml`, `robots.txt`는 `scripts/build_pages.py`가 만들며, `index.html`을 고쳐 올리면 GitHub Actions(`pages.yml`)가 자동으로 다시 만듭니다. 폴더 안 파일은 직접 고치지 마세요.
+- 영어 문구는 `en.js`의 표에 있습니다. 표에 없는 한국어(새 소식 등)는 영어 화면에서도 한국어로 보입니다.
+
 ## 내용이 바뀌는 방식
 - 매주 월요일 새벽 3시경, GitHub Actions(`.github/workflows/sync.yml`)가 기존 구글 사이트(https://sites.google.com/view/hbnu-rf)의 공개 페이지를 읽어 `data.js`를 새로 만듭니다.
   - 가져오는 항목: 논문·학회·특허·수상·초청강연·저서, 과제, 소식, 세미나 일정, 구성원, 졸업생, 갤러리 행사
