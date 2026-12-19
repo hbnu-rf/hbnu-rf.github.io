@@ -210,6 +210,7 @@
     [/^논문 · 성과 (\d+) →$/, 'Publications $1 →'],
     [/^(.+)의 논문 · 성과 \((\d+)\)$/, 'Publications of $1 ($2)'],
     [/^(\d+)건$/, '$1'],
+    [/^검색 “(.+)”$/, 'Search “$1”'],
     [/^진행 예정 (\d+)건 별도$/, 'plus $1 upcoming'],
     [/^(\d{4})년$/, '$1'],
     [/^(\d{4})년 (\d+)건$/, '$1: $2'],
@@ -305,12 +306,30 @@
       }
     }
   }
-  window.I18N = run;
+  // 번역하지 않은 한국어 제목(국내 논문·특허·행사 등) 옆에 (in Korean) 표시
+  const MARK = '.pub .t, .rp li, #news-list li, #home-news li, #gal-grid .cap, #lb-t, table.stack td:nth-child(3), .ck .src, .pm li';
+  const st = document.createElement('style');
+  st.textContent = '.ink{font-size:.78em;font-weight:500;color:var(--ink2,#666);font-style:normal;margin-left:.35em;white-space:nowrap}#lb-t .ink{color:inherit;opacity:.7}';
+  document.head.appendChild(st);
+  function mark(root) {
+    const els = root.matches && root.matches(MARK) ? [root] : [];
+    if (root.querySelectorAll) els.push(...root.querySelectorAll(MARK));
+    for (const e of els) {
+      if (e.querySelector(':scope > .ink, :scope .ink')) continue;
+      const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, ko = false;
+      while ((n = w.nextNode())) if (H.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest('.kind,.tg,.tag,.b'))) { ko = true; break; }
+      if (!ko) continue;
+      const tag = document.createElement('span'); tag.className = 'ink'; tag.textContent = '(in Korean)';
+      const ttl = e.querySelector(':scope > a.pl, :scope > b, :scope > span:not(.d):not(.kind)');
+      if (e.matches('.pub .t') && ttl) ttl.after(tag); else e.appendChild(tag);
+    }
+  }
+  window.I18N = r => { run(r); mark(r); };
   // 나중에 그려지는 부분(필터, 더 보기, 팝업)도 바로 번역
   let busy = false;
   new MutationObserver(ms => {
     if (busy) return; busy = true;
-    try { for (const m of ms) for (const a of m.addedNodes) { if (a.nodeType === 1) run(a); else if (a.nodeType === 3 && a.parentElement) run(a.parentElement); } }
+    try { for (const m of ms) for (const a of m.addedNodes) { const el = a.nodeType === 1 ? a : a.parentElement; if (!el || (el.classList && el.classList.contains('ink'))) continue; run(el); mark(el); const box = el.closest && el.closest(MARK); if (box && box !== el) mark(box); } }
     finally { busy = false; }
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
