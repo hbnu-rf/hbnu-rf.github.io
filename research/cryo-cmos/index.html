@@ -296,7 +296,6 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 .ck h3{font-size:16px;line-height:1.35}
 .ck .sp{font-size:13.5px;color:var(--ink2);line-height:1.5}
 .ck .sp b{color:var(--ink);font-weight:600}
-.ck .dz{font-size:13.5px;color:var(--ink2);margin-top:8px}.ck .dz b{color:var(--ink);font-weight:700}
 .ck .src{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;line-height:1.45;color:var(--ink2)}
 .ck .src a{color:var(--ic3);font-weight:600}
 
@@ -1110,14 +1109,8 @@ function drawChips(){
   const inC=(c,k)=>k==='all'||c.c===k||(k==='mod'&&c.md);const cn=k=>CH.filter(c=>inC(c,k)).length;
   $('chip-bar').innerHTML=[['all','All'],...Object.entries(CCAT)].filter(([k])=>k==='all'||CH.some(c=>inC(c,k))).map(([k,t])=>`<button class="chip" data-k="cc" data-v="${k}" aria-pressed="${st.cc===k}">${t} <span style="opacity:.6">${cn(k)}</span></button>`).join('');
   const L=CH.filter(c=>inC(c,st.cc));
-  /* 제1저자: 연구실 구성원·졸업생이면 이름을 굵게, 한국어 화면에서는 한글 이름으로 */
-  if(!window.__LABN){const nz=x=>String(x||'').toLowerCase().replace(/[^a-z가-힣]/g,'');const M={};
-    (D.members||[]).forEach(m=>{if(m[2])M[nz(m[2])]=m[1];M[nz(m[1])]=m[1]});(D.alumni||[]).forEach(m=>{const e=String(m[3]||'').split(',').map(x=>x.trim()).reverse().join(' ');M[nz(e)]=m[2];M[nz(m[2])]=m[2]});
-    Object.values(P).forEach(p=>{M[nz(p.en)]=p.ko;M[nz(p.ko)]=p.ko});M[nz('Dong Ho Lee')]=P.dhlee.ko;
-    /* 논문과 구성원 목록의 영문 표기가 다른 경우 */ Object.assign(M,{[nz('Younseok Han')]:'한윤석',[nz('Ishathe Harshika Hewa Maddumage')]:'이샤드'});window.__LABN={M,nz}}
-  const dz=c=>{if(!c.dz)return'';const {M,nz}=window.__LABN,ko=M[nz(c.dz)];const show=ko&&LANG!=='en'?ko:c.dz;return `<p class="dz">제1저자 ${ko?`<b>${esc(show)}</b>`:esc(show)}</p>`};
   $('chip-grid').innerHTML=L.slice(0,CK.n).map(c=>{const i=CH.indexOf(c);return `<article class="ck"><button class="ph" data-ci="${i}" aria-label="${esc(c.n)} 사진 크게 보기"><img src="${c.th||c.img}" width="${c.th?c.tw:c.w}" height="${c.th?c.thh:c.h}" alt="${esc(c.n)} 칩 사진" loading="lazy" decoding="async"><span class="cat">${CCAT[c.c]}${c.md?' · Module':''}</span></button>
-  <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>Size '+esc(c.s):''}</p>${dz(c)}
+  <div class="bd"><h3>${esc(c.n)}</h3><p class="sp"><b>${esc(c.p)}</b>${c.b?' · '+esc(c.b):''}${c.m?'<br>'+esc(c.m):''}${c.s?'<br>Size '+esc(c.s):''}</p>
   <p class="src">${c.y} · ${esc(c.v)}<br>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} ↗</a>`:esc(c.t)}</p></div></article>`}).join('')||'<p class="muted">해당하는 칩이 없습니다.</p>';
   $('chip-more').hidden=L.length<=CK.n;$('chip-more').textContent=`더 보기 (${L.length-CK.n}개 남음)`;
   reveal($('chip-grid'));
