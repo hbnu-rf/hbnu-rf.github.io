@@ -26,7 +26,7 @@
     '지금은 출력의 67%가 반사돼 되돌아가요.': 'Right now 67% of the power is reflected back.',
     '점선을 따라가 보세요.': 'Follow the dotted line.', '거의 다 왔어요! 조금만 더 가운데로.': 'Almost there! A little closer to the center.',
     '정합 성공! 출력이 거의 다 안테나로 가요.': 'Matched! Nearly all the power reaches the antenna.', '이런 회로를 연구해요 →': 'This is what we research →',
-    '지도교수': 'Faculty', '연구원': 'Members', '저널 논문': 'Journal papers', '특허 출원·등록': 'Patents', '연구 과제': 'Projects',
+    '지도교수': 'Faculty', '연구원': 'Members', '구성원': 'Members', '저널 논문': 'Journal papers', '특허 출원·등록': 'Patents', '연구 과제': 'Projects',
     '자세히 →': 'More →', '전체 보기 →': 'View all →', '전체 성과 →': 'All publications →', '전체 소식 →': 'All news →',
     'GaAs·GaN 공정 기반': 'GaAs & GaN processes', 'PA, LNA, 리미터 설계': 'PA, LNA and limiter design',
     '5G·위성통신용': 'For 5G & satellite links', '위상변위기, 빔포밍 IC 설계': 'Phase shifters & beamforming ICs',
@@ -154,7 +154,8 @@
     '· 저학년 대상 RF 기초 스터디': '· RF fundamentals study group for first- and second-year students',
     '정광현 부교수': 'Assoc. Prof. Gwanghyeon Jeong', '이재훈 조교수': 'Asst. Prof. Jaehun Lee',
     '국립한밭대학교 · 대전광역시 유성구 동서대로 125 · 연구실 N4-413, N8-308-1 ·': 'Hanbat National University · 125 Dongseo-daero, Yuseong-gu, Daejeon, Korea · Labs N4-413, N8-308-1 ·',
-    '지도에서 보기': 'View on map',
+    '· 모바일융합공학과 · 반도체시스템공학과': '· Mobile Convergence Engineering · Semiconductor System Engineering',
+    '지도에서 보기': 'View on map', '연구실 N4-413, N8-308-1 ·': 'Labs N4-413, N8-308-1 ·', '구성원 전용 페이지': 'Members only', '모바일융합공학과': 'Mobile Convergence Engineering',
     '반도체시스템공학과': 'Dept. of Semiconductor System Engineering', '모바일융합공학과': 'Dept. of Mobile Convergence Engineering', '국립한밭대학교': 'Hanbat National University', '부교수': 'Associate Professor', '조교수': 'Assistant Professor',
     'Word로 저장': 'Save as Word', '텍스트 복사': 'Copy text', '인쇄 · PDF': 'Print · PDF',
     // 연구 성과 · 과제 · 소식 · 실적 보고서 화면의 메뉴와 표시

@@ -99,14 +99,13 @@ html{scroll-padding-top:72px}
 .join-btn{flex:none;text-decoration:none;font-weight:700;font-size:15px;color:#2b1f14;background:linear-gradient(135deg,var(--a3),var(--a1));padding:0 18px;min-height:40px;border-radius:99px;display:flex;align-items:center;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--a1) 80%,transparent);transition:transform .2s,box-shadow .2s}
 .join-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px color-mix(in srgb,var(--a1) 90%,transparent)}
 .join-btn[aria-current]{outline:2px solid #fff;outline-offset:2px}
-/* 휴대폰: 로고 줄 오른쪽에 Join Us, 아래에 메뉴 4칸 × 2줄 */
+/* 휴대폰: 로고 줄 오른쪽에 버튼들, 아래에 메뉴 한 줄(옆으로 밀어서 보기) */
 @media(max-width:760px){.mem-btn{order:1;margin-left:auto;margin-right:6px;min-height:36px;padding:0 10px}.mem-btn span{display:none}.join-btn{order:1;margin-left:0;font-size:14px;min-height:36px;padding:0 14px}
 @media(max-width:760px){.th-btn{width:34px;height:34px}.th-btn svg{width:16px;height:16px}.lang-btn{min-height:34px;padding:0 8px;font-size:12px}.lang-btn+.mem-btn{margin-left:6px;margin-right:6px;min-height:34px;padding:0 9px}.join-btn{min-height:34px;padding:0 12px;font-size:13.5px}}
 @media(max-width:760px){.top .wrap{column-gap:0}.lang-btn+.mem-btn+.join-btn{margin-left:0}}
 @media(max-width:360px){.lang-btn+.mem-btn{display:none}.lang-btn+.mem-btn+.join-btn{margin-left:6px}}
-.nav{order:2;margin-left:0;width:100%;margin-bottom:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:visible}
-.nav a{justify-content:center;padding:6px 0;min-height:40px;font-size:14px;white-space:nowrap}
-@media(max-width:370px){.nav a{font-size:13px}}
+.nav{order:2;margin:0 -20px 2px;width:calc(100% + 40px);padding:0 14px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.nav::-webkit-scrollbar{display:none}
+.nav a{justify-content:center;padding:6px 11px;min-height:40px;font-size:14px;white-space:nowrap}
 .nav a[aria-current]::after{left:22%;right:22%;bottom:3px}}
 </style>
 <header class="top"><div class="wrap">
@@ -180,7 +179,7 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 <section class="view" data-view="home">
   <div class="hero"><div class="wrap">
     <div>
-      <p class="pill">국립한밭대학교 · 모바일융합공학과 · 반도체시스템공학과</p>
+      <p class="pill">국립한밭대학교<span class="pill-d"> · 모바일융합공학과 · 반도체시스템공학과</span></p>
       <h1>HBNU-RF Group<span>Radio Frequency Integrated Circuits &amp; Systems</span></h1>
       <p class="lead">5G·6G·IoT와 위성통신을 위한 RF 송수신기와 RF 집적회로를 설계합니다. GaAs·GaN MMIC와 빔포밍 IC부터 양자컴퓨터용 극저온 Cryo-CMOS 회로까지 칩과 시스템을 함께 다룹니다.</p>
       <div class="cta"><a class="btn pri" href="/contact/">대학원·학부연구생 모집</a><a class="btn" href="/research/">연구 분야 보기</a></div>
@@ -679,18 +678,21 @@ footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underlin
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:start}
 .agencies{display:flex;flex-wrap:wrap;gap:10px}
 /* 지원 기관 로고: 흰 타일 위 회색 단색, 마우스를 올리면 원래 색 (터치 기기는 원래 색) */
+@media(max-width:760px){.pill-d{display:none}}
 .aglogos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .aglogos li.txt{font:600 15px var(--disp);color:#4a4f55;text-align:center;line-height:1.3}
 @media(max-width:1180px){.aglogos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .aglogos li{display:flex;align-items:center;justify-content:center;height:80px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
-.aglogos img{max-width:100%;max-height:44px;width:auto;height:auto}
+.aglogos img{max-width:100%;max-height:44px;width:auto;height:auto;filter:grayscale(1);opacity:.72;transition:filter .3s,opacity .3s}.aglogos li:hover img{filter:none;opacity:1}.aglogos li.txt{color:#6b7178}
 @media(max-width:900px){.aglogos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.aglogos{grid-template-columns:repeat(2,minmax(0,1fr))}.aglogos li{height:70px;padding:10px 12px}.aglogos img{max-height:36px}}
 .agencies li{padding:10px 18px;border:1px solid var(--line);border-radius:12px;font:500 15px var(--disp);background:linear-gradient(180deg,var(--bg),var(--soft));transition:transform .2s,border-color .2s}
 .agencies li:hover{transform:translateY(-2px);border-color:var(--c4)}
 </style>
 <footer><div class="wrap">
-  <div><b>HBNU-RF Group</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>© 2026 HBNU-RF Group<br><a href="members.html" style="opacity:.7;font-size:13px">구성원 전용 페이지</a></div>
+  <div><b>HBNU-RF Group</b>국립한밭대학교 · 대전광역시 유성구 동서대로 125<br>연구실 N4-413, N8-308-1 · <a href="https://www.google.com/maps?q=36.351799,127.300722" target="_blank" rel="noopener">지도에서 보기</a><br>
+    <span class="ft-mail"><a href="mailto:dhlee@hanbat.ac.kr">dhlee@hanbat.ac.kr</a> · <a href="mailto:gh.jeong@hanbat.ac.kr">gh.jeong@hanbat.ac.kr</a> · <a href="mailto:jh.lee@hanbat.ac.kr">jh.lee@hanbat.ac.kr</a></span><br>
+    <span style="opacity:.75">© 2026 HBNU-RF Group</span> · <a href="members.html" style="opacity:.7;font-size:13px">구성원 전용 페이지</a></div>
   <nav aria-label="바닥 메뉴"><a href="/people/">People</a><a href="/research/">Research</a><a href="/chips/">Chips</a><a href="/publications/">Publications</a><a href="/projects/">Projects</a><a href="/news/">News</a><a href="/contact/">Join Us</a></nav>
 </div></footer>
 
@@ -778,7 +780,7 @@ const SEM=window.D.sem;
 
 /* render: fixed parts */
 const $=id=>document.getElementById(id);
-$('stats').innerHTML=[[3,'지도교수'],[MEMBERS.length,'연구원'],[PUBS.filter(p=>p.k==='j'&&p.y).length,'저널 논문'],[PUBS.filter(p=>p.k==='p').length,'특허 출원·등록'],[PJ.length,'연구 과제']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+$('stats').innerHTML=[[3,'지도교수'],[MEMBERS.length,'구성원'],[PUBS.filter(p=>p.k==='j'&&p.y).length,'저널 논문'],[PUBS.filter(p=>p.k==='p').length,'특허 출원·등록'],[PJ.length,'연구 과제']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
 const topicHTML=(t,i)=>`<div class="topic">${t.svg('h'+i)}<h3>${esc(t.t)}</h3><p>${esc(t.s)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div>`;
 /* 첫 화면용 한 줄 요약: '무엇을 · 설계/개발' 형태로 길이를 맞춤 */
 const TOPIC_TITLE=['RF Front-End MMIC','mmWave Beamforming IC','Cryo-CMOS IC','RF & Ultrasonic Systems'];
@@ -805,13 +807,14 @@ const md=d=>{const [y,m,dd]=d.split('-');return `${y}.${m}.${dd}`};
 const semLi=x=>{const past=x[1]<TODAY,now=x[0]<=TODAY&&!past;return `<li class="${past?'past':''}"><span class="d">${md(x[0])}${x[1]!==x[0]?' – '+md(x[1]).slice(5):''}</span>${now?'<span class="tag now">진행 중</span>':past?'<span class="tag">지난 일정</span>':'<span class="tag soon">예정</span>'}<br><b>${esc(x[2])}</b><br><span class="small muted">${esc(x[3])} · ${esc(x[4])}</span></li>`};
 /* 세미나: 끝난 일정은 자동으로 숨김 (종료일이 오늘보다 이전) */
 $('sem-list').innerHTML=SEM.filter(x=>x[1]>=TODAY).map(semLi).join('')||'<li class="muted">예정된 일정이 없습니다.</li>';
-$('home-sem').innerHTML=SEM.filter(x=>x[1]>=TODAY).slice(0,3).map(semLi).join('')||'<li class="muted">예정된 일정이 없습니다.</li>';
+$('home-sem').innerHTML=SEM.filter(x=>x[1]>=TODAY).slice(0,2).map(semLi).join('')||'<li class="muted">예정된 일정이 없습니다.</li>';
 /* 지원 기관: 로고(구글 사이트 '과제' 페이지에 올린 것) + 로고가 없는 과제 기관은 이름으로 */
 const AG=[['msit','과학기술정보통신부'],['moe','교육부'],['mss','중소벤처기업부','중소벤처기업부'],['motie','산업통상자원부'],['nrf','한국연구재단','NRF'],['iitp','정보통신기획평가원','IITP'],['kiat','한국산업기술진흥원','KIAT'],['nnfc','나노종합기술원','NNFC'],['ris','대전·세종·충남 지역혁신플랫폼','RIS'],['djtp','대전테크노파크','DJTP'],['riia','충북지역산업진흥원','RIIA'],['wiset','한국여성과학기술인육성재단','한국여성과학기술인육성재단'],['kaurip','한국산학연협회','한국산학연협회'],['rfcore','RFcore','RFcore'],['telepix','Telepix','Telepix'],['inc','I&C Technology','I&C'],['cntech','씨앤테크 (C&TECH)']];
 $('aglogos').innerHTML=AG.map(([f,n])=>`<li title="${esc(n)}"><img src="assets/agencies/${f}.png" alt="${esc(n)}" loading="lazy" decoding="async"></li>`).join('');
+/* 협력 기관 띠에서 빼는 기관 */const AG_HIDE=new Set(['STS반도체통신']);
 const agCovered=new Set(AG.map(a=>a[2]).filter(Boolean));
 /* 로고가 없는 과제 기관은 같은 타일에 이름으로 */
-$('aglogos').insertAdjacentHTML('beforeend',[...new Set(PJ.map(p=>p[2]))].filter(a=>!agCovered.has(a)).map(a=>`<li class="txt">${esc(a)}</li>`).join(''));
+$('aglogos').insertAdjacentHTML('beforeend',[...new Set(PJ.map(p=>p[2]))].filter(a=>!agCovered.has(a)&&!AG_HIDE.has(a)).map(a=>`<li class="txt">${esc(a)}</li>`).join(''));
 /* 사진: photos/교수키.jpg, photos/members/영문이름.jpg 를 올리면 자동 표시, 없으면 이니셜 */
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.closest('.mono,.logo'))t.remove()},true);
 {const l=document.querySelector('.logo img');if(l&&l.complete&&!l.naturalWidth)l.remove();}
