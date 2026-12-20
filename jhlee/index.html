@@ -344,6 +344,24 @@ h2.k::after{content:"";display:block;width:56px;height:10px;margin-top:10px;back
 .prof .mono:has(img),.portrait:has(img){background:#fff}
 .prof .mono img,.portrait img{object-fit:cover;object-position:50% 0;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .prof:hover .mono img{transform:scale(1.03)}
+/* 휴대폰: 교수 세 분이 한 화면에 들어오게 사진 왼쪽·정보 오른쪽 가로 카드 */
+@media(max-width:640px){
+.profs{gap:10px}
+.prof{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:start;text-align:left;gap:0 14px;padding:14px;border-radius:16px}
+.prof::after{display:none}.prof:hover{transform:none}
+.prof .mono{width:92px;max-width:none;border-radius:12px;font-size:24px}
+.prof .info{align-items:flex-start;gap:2px}
+.prof h3{font-size:17px;line-height:1.3}.prof h3 br{display:none}.prof h3 .muted{font-size:13px!important;margin-left:6px}
+.prof .ttl{font-size:13px}
+.prof .info .tags{justify-content:flex-start;gap:4px;margin-top:4px}.prof .tags span{font-size:11.5px;padding:2px 8px}.prof .tags span:nth-child(n+4){display:none}
+.prof .small{margin-top:5px!important;font-size:12.5px;line-height:1.45}
+.prof .tags span:nth-child(n+3){display:none}
+.prof{padding-right:30px}
+/* 카드 전체를 눌러 교수 페이지로 (오른쪽 › 표시) */
+.prof .golinks{height:0;margin:0;overflow:visible}.prof .go{font-size:0;min-height:0;padding:0}.prof .go.gs{display:none}
+.prof .go:first-child::before{content:"";position:absolute;inset:0;z-index:1}
+.prof .golinks::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:26px;line-height:1;color:var(--ink2)}
+}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
 .mcard{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px}
 .mcard .mono{width:56px;height:56px;font-size:16px;margin:0}
