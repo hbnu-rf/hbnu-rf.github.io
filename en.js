@@ -44,8 +44,6 @@
     '한국산학연협회': 'Korea Association of Industry, Academy and Research Institute', '씨앤테크 (C&TECH)': 'C&TECH', 'STS반도체통신': 'STS Semiconductor & Telecommunications',
     '국방과학연구소': 'Agency for Defense Development', '한국전자통신연구원': 'ETRI',
     // 연구 분야
-    '세 교수의 전문 분야가 하나의 RF 시스템으로 이어집니다. 소자 공정(GaAs·GaN·CMOS)에서 회로, 모듈, 응용 시스템까지 학생이 한 연구실 안에서 경험할 수 있도록 구성했습니다.':
-      'The expertise of our three faculty members connects into one RF system. Students can work across the whole chain in a single group: device processes (GaAs, GaN, CMOS), circuits, modules and application systems.',
     'RF 전력증폭기 · 프런트엔드 MMIC': 'RF Power Amplifiers · Front-End MMICs',
     'GaAs pHEMT와 GaN 공정으로 송신단 전력증폭기(PA)와 수신단 저잡음증폭기(LNA), 스위치, 리미터를 설계하고 측정합니다.':
       'We design and measure transmit power amplifiers (PAs), receive low-noise amplifiers (LNAs), switches and limiters in GaAs pHEMT and GaN processes.',
@@ -74,8 +72,6 @@
     '솔더 접합부 균열 감시 온칩 센서, RF 신호 기반 결함 진단': 'On-chip sensors for solder-joint crack monitoring; RF-signal-based fault diagnosis',
     '산학협력': 'Industry collaboration',
     // 칩
-    '교수진이 설계해 제작하고 논문으로 발표한 칩과 모듈입니다. 사진을 누르면 크게 볼 수 있고, 논문 제목을 누르면 원문 페이지가 열립니다.':
-      'Chips and modules designed, fabricated and published by our faculty. Click a photo to enlarge it, or a paper title to open the paper.',
     '해당하는 칩이 없습니다.': 'No chips in this category.', '칩 사진 크게 보기': 'Enlarge chip photo',
     '한국정보기술학회논문지': 'Journal of KIIT', '한국전자파학회논문지': 'Journal of KIEES',
     '대한전자공학회논문지': 'Journal of IEIE', '전자공학회논문지': 'Journal of IEIE',
