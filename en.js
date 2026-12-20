@@ -155,6 +155,7 @@
     '정광현 부교수': 'Assoc. Prof. Gwanghyeon Jeong', '이재훈 조교수': 'Asst. Prof. Jaehun Lee',
     '국립한밭대학교 · 대전광역시 유성구 동서대로 125 · 연구실 N4-413, N8-308-1 ·': 'Hanbat National University · 125 Dongseo-daero, Yuseong-gu, Daejeon, Korea · Labs N4-413, N8-308-1 ·',
     '· 모바일융합공학과 · 반도체시스템공학과': '· Mobile Convergence Engineering · Semiconductor System Engineering',
+    '학회 출장, 스승의 날, 송년회처럼 연구실에서 함께한 순간들입니다. 사진을 누르면 크게 볼 수 있습니다.': 'Conference trips, Teachers\' Day and year-end parties: moments we shared as a lab. Click a photo to enlarge it.',
     '지도에서 보기': 'View on map', '연구실 N4-413, N8-308-1 ·': 'Labs N4-413, N8-308-1 ·', '구성원 전용 페이지': 'Members only', '모바일융합공학과': 'Mobile Convergence Engineering',
     '반도체시스템공학과': 'Dept. of Semiconductor System Engineering', '모바일융합공학과': 'Dept. of Mobile Convergence Engineering', '국립한밭대학교': 'Hanbat National University', '부교수': 'Associate Professor', '조교수': 'Assistant Professor',
     'Word로 저장': 'Save as Word', '텍스트 복사': 'Copy text', '인쇄 · PDF': 'Print · PDF',
