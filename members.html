@@ -419,6 +419,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <div class="card">
         <h2>관리자 계정 (교수)</h2>
         <p class="muted" style="font-size:14px;margin-bottom:12px">여기 추가한 계정은 모든 신청을 보고 승인·반려하며, 공지와 계정을 관리할 수 있습니다. 교수님이 로그인하는 Google 계정(Gmail 또는 @edu.hanbat.ac.kr)을 넣으세요. @hanbat.ac.kr 메일로는 로그인할 수 없습니다.</p>
+        <p class="muted" id="a-only" style="font-size:14px;margin-bottom:12px" hidden>관리자 추가·삭제는 마스터 계정(정광현 교수)만 할 수 있습니다.</p>
         <form id="a-f" class="grid" style="grid-template-columns:2fr 1fr auto;align-items:end">
           <label>이메일<input type="email" id="a-email" required placeholder="professor@gmail.com"></label>
           <label>표시 이름<input id="a-name" required maxlength="40" placeholder="이동호 교수"></label>
@@ -426,6 +427,12 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         </form>
         <p class="msg" id="a-msg" hidden></p>
         <div class="tbl" style="margin-top:14px"><table id="a-table"></table></div>
+      </div>
+      <div class="card" id="ms-card" hidden>
+        <h2>테스트 기록 정리 <span class="muted" style="font-size:14px;font-weight:400">· 마스터 전용</span></h2>
+        <p class="muted" style="font-size:14px;margin-bottom:12px">교수님들이 ‘학생 화면 보기’로 만든 테스트 휴가 신청과 출퇴근·연구일지 기록입니다. 학생 기록은 여기 나오지 않습니다. 지운 기록은 되돌릴 수 없습니다.</p>
+        <div class="tbl"><table id="ms-table"></table></div>
+        <p class="msg" id="ms-msg" hidden></p>
       </div>
       <div class="card">
         <h2>기준 일수 <span class="muted" style="font-size:14px;font-weight:400">· 현황 파악용, 넘어도 신청은 막지 않아요</span></h2>
@@ -460,6 +467,8 @@ const TCOL=k=>`var(--t-${k})`;
 const STAT={pending:'대기',approved:'승인',rejected:'반려',cancelled:'취소'};
 const PROFS={ghjeong:'정광현',dhlee:'이동호',jhlee:'이재훈'};
 const ADMIN_EMAILS=['g.jeong2532@gmail.com'];
+/* 마스터 계정: 관리자 추가·삭제, 모든 교수의 테스트 기록 정리 */
+const MASTER='g.jeong2532@gmail.com';const isMaster=()=>!!ADMIN_ME&&ADMIN_ME.email===MASTER;
 // 대한민국 공휴일 (대체공휴일 포함). 매년 초에 다음 해를 추가하세요.
 const HOLI=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','2026-05-05','2026-05-25','2026-06-03','2026-08-17','2026-09-24','2026-09-25','2026-10-05','2026-10-09','2026-12-25',
  '2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
@@ -659,7 +668,8 @@ function startAdmin(){
   if(!('Notification' in window)||Notification.permission==='granted')$('nt-perm-row').hidden=true;
   $('nt-perm').onclick=async()=>{try{const r=await Notification.requestPermission();$('nt-perm-row').hidden=r==='granted';if(r==='denied')alert('브라우저 설정에서 이 사이트의 알림이 막혀 있어요.')}catch(e){}};
   startApps();
-  unsub.push(F.onSnapshot(F.collection(db,'admins'),s=>{ADM=s.docs.map(d=>({email:d.id,...d.data()}));drawAdmins()},e=>{$('a-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+  $('a-f').hidden=!isMaster();$('a-only').hidden=isMaster();$('ms-card').hidden=!isMaster();
+  unsub.push(F.onSnapshot(F.collection(db,'admins'),s=>{ADM=s.docs.map(d=>({email:d.id,...d.data()}));drawAdmins();if(isMaster())msWatch()},e=>{$('a-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
   $('a-f').onsubmit=async e=>{e.preventDefault();const em=$('a-email').value.trim().toLowerCase(),nm=$('a-name').value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say($('a-msg'),'이메일을 확인해 주세요.');
     if(ADMIN_EMAILS.includes(em)||ADM.some(a=>a.email===em))return say($('a-msg'),'이미 관리자인 계정입니다.');
@@ -722,9 +732,30 @@ function csvStats(){const y=$('sa-year').value||String(year0);
 function drawAdmins(){
   const fixed=[['g.jeong2532@gmail.com','정광현 교수']];
   $('a-table').innerHTML=`<thead><tr><th>이름</th><th>이메일</th><th>구분</th><th></th></tr></thead><tbody>`
-    +fixed.map(([e,n])=>`<tr><td data-l="이름"><b>${n}</b></td><td data-l="이메일">${e}</td><td data-l="구분"><span class="muted" style="font-size:13px">기본 (보안 규칙에 고정)</span></td><td></td></tr>`).join('')
+    +fixed.map(([e,n])=>`<tr><td data-l="이름"><b>${n}</b></td><td data-l="이메일">${e}</td><td data-l="구분"><span class="b approved">마스터</span> <span class="muted" style="font-size:13px">보안 규칙에 고정</span></td><td></td></tr>`).join('')
     +ADM.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')).map(a=>`<tr><td data-l="이름"><b>${esc(a.name||'')}</b></td><td data-l="이메일">${esc(a.email)}</td><td data-l="구분"><span class="b approved">추가됨</span></td>
-      <td>${a.email===ME.email?'':`<button class="btn ghost sm" data-ad="${esc(a.email)}">삭제</button>`}</td></tr>`).join('')+'</tbody>'}
+      <td>${a.email===ME.email||!isMaster()?'':`<button class="btn ghost sm" data-ad="${esc(a.email)}">삭제</button>`}</td></tr>`).join('')+'</tbody>'}
+/* ---------- 마스터: 교수님들 테스트 기록 정리 ---------- */
+let MS_REQ=[],MS_LOG=[],MS_UN=[],MS_KEY='';
+function msEmails(){return [...new Set([...ADMIN_EMAILS,...ADM.map(a=>a.email)])].slice(0,30)}
+function msWatch(){const em=msEmails(),k=em.join(',');if(k===MS_KEY)return;MS_KEY=k;MS_UN.forEach(f=>f());MS_UN=[];
+  MS_UN.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('email','in',em)),s=>{MS_REQ=s.docs.map(d=>({id:d.id,...d.data()}));drawMs()},e=>{$('ms-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+  MS_UN.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('email','in',em)),s=>{MS_LOG=s.docs.map(d=>({id:d.id,...d.data()}));drawMs()},()=>{}));
+  unsub.push(()=>{MS_UN.forEach(f=>f());MS_UN=[];MS_KEY=''})}
+function drawMs(){const em=msEmails();
+  const rows=em.map(e=>({e,n:whoName(e),r:MS_REQ.filter(x=>x.email===e),l:MS_LOG.filter(x=>x.email===e)}));
+  const tot=MS_REQ.length+MS_LOG.length;
+  $('ms-table').innerHTML=`<thead><tr><th>교수</th><th>이메일</th><th>테스트 휴가 신청</th><th>테스트 기록</th><th></th></tr></thead><tbody>`
+    +rows.map(x=>`<tr><td data-l="교수"><b>${esc(x.n)}</b></td><td data-l="이메일">${esc(x.e)}</td><td data-l="테스트 휴가 신청">${x.r.length}건</td><td data-l="테스트 기록">${x.l.length}일</td>
+      <td>${x.r.length+x.l.length?`<button class="btn ghost sm" type="button" data-msd="${esc(x.e)}">지우기</button>`:''}</td></tr>`).join('')
+    +(tot?`<tr><td colspan="4" class="muted" style="font-size:13px">모두 합쳐 신청 ${MS_REQ.length}건 · 기록 ${MS_LOG.length}일</td><td><button class="btn ghost sm" type="button" data-msd="*">모두 지우기</button></td></tr>`:'')+'</tbody>'}
+$('ms-table').addEventListener('click',async e=>{const b=e.target.closest('[data-msd]');if(!b||!isMaster())return;const k=b.dataset.msd;
+  const R=MS_REQ.filter(x=>k==='*'||x.email===k),L=MS_LOG.filter(x=>k==='*'||x.email===k);
+  if(!confirm(`${k==='*'?'모든 교수님의':whoName(k)+'의'} 테스트 휴가 신청 ${R.length}건과 기록 ${L.length}일을 지울까요?\n되돌릴 수 없습니다.`))return;
+  b.disabled=true;let bad=0;
+  for(const r of R)try{await F.deleteDoc(F.doc(db,'requests',r.id))}catch(err){bad++}
+  for(const l of L)try{await F.deleteDoc(F.doc(db,'logs',l.id))}catch(err){bad++}
+  say($('ms-msg'),bad?`${R.length+L.length-bad}건 지웠고 ${bad}건은 지우지 못했습니다.`:'지웠습니다.',!bad)});
 $('a-table').addEventListener('click',async e=>{const b=e.target.closest('[data-ad]');if(!b)return;const a=ADM.find(x=>x.email===b.dataset.ad);
   if(!confirm(`${a.name} (${a.email}) 관리자 권한을 없앨까요?`))return;
   try{await F.deleteDoc(F.doc(db,'admins',a.email))}catch(err){alert('삭제하지 못했습니다: '+(err.code||err.message))}});

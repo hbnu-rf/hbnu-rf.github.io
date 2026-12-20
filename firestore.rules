@@ -8,7 +8,8 @@ rules_version = '2';
 // - 홈페이지 지원서(applications)는 누구나 낼 수 있고 관리자만 봅니다.
 // - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
-// 관리자를 추가하려면 아래 목록에 이메일을 넣거나, 관리자가 페이지에서 추가하면 됩니다.
+// 관리자를 추가하려면 아래 목록에 이메일을 넣거나, 마스터(g.jeong2532@gmail.com)가 페이지에서 추가하면 됩니다.
+// 마스터는 모든 교수님의 테스트 기록도 정리할 수 있습니다(신청·기록 삭제는 원래 관리자 권한).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -23,6 +24,10 @@ service cloud.firestore {
         me() in ['g.jeong2532@gmail.com']
         || exists(/databases/$(database)/documents/admins/$(me()))
       );
+    }
+    // 마스터: 관리자 추가·삭제는 이 계정만
+    function isMaster() {
+      return signedIn() && me() == 'g.jeong2532@gmail.com';
     }
     function isMember() {
       return signedIn()
@@ -193,13 +198,13 @@ service cloud.firestore {
         && request.resource.data.get('memo', '') is string && request.resource.data.get('memo', '').size() <= 1000;
     }
 
-    // 추가 관리자 목록: 관리자만 관리
+    // 추가 관리자 목록: 관리자는 보기, 추가·삭제는 마스터만
     match /admins/{email} {
       allow read: if signedIn() && (isAdmin() || email == me());
-      allow create, update: if isAdmin()
+      allow create, update: if isMaster()
         && request.resource.data.keys().hasOnly(['name', 'addedAt', 'addedBy'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40;
-      allow delete: if isAdmin() && email != me();
+      allow delete: if isMaster() && email != me();
     }
   }
 }
