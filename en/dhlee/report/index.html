@@ -579,11 +579,24 @@ html[lang=en] .py-t::after{content:"Expand →"}html[lang=en] .py[open] .py-t::a
 .confs>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .confs a{color:inherit;text-decoration:none}.confs a:hover b{text-decoration:underline;color:var(--c4)}
 .confs b{font-size:17px;display:block}.confs .d{font-weight:600;margin-top:4px}.confs .c{color:var(--ink2);font-size:14px;margin-top:2px}
+/* 휴대폰 News: 소식·세미나는 한 줄씩(누르면 펼침), 학회는 한 줄 목록 */
+@media(max-width:640px){
+#news-list li,#sem-list li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:11px 4px;cursor:pointer;font-size:14.5px}
+#news-list li.op,#sem-list li.op{white-space:normal}
+#sem-list li br,#sem-list li .small,#sem-list li .tag.soon{display:none}
+#sem-list li.op br,#sem-list li.op .small{display:inline}
+#sem-list li b{font-weight:600}
+#news-list,#sem-list{margin-top:14px!important}
+.confs{grid-template-columns:1fr;gap:0;margin-top:12px}
+.confs>div{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:10px;align-items:baseline;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px}
+.confs b{font-size:15px}.confs .d{margin:0;font-size:13.5px;white-space:nowrap}.confs .c{margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+}
 .conf-up{color:var(--ink2);font-size:13px;margin-top:12px}
 .pl{color:inherit;text-decoration:none;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 1.5px no-repeat;transition:background-size .3s}
 .pl:hover{background-size:100% 1.5px;color:var(--acc)}.pl span{color:var(--acc);font-size:.85em}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+@media(max-width:640px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gal .ev{border-radius:12px}.gal .ev .cap{padding:8px 10px 10px;font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.gal .ev .cap b{font-size:11.5px}.gal .ev .lk{display:none}.gal .ev .n{right:6px;bottom:6px;font-size:11px;padding:2px 7px}}
 .ev{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg);transition:transform .3s,box-shadow .3s}
 .ev:hover,.ev:focus-visible{transform:translateY(-4px);box-shadow:0 22px 40px -22px color-mix(in srgb,var(--c1) 60%,transparent)}
 .ev:focus-visible{outline:2px solid var(--acc)}
@@ -852,6 +865,8 @@ $('home-news').innerHTML=NEWS.filter(n=>!/수상|상을 받/.test(n[1])).slice(0
  const drawNews=()=>{const L=showAll?NEWS:NEWS.slice(0,nRecent);$('news-list').innerHTML=L.map(n=>`<li><span class="d">${n[0]}</span>${esc(n[1])}</li>`).join('');
   const b=$('news-more');b.hidden=NEWS.length<=nRecent;b.textContent=showAll?'접기':`이전 소식 더 보기 (${NEWS.length-nRecent}개)`};
  $('news-more').onclick=e=>{e.stopPropagation();showAll=!showAll;drawNews()};drawNews();
+ /* 휴대폰에서 한 줄로 줄인 소식·세미나는 누르면 펼침 */
+ ['news-list','sem-list'].forEach(id=>$(id).addEventListener('click',e=>{const li=e.target.closest('li');if(li&&!e.target.closest('a'))li.classList.toggle('op')}));
  // Upcoming conferences (conferences.json, updated by a weekly scheduled check)
  fetch('conferences.json?v='+Date.now().toString().slice(0,-5)).then(r=>r.json()).then(C=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],t=new Date().toISOString().slice(0,10);
   const rng=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return m1===m2?`${M[m1-1]} ${d1}–${d2}, ${y1}`:`${M[m1-1]} ${d1} – ${M[m2-1]} ${d2}, ${y2}`};
