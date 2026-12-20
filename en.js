@@ -82,8 +82,6 @@
     '임베디드 시스템의 클럭 보상을 위한 RC 필터 기반의 주파수 검출기': 'RC-filter-based frequency detector for clock compensation in embedded systems',
     '비선형 DAC를 이용한 Ka 대역 가변 이득 위상천이기': 'Ka-band variable-gain phase shifter using a nonlinear DAC',
     // 구성원
-    '세 교수가 한 연구실에서 학생을 함께 지도합니다. 소자·회로·시스템을 아우르는 공동 연구로 학생은 여러 교수의 지도를 함께 받습니다.':
-      'Three faculty members advise students together in one group. Through joint research spanning devices, circuits and systems, students learn from several advisors.',
     '교수 · 모바일융합공학과': 'Professor · Dept. of Mobile Convergence Engineering',
     '부교수 · 반도체시스템공학과': 'Associate Professor · Dept. of Semiconductor System Engineering',
     '조교수 · 반도체시스템공학과': 'Assistant Professor · Dept. of Semiconductor System Engineering',
