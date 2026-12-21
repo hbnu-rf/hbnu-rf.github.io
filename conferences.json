@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-21",
  "fullCheck": "2026-12-16",
  "note": "주요 학회 일정. 공식 사이트 기준으로 예약 작업이 매주 확인해 고칩니다. 날짜는 현지 기준, 마감 시각은 각 학회 공지를 따릅니다. only: \"public\"=홈페이지에만, \"members\"=멤버 페이지에만 표시. start/end가 null이면 개최일 미발표(datesNote에 보통 개최 시기).",
  "items": [
@@ -141,10 +141,10 @@
    "start": "2027-10-04",
    "end": "2027-10-05",
    "city": "Milan, Italy",
-   "deadline": null,
-   "deadlineNote": "미발표",
+   "deadline": "2027-03-31",
+   "deadlineNote": "23:59 UTC+1",
    "url": "https://www.eumw.eu",
-   "source": "https://www.eumw.eu/?p=8",
+   "source": "https://www.eumw.eu/wp-content/uploads/2025/05/5466_eumw2027_call_for_papers-07_ONL.pdf",
    "reg": null,
    "regNote": "미발표"
   },
@@ -156,10 +156,10 @@
    "start": "2027-10-05",
    "end": "2027-10-07",
    "city": "Milan, Italy",
-   "deadline": null,
-   "deadlineNote": "미발표",
+   "deadline": "2027-03-31",
+   "deadlineNote": "23:59 UTC+1",
    "url": "https://www.eumw.eu",
-   "source": "https://www.eumw.eu/?p=8",
+   "source": "https://www.eumw.eu/wp-content/uploads/2025/05/5466_eumw2027_call_for_papers-07_ONL.pdf",
    "reg": null,
    "regNote": "미발표"
   },
