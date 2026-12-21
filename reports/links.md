@@ -1,6 +1,6 @@
-# 링크 점검 (2026-12-20)
+# 링크 점검 (2026-12-21)
 
-전체 96개 · 끊김 0개 · 확인 불가 8개
+전체 96개 · 끊김 0개 · 확인 불가 5개
 
 ## 끊긴 링크 (고쳐야 함)
 
@@ -12,7 +12,4 @@
 - https://jkimst.org/journal/view.php?viewtype=pubreader&number=1870 (URLError)
 - https://onlinelibrary.wiley.com/doi/abs/10.1002/mop.30237 (403)
 - https://onlinelibrary.wiley.com/doi/abs/10.1002/mop.33019 (403)
-- https://scholar.google.com/citations?user=NUBn3rMAAAAJ&hl=ko (403)
-- https://scholar.google.com/citations?user=ahSi9zcAAAAJ&hl=ko (403)
-- https://scholar.google.com/citations?user=cKZYedQAAAAJ&hl=ko (403)
 - https://www.asscc.org/ (URLError)
