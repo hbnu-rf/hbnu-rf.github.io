@@ -3,10 +3,11 @@
 
 - index.html 하나가 원본이다. 이 스크립트는 그 사본을 메뉴별 폴더에 두고,
   페이지마다 제목·설명·대표 주소(canonical)·언어를 바꿔 검색엔진이 따로 읽게 한다.
-- sitemap.xml 과 robots.txt 도 함께 만든다.
+- sitemap.xml, robots.txt, rss.xml(소식 목록, 네이버 수집용)도 함께 만든다.
 - GitHub Actions(pages.yml, sync.yml)가 index.html 이 바뀔 때마다 자동으로 돌린다.
   손으로 만든 폴더(research/ 등)는 고치지 말고 index.html 을 고친다.
 """
+import hashlib
 import html
 import json
 import os
@@ -118,6 +119,29 @@ def write(rel, text):
         open(p, 'w', encoding='utf-8').write(text)
 
 
+def rss():
+    """data.js 의 소식(news)으로 rss.xml 을 만든다. 구글 사이트 동기화 뒤 매주 갱신된다."""
+    import json
+    from email.utils import format_datetime
+    from datetime import datetime, timezone, timedelta
+    from xml.sax.saxutils import escape
+    s = open(os.path.join(ROOT, 'data.js'), encoding='utf-8').read()
+    news = json.loads(s[s.index('{'):s.rindex('}') + 1]).get('news', [])
+    kst = timezone(timedelta(hours=9))
+    items = []
+    for i, n in enumerate(news[:30]):
+        m = re.match(r'(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?', str(n[0]))
+        d = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3) or 1), 9, tzinfo=kst) if m else datetime.now(kst)
+        t = re.sub(r'\s+', ' ', str(n[1])).strip()
+        items.append(f'<item><title>{escape(t[:120])}</title><link>{SITE}/news/</link>'
+                     f'<guid isPermaLink="false">hbnu-rf-news-{escape(str(n[0]))}-{hashlib.md5(t.encode()).hexdigest()[:10]}</guid>'
+                     f'<pubDate>{format_datetime(d)}</pubDate><description>{escape(t)}</description></item>')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+            f'<title>HBNU-RF Group 소식</title><link>{SITE}/</link>'
+            '<description>국립한밭대학교 RF 집적회로 연구실(HBNU-RF Group) 소식</description><language>ko</language>'
+            + ''.join(items) + '</channel></rss>\n')
+
+
 def main():
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     assert '<!--hreflang-->' in src, 'index.html 에 <!--hreflang--><!--/hreflang--> 표시가 필요합니다'
@@ -161,6 +185,7 @@ def main():
     p = os.path.join(ROOT, 'sitemap.xml')
     if not os.path.exists(p) or re.sub(r'<lastmod>[^<]*</lastmod>', '', open(p, encoding='utf-8').read()) != re.sub(r'<lastmod>[^<]*</lastmod>', '', sm):
         write('sitemap.xml', sm)
+    write('rss.xml', rss())
     write('robots.txt', 'User-agent: *\nDisallow: /members.html\nDisallow: /leave.html\n\nSitemap: https://hbnu-rf.github.io/sitemap.xml\n')
     print(f'pages: {len(made)} + 404, sitemap: {len(rows)} urls')
 
