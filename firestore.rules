@@ -9,6 +9,7 @@ rules_version = '2';
 // - 장비(equip)는 구성원 누구나 등록하고, 등록한 사람과 관리자가 고치거나 지웁니다.
 // - 장비 예약(bk)은 1시간 한 칸이 문서 하나라서, 같은 시간을 두 사람이 잡을 수 없습니다.
 // - 장비 조합(presets)은 본인만 봅니다.
+// - 구매 요청(buy)은 구성원 모두 보고, 요청자는 '요청' 상태일 때만 고치거나 지우며, 상태는 관리자만 바꿉니다.
 // - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
 // 관리자를 추가하려면 아래 목록에 이메일을 넣거나, 마스터(g.jeong2532@gmail.com)가 페이지에서 추가하면 됩니다.
@@ -254,6 +255,38 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email', 'name', 'eqs', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.eqs is list && request.resource.data.eqs.size() > 0 && request.resource.data.eqs.size() <= 12;
+    }
+
+    // ---------- 구매 요청 ----------
+    function validBuy(d) {
+      return d.keys().hasOnly(['item', 'spec', 'maker', 'qty', 'price', 'url', 'why', 'urg', 'eq', 'email', 'name',
+                               'status', 'memo', 'decidedBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['item', 'qty', 'email', 'name', 'status', 'createdAt', 'updatedAt'])
+        && d.item is string && d.item.size() > 0 && d.item.size() <= 100
+        && d.get('spec', '') is string && d.get('spec', '').size() <= 200
+        && d.get('maker', '') is string && d.get('maker', '').size() <= 60
+        && d.qty is int && d.qty >= 1 && d.qty <= 9999
+        && d.get('price', 0) is int && d.get('price', 0) >= 0 && d.get('price', 0) <= 1000000000
+        && d.get('url', '') is string && d.get('url', '').size() <= 500
+        && d.get('why', '') is string && d.get('why', '').size() <= 500
+        && d.get('urg', 'mid') in ['high', 'mid', 'low']
+        && d.get('eq', '') is string && d.get('eq', '').size() <= 10
+        && d.name is string && d.name.size() <= 40
+        && d.status in ['req', 'ok', 'ordered', 'got', 'hold', 'no']
+        && d.get('memo', '') is string && d.get('memo', '').size() <= 300;
+    }
+    match /buy/{id} {
+      allow read: if crew();
+      allow create: if crew() && validBuy(request.resource.data)
+        && request.resource.data.email == me() && request.resource.data.status == 'req'
+        && request.resource.data.get('memo', '') == '';
+      // 요청자: '요청' 상태일 때 내용만 고침 / 관리자: 상태·메모 포함 모두
+      allow update: if crew() && validBuy(request.resource.data) && (
+        isAdmin()
+        || (resource.data.email == me() && resource.data.status == 'req'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['item', 'spec', 'maker', 'qty', 'price', 'url', 'why', 'urg', 'eq', 'updatedAt'])));
+      allow delete: if crew() && (isAdmin() || (resource.data.email == me() && resource.data.status == 'req'));
     }
 
     match /admins/{email} {

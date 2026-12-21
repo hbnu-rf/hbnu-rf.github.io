@@ -128,6 +128,16 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 [hidden]{display:none!important}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header .who .em{display:none}
  table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}table.resp td{display:flex;gap:10px;border:0;padding:3px 0}table.resp td::before{content:attr(data-l);min-width:64px;color:var(--ink2);font-size:13px}table.resp td.n{text-align:left}table.resp td:empty{display:none}}
+/* ---------- 구매 요청 ---------- */
+.buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 8px;border-radius:8px;border-top:1px solid var(--line);cursor:pointer}
+.buy:first-child{border-top:0}.buy:hover{background:var(--soft)}
+.buy .it{font-weight:700;font-size:15px}.buy .sp2{font-size:13px;color:var(--ink2)}
+.buy .mt{font-size:12.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}
+.buy .rt{text-align:right;white-space:nowrap;font-size:13.5px}.buy .rt b{display:block;font:700 15px 'Space Grotesk',sans-serif}
+.buy .why{grid-column:1/-1;font-size:13px;color:var(--ink2)}
+.u-high{color:var(--bad);font-weight:700}.u-low{color:var(--ink2)}
+.b.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.b.ordered{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.b.got{background:var(--soft);color:var(--ink2)}.b.hold{background:color-mix(in srgb,var(--wait) 18%,transparent);color:var(--wait)}.b.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.b.req{background:color-mix(in srgb,var(--c3,#2b91ba) 16%,transparent);color:var(--c3,#2b91ba)}
 /* ---------- 장비 예약 ---------- */
 .eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
 .eqc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
@@ -266,6 +276,15 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         <p class="muted" style="font-size:13.5px;margin-top:6px">자주 함께 쓰는 장비를 묶어 두면 한 번에 같은 시간으로 예약할 수 있습니다. 조합은 나만 봅니다.</p>
         <div id="eq-ps" style="margin-top:10px"></div>
       </div>
+      <div class="card" id="buy-card">
+        <div class="row"><h2 style="margin:0">구매 요청 <span class="tag" id="buy-n" hidden></span></h2><span class="sp"></span>
+          <button class="btn ghost sm" type="button" id="buy-csv">엑셀(CSV) 저장</button>
+          <button class="btn sm" type="button" id="buy-new">+ 구매 요청</button></div>
+        <p class="muted" style="font-size:13.5px;margin-top:6px">커넥터·케이블·어댑터·부품처럼 필요한 것을 생길 때마다 구체적으로 적어 두세요. 예산이 생기면 이 목록에서 바로 구매합니다. 같은 물건이 이미 있으면 새로 적지 말고 그 요청을 확인하세요.</p>
+        <div class="seg" id="buy-f" style="margin-top:12px"></div>
+        <div id="buy-sum" class="muted" style="font-size:13.5px;margin-top:10px"></div>
+        <div id="buy-list" style="margin-top:6px"></div>
+      </div>
     </div>
     <div id="eq-det-v" hidden>
       <p><a href="#eq" class="eq-back">← 장비 목록</a></p>
@@ -316,6 +335,31 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         </div>
         <p class="msg" id="bk-msg" hidden></p>
         <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" type="button" id="bk-x">닫기</button><button class="btn" type="submit" id="bk-ok">예약</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="dlg" id="buy-dlg">
+      <form id="buy-fm" method="dialog">
+        <h2 id="buy-h">구매 요청</h2>
+        <div class="grid">
+          <label style="grid-column:1/-1">품명<input id="by-item" maxlength="100" required placeholder="예: 2.92 mm(F) – SMA(M) 어댑터"></label>
+          <label style="grid-column:1/-1">규격·모델명·부품번호<input id="by-spec" maxlength="200" placeholder="예: 40 GHz, Pasternack PE9659"></label>
+          <label>제조사 <span class="h">(선택)</span><input id="by-maker" maxlength="60"></label>
+          <label>수량<input type="number" id="by-qty" min="1" max="9999" value="1" required></label>
+          <label>예상 단가(원) <span class="h">(모르면 비워 두기)</span><input type="number" id="by-price" min="0" step="100" placeholder="0"></label>
+          <label>급한 정도<select id="by-urg"><option value="high">급함</option><option value="mid" selected>보통</option><option value="low">여유</option></select></label>
+          <label style="grid-column:1/-1">구매처 링크 <span class="h">(선택)</span><input type="url" id="by-url" maxlength="500" placeholder="https://"></label>
+          <label>관련 장비 <span class="h">(선택)</span><select id="by-eq"></select></label>
+          <label style="grid-column:1/-1">용도·이유<textarea id="by-why" maxlength="500" placeholder="예: NA-01 측정용 어댑터가 1개뿐이라 동시에 두 포트 측정 불가"></textarea></label>
+        </div>
+        <div id="by-adm" hidden>
+          <div class="grid" style="margin-top:12px">
+            <label>상태<select id="by-st"></select></label>
+            <label>교수 메모<input id="by-memo" maxlength="300" placeholder="예: 1월 과제비로 구매"></label>
+          </div>
+        </div>
+        <p class="msg" id="by-msg" hidden></p>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="by-del" hidden>삭제</button><span class="sp"></span><button class="btn ghost" type="button" id="by-x">닫기</button><button class="btn" type="submit" id="by-ok">저장</button></div>
       </form>
     </dialog>
 
@@ -649,7 +693,7 @@ A.onAuthStateChanged(auth,async u=>{
   if(!m||!m.active){$('den-email').textContent=email;
     $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
     show('denied');return}
-  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();LEAVE_VIEW='student';portal();
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();startBuy();LEAVE_VIEW='student';portal();
 });
 
 
@@ -659,8 +703,8 @@ const isTest=e=>ADMIN_EMAILS.includes(e)||ADM.some(a=>a.email===e)||(ADMIN_ME&&e
 const testTag=e=>isTest(e)?' <span class="tag test">테스트</span>':'';
 function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;$('pt-lj').hidden=true;LJ_P='write';document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
   $('pv').hidden=!on;$('btn-pv').textContent=on?'교수 화면으로':'학생 화면 보기';
-  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();LEAVE_VIEW='student'}
-  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();LEAVE_VIEW='admin'}
+  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();startBuy();LEAVE_VIEW='student'}
+  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();startBuy();LEAVE_VIEW='admin'}
   portal()}
 $('pv-exit').onclick=()=>setPreview(false);
 $('pv-clear').onclick=async()=>{if(!PREVIEW)return;const n=MY.length+MYLOG.length;if(!n)return alert('지울 테스트 기록이 없어요.');
@@ -1486,6 +1530,54 @@ $('eq-label-btn').onclick=()=>{const L=EQ.filter(e=>!EQ_CAT||e.cat===EQ_CAT);if(
   <p class="p">${L.length}개 라벨 · 인쇄 창에서 ‘배율 100%’로 인쇄한 뒤 잘라서 장비에 붙여 주세요.</p><div class="g">${L.map(e=>`<div class="l"><div><div class="t">${esc(e.tag)}</div><div class="n">${esc(e.name)}</div>${e.asset?`<div class="a">자산번호 ${esc(e.asset)}</div>`:''}<div class="b">HBNU-RF · QR로 예약</div></div><div class="q" data-u="${esc(base+'#eq/'+e.tag)}"></div></div>`).join('')}</div>
   <script src="${location.origin}/assets/qrcode.js"><\/script><script>document.querySelectorAll('.q').forEach(function(d){var q=qrcode(0,'M');q.addData(d.dataset.u);q.make();d.innerHTML=q.createSvgTag(2,0)});setTimeout(function(){print()},400)<\/script></html>`);
   w.document.close()};
+
+/* =================== 구매 요청 =================== */
+const BUY_ST={req:'요청',ok:'구매 예정',ordered:'주문함',got:'받음',hold:'보류',no:'안 함'};
+const BUY_U={high:'급함',mid:'보통',low:'여유'};
+let BUY=[],BUY_F='open',BUY_EDIT=null;
+const won=n=>n?n.toLocaleString('ko-KR')+'원':'';
+function startBuy(){unsub.push(F.onSnapshot(F.collection(db,'buy'),s=>{BUY=s.docs.map(d=>({id:d.id,...d.data()}));drawBuy()},e=>{$('buy-list').innerHTML=`<p class="empty">불러오지 못했습니다 (${esc(e.code)})</p>`}))}
+function drawBuy(){const open=x=>['req','ok','ordered','hold'].includes(x.status);
+  const F_={open:['진행 중',open],req:['요청',x=>x.status==='req'],ok:['구매 예정',x=>x.status==='ok'],done:['받음·안 함',x=>['got','no'].includes(x.status)],all:['전체',()=>true]};
+  $('buy-f').innerHTML=Object.entries(F_).map(([k,[l,f]])=>`<button type="button" data-bf="${k}" aria-pressed="${BUY_F===k}">${l} ${BUY.filter(f).length}</button>`).join('');
+  const nreq=BUY.filter(x=>x.status==='req').length;$('buy-n').hidden=!nreq||!ME.admin;$('buy-n').textContent=`새 요청 ${nreq}`;
+  const uo={high:0,mid:1,low:2},L=BUY.filter(F_[BUY_F][1]).sort((a,b)=>(open(b)-open(a))||(uo[a.urg||'mid']-uo[b.urg||'mid'])||(b.createdAt-a.createdAt));
+  const sum=L.filter(open).reduce((t,x)=>t+(x.price||0)*(x.qty||1),0),unk=L.filter(x=>open(x)&&!x.price).length;
+  $('buy-sum').textContent=L.filter(open).length?`진행 중 ${L.filter(open).length}건 · 예상 합계 ${won(sum)||'0원'}${unk?` (가격 모름 ${unk}건 제외)`:''}`:'';
+  $('buy-list').innerHTML=L.length?L.map(x=>`<div class="buy" data-bid="${x.id}"><div><span class="it">${esc(x.item)}</span>${x.spec?` <span class="sp2">${esc(x.spec)}</span>`:''}
+    <div class="mt"><span class="b ${x.status}">${BUY_ST[x.status]}</span><span class="u-${x.urg||'mid'}">${BUY_U[x.urg||'mid']}</span>${x.maker?`<span>${esc(x.maker)}</span>`:''}${x.eq?`<span>${esc(x.eq)}</span>`:''}<span>${esc(x.name)} · ${new Date(x.createdAt).toLocaleDateString('ko-KR')}</span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구매처 ↗</a>`:''}</div></div>
+    <div class="rt"><b>× ${x.qty}</b>${x.price?won(x.price*x.qty):'가격 모름'}</div>
+    ${x.why||x.memo?`<div class="why">${esc(x.why||'')}${x.memo?`${x.why?' · ':''}<b>교수 메모:</b> ${esc(x.memo)}`:''}</div>`:''}</div>`).join('')
+    :`<p class="empty">${BUY.length?'해당하는 요청이 없습니다.':'아직 구매 요청이 없습니다.'}</p>`}
+$('buy-f').addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){BUY_F=b.dataset.bf;drawBuy()}});
+function openBuy(x){BUY_EDIT=x?x.id:null;say($('by-msg'),'');const own=!x||x.email===ME.email,edit=!x||(own&&x.status==='req')||ME.admin;
+  $('buy-h').textContent=x?(edit?'구매 요청 수정':'구매 요청 보기'):'구매 요청';
+  $('by-eq').innerHTML='<option value="">없음</option>'+EQ.map(e=>`<option value="${esc(e.tag)}">${esc(e.tag)} ${esc(e.name)}</option>`).join('');
+  $('by-item').value=x?x.item:'';$('by-spec').value=x?x.spec||'':'';$('by-maker').value=x?x.maker||'':'';$('by-qty').value=x?x.qty:1;$('by-price').value=x&&x.price?x.price:'';
+  $('by-urg').value=x?x.urg||'mid':'mid';$('by-url').value=x?x.url||'':'';$('by-eq').value=x?x.eq||'':(EQ_CUR||'');$('by-why').value=x?x.why||'':'';
+  $('buy-fm').querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!edit);
+  $('by-adm').hidden=!(ME.admin&&x);$('by-st').innerHTML=Object.entries(BUY_ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  if(x){$('by-st').value=x.status;$('by-memo').value=x.memo||''}
+  $('by-ok').hidden=!edit;$('by-del').hidden=!(x&&(ME.admin||(own&&x.status==='req')));
+  if(x&&!edit&&own)say($('by-msg'),`이미 ‘${BUY_ST[x.status]}’ 상태라 고칠 수 없습니다. 바꿀 점은 교수님께 말씀해 주세요.`,1);
+  $('buy-dlg').showModal()}
+$('buy-new').onclick=()=>openBuy(null);
+$('by-x').onclick=()=>$('buy-dlg').close();
+$('buy-list').addEventListener('click',e=>{const r=e.target.closest('[data-bid]');if(r)openBuy(BUY.find(x=>x.id===r.dataset.bid))});
+$('by-del').onclick=async()=>{if(!confirm('이 구매 요청을 지울까요?'))return;try{await F.deleteDoc(F.doc(db,'buy',BUY_EDIT));$('buy-dlg').close()}catch(err){say($('by-msg'),'지우지 못했습니다: '+(err.code||err.message))}};
+$('buy-fm').onsubmit=async e=>{e.preventDefault();const item=$('by-item').value.trim(),qty=Math.round(+$('by-qty').value),price=Math.round(+$('by-price').value||0);
+  if(!item)return say($('by-msg'),'품명을 적어 주세요.');if(!(qty>=1))return say($('by-msg'),'수량을 1 이상으로 적어 주세요.');
+  const d={item,spec:$('by-spec').value.trim(),maker:$('by-maker').value.trim(),qty,price,url:$('by-url').value.trim(),why:$('by-why').value.trim(),urg:$('by-urg').value,eq:$('by-eq').value,updatedAt:Date.now()};
+  $('by-ok').disabled=true;
+  try{if(BUY_EDIT){const x=BUY.find(b=>b.id===BUY_EDIT);if(ME.admin){d.status=$('by-st').value;d.memo=$('by-memo').value.trim();if(d.status!==x.status)d.decidedBy=ME.email}
+      await F.updateDoc(F.doc(db,'buy',BUY_EDIT),d)}
+    else await F.addDoc(F.collection(db,'buy'),{...d,email:ME.email,name:ME.name,status:'req',memo:'',createdAt:Date.now()});
+    $('buy-dlg').close()}catch(err){say($('by-msg'),'저장하지 못했습니다: '+(err.code||err.message))}finally{$('by-ok').disabled=false}};
+$('buy-csv').onclick=()=>{const L=BUY.filter(x=>['req','ok','ordered','hold'].includes(x.status));if(!L.length)return alert('진행 중인 구매 요청이 없습니다.');
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',H=['상태','급한 정도','품명','규격·모델','제조사','수량','예상 단가','예상 금액','관련 장비','용도','구매처','요청자','요청일','교수 메모'];
+  const rows=L.map(x=>[BUY_ST[x.status],BUY_U[x.urg||'mid'],x.item,x.spec,x.maker,x.qty,x.price||'',x.price?x.price*x.qty:'',x.eq,x.why,x.url,x.name,new Date(x.createdAt).toLocaleDateString('ko-KR'),x.memo].map(q).join(','));
+  const blob=new Blob(['\ufeff'+[H.map(q).join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`구매요청_${todayS()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 </script>
 </body>
 </html>
