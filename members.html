@@ -79,6 +79,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ptabs{display:flex;gap:6px;margin:0 0 10px;border-bottom:1px solid var(--line)}
 .ptabs a{font-weight:700;font-size:16px;color:var(--ink2);text-decoration:none;padding:10px 16px;border-bottom:3px solid transparent}
 .ptabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.ptabs{overflow-x:auto;scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}.ptabs a{white-space:nowrap;flex:none}
+@media(max-width:520px){.ptabs{gap:0}.ptabs a{padding:10px 11px;font-size:15px}}
 .nt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:14px}
 .nt h3{font-size:18px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nt .meta{font-size:13px;color:var(--ink2);margin-top:2px}
@@ -126,6 +128,51 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 [hidden]{display:none!important}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header .who .em{display:none}
  table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}table.resp td{display:flex;gap:10px;border:0;padding:3px 0}table.resp td::before{content:attr(data-l);min-width:64px;color:var(--ink2);font-size:13px}table.resp td.n{text-align:left}table.resp td:empty{display:none}}
+/* ---------- 장비 예약 ---------- */
+.eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
+.eqc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.eqc:hover{border-color:var(--acc)}.eqc:focus-visible{outline:2px solid var(--acc)}
+.eqc .ph{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;color:var(--ink2);font-size:13px;overflow:hidden}
+.eqc .ph img{width:100%;height:100%;object-fit:cover}
+.eqc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
+.eqc .tg,.eq-head .tg{font:700 13px 'Space Grotesk',sans-serif;color:var(--acc);letter-spacing:.02em}
+.eqc b{font-size:15px;line-height:1.35}
+.eqc .s{font-size:12.5px;color:var(--ink2)}
+@media(max-width:520px){.eqg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.eqc .bd{padding:8px 9px 10px}.eqc b{font-size:13.5px}.eqc .s{font-size:11.5px}}
+.eqc .now{font-size:12px;font-weight:600;color:var(--ok)}.eqc .now.busy{color:var(--wait)}.eqc .now.rep{color:var(--bad)}
+.eq-head{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+.eq-head .ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--ink2);font-size:13px}
+.eq-head .ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.eq-head h1{margin:2px 0 8px;font-size:24px}
+.eq-head dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
+.eq-head dt{color:var(--ink2)}.eq-head dd{margin:0}
+.eq-head .nt{white-space:pre-wrap;margin-top:10px}
+@media(max-width:640px){.eq-head{grid-template-columns:1fr}.eq-head .ph{aspect-ratio:auto;height:180px}.eq-head h1{font-size:20px}#eq-wk-l{min-width:0!important;font-size:14px}.eqt td.c{min-width:58px}}
+.eq-tw{margin-top:12px;max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.eqt{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:640px}
+.eqt th{position:sticky;top:0;background:var(--card);z-index:2;text-align:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.eqt th.td{color:var(--acc)}
+.eqt td{padding:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);height:30px;text-align:center;vertical-align:middle}
+.eqt td.hr{position:sticky;left:0;background:var(--card);z-index:1;border-left:0;color:var(--ink2);font:500 12px 'Space Grotesk',sans-serif;padding:0 8px;white-space:nowrap}
+.eqt td.c{cursor:pointer;min-width:74px}
+.eqt td.c:hover{background:var(--soft)}
+.eqt td.past{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 45%,transparent) 6px 7px);cursor:default}
+.eqt td.oth{background:color-mix(in srgb,var(--wait) 16%,transparent);color:var(--ink);cursor:default}
+.eqt td.me{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:700;cursor:pointer}
+.eqt td.sel{background:color-mix(in srgb,var(--acc) 40%,transparent)!important}
+.eqt td span{display:block;max-width:90px;margin:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.eq-ck{flex-direction:row;align-items:center;font-weight:400;gap:6px}.eq-ck input{width:auto;min-height:0}
+.dlg{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card);color:inherit;width:min(560px,94vw);max-height:90vh}
+.dlg::backdrop{background:rgba(0,0,0,.5)}
+.dlg h2{margin-top:0}
+#eq-ph-prev img{max-height:160px;border-radius:10px}
+.eq-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:44vh;overflow:auto}
+.eq-pick label{flex-direction:row;align-items:center;gap:8px;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.eq-pick input{width:auto;min-height:0}
+.eqm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.eqm:first-child{border-top:0}
+.eqm .d{font:600 14px 'Space Grotesk',sans-serif;color:var(--acc);min-width:9.5em}
+.eq-pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -167,6 +214,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     <a href="#notice" role="tab" data-pt="notice">공지</a>
     <a href="#leave" role="tab" data-pt="leave">근태 <span class="tag" id="pt-badge" hidden></span></a>
     <a href="#log" role="tab" data-pt="log">연구일지 <span class="tag" id="pt-lj" hidden></span></a>
+    <a href="#eq" role="tab" data-pt="eq">장비</a>
     <a href="#conf" role="tab" data-pt="conf">학회</a>
   </nav>
 
@@ -195,6 +243,92 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <div class="tw" style="margin-top:12px"><table class="resp" id="cf-table"></table></div>
       <p class="muted" id="cf-up" style="font-size:13px;margin-top:10px"></p>
     </div>
+  </section>
+
+  <!-- 장비 예약 -->
+  <section id="v-eq" hidden>
+    <div id="eq-list-v">
+      <h1>장비 예약</h1>
+      <p class="muted">연구실 장비를 1시간 단위로 예약합니다. 장비는 누구나 등록할 수 있고, 등록하면 종류별 번호(예: NA-01)가 붙습니다. ‘라벨 인쇄’로 번호와 QR 코드 라벨을 뽑아 실제 장비에 붙여 주세요. QR을 찍으면 그 장비의 예약 화면이 열립니다.</p>
+      <div class="card" id="eq-mine-card" hidden>
+        <h2>내 예약</h2>
+        <div id="eq-mine"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">장비 <span class="muted" id="eq-n" style="font-size:15px;font-weight:400"></span></h2><span class="sp"></span>
+          <button class="btn ghost sm" type="button" id="eq-label-btn">라벨 인쇄</button>
+          <button class="btn sm" type="button" id="eq-add-btn">+ 장비 등록</button></div>
+        <div class="seg" id="eq-cats" style="margin-top:14px"></div>
+        <div class="eqg" id="eq-grid"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">내 장비 조합</h2><span class="sp"></span><button class="btn ghost sm" type="button" id="eq-ps-new">+ 조합 만들기</button></div>
+        <p class="muted" style="font-size:13.5px;margin-top:6px">자주 함께 쓰는 장비를 묶어 두면 한 번에 같은 시간으로 예약할 수 있습니다. 조합은 나만 봅니다.</p>
+        <div id="eq-ps" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div id="eq-det-v" hidden>
+      <p><a href="#eq" class="eq-back">← 장비 목록</a></p>
+      <div class="card eq-head" id="eq-head"></div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">예약 현황</h2><span class="sp"></span>
+          <button class="btn ghost sm" type="button" id="eq-wk-prev" aria-label="이전 주">‹</button>
+          <b id="eq-wk-l" style="min-width:9em;text-align:center"></b>
+          <button class="btn ghost sm" type="button" id="eq-wk-next" aria-label="다음 주">›</button>
+          <button class="btn ghost sm" type="button" id="eq-wk-today">이번 주</button></div>
+        <p class="muted" style="font-size:13.5px;margin-top:8px">빈칸을 누르고 같은 날의 다른 칸을 누르면 그 사이 시간이 선택됩니다. 한 칸만 쓰려면 같은 칸을 두 번 누르세요. 내 예약을 누르면 취소할 수 있습니다.</p>
+        <div class="row" style="margin-top:6px"><label class="eq-ck"><input type="checkbox" id="eq-night"> 0–7시도 보기</label><span class="sp"></span><button class="btn ghost sm" type="button" id="eq-long">여러 날에 걸쳐 예약</button></div>
+        <div class="tw eq-tw"><table class="eqt" id="eq-table"></table></div>
+        <p class="msg" id="eq-t-msg" hidden></p>
+      </div>
+    </div>
+
+    <dialog class="dlg" id="eq-dlg">
+      <form id="eq-f" method="dialog">
+        <h2 id="eq-f-h">장비 등록</h2>
+        <div class="grid">
+          <label>종류<select id="eq-cat"></select></label>
+          <label>번호<input id="eq-tag" disabled><span class="h">종류를 고르면 자동으로 정해집니다</span></label>
+          <label style="grid-column:1/-1">장비 이름<input id="eq-name" maxlength="60" required placeholder="예: Network Analyzer"></label>
+          <label>모델명<input id="eq-model" maxlength="80" placeholder="예: Keysight N5227B"></label>
+          <label>학교 자산번호 <span class="h">(있으면)</span><input id="eq-asset" maxlength="40"></label>
+          <label>위치<select id="eq-loc"><option>N4-413</option><option>N8-308-1</option><option value="">기타</option></select></label>
+          <label id="eq-st-l">상태<select id="eq-st"><option value="ok">사용 가능</option><option value="repair">수리·점검 중</option></select></label>
+          <label style="grid-column:1/-1">사진 <span class="h">휴대폰으로 찍어 올리면 작게 줄여 저장합니다</span><input type="file" id="eq-photo" accept="image/*"></label>
+          <div style="grid-column:1/-1" id="eq-ph-prev"></div>
+          <label style="grid-column:1/-1">사용 시 주의사항·메모<textarea id="eq-note" maxlength="500" placeholder="예: 포트 2.4 mm, 사용 후 교정 키트 원위치"></textarea></label>
+        </div>
+        <p class="msg" id="eq-f-msg" hidden></p>
+        <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" type="button" value="x" id="eq-f-x">닫기</button><button class="btn" id="eq-f-ok" type="submit" value="ok">등록</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="dlg" id="bk-dlg">
+      <form id="bk-f" method="dialog">
+        <h2>예약하기</h2>
+        <div id="bk-eqs" class="row" style="margin:6px 0 12px"></div>
+        <div class="grid">
+          <label>날짜<input type="date" id="bk-day" required></label>
+          <label>시작 시각<select id="bk-h"></select></label>
+          <label>사용 시간<select id="bk-n"></select></label>
+          <label>끝나는 시각<input id="bk-end" disabled></label>
+          <label style="grid-column:1/-1">목적 <span class="h">(선택)</span><input id="bk-purpose" maxlength="100" placeholder="예: PA 칩 대신호 측정"></label>
+        </div>
+        <p class="msg" id="bk-msg" hidden></p>
+        <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" type="button" id="bk-x">닫기</button><button class="btn" type="submit" id="bk-ok">예약</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="dlg" id="ps-dlg">
+      <form id="ps-f" method="dialog">
+        <h2 id="ps-h">장비 조합 만들기</h2>
+        <label>조합 이름<input id="ps-name" maxlength="40" required placeholder="예: PA 측정 세트"></label>
+        <p class="muted" style="font-size:13.5px;margin:12px 0 6px">함께 쓸 장비를 고르세요 (최대 12개)</p>
+        <div id="ps-list" class="eq-pick"></div>
+        <p class="msg" id="ps-msg" hidden></p>
+        <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" type="button" id="ps-x">닫기</button><button class="btn" type="submit">저장</button></div>
+      </form>
+    </dialog>
   </section>
 
   <!-- 연구일지 -->
@@ -459,8 +593,8 @@ const V='12.19.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LEAVE_VIEW=null;
-const show=v=>{['setup','login','denied','student','admin','notice','log','conf'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf'].includes(v);if(v==='conf')loadConf()};
-function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
+const show=v=>{['setup','login','denied','student','admin','notice','log','conf','eq'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf','eq'].includes(v);if(v==='conf')loadConf();if(v==='eq')eqRoute()};
+function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
 addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
 const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
 const TCOL=k=>`var(--t-${k})`;
@@ -515,7 +649,7 @@ A.onAuthStateChanged(auth,async u=>{
   if(!m||!m.active){$('den-email').textContent=email;
     $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
     show('denied');return}
-  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();LEAVE_VIEW='student';portal();
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();LEAVE_VIEW='student';portal();
 });
 
 
@@ -525,8 +659,8 @@ const isTest=e=>ADMIN_EMAILS.includes(e)||ADM.some(a=>a.email===e)||(ADMIN_ME&&e
 const testTag=e=>isTest(e)?' <span class="tag test">테스트</span>':'';
 function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;$('pt-lj').hidden=true;LJ_P='write';document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
   $('pv').hidden=!on;$('btn-pv').textContent=on?'교수 화면으로':'학생 화면 보기';
-  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();LEAVE_VIEW='student'}
-  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();LEAVE_VIEW='admin'}
+  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();LEAVE_VIEW='student'}
+  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();LEAVE_VIEW='admin'}
   portal()}
 $('pv-exit').onclick=()=>setPreview(false);
 $('pv-clear').onclick=async()=>{if(!PREVIEW)return;const n=MY.length+MYLOG.length;if(!n)return alert('지울 테스트 기록이 없어요.');
@@ -1168,6 +1302,190 @@ function drawApps(){const n=APPS.filter(a=>a.status==='new').length;$('app-n').t
       <div class="row" style="margin-top:10px"><input id="am-${a.id}" value="${esc(a.memo||'')}" placeholder="메모 (교수님끼리 보는 내용)" maxlength="1000" style="flex:1;min-width:200px">
         <button class="btn ghost sm" type="button" data-as="contacted" data-id="${a.id}">연락함</button><button class="btn ghost sm" type="button" data-as="done" data-id="${a.id}">완료</button><button class="btn ghost sm" type="button" data-adel="${a.id}">삭제</button></div>
       ${a.handledBy?`<p class="muted" style="font-size:12.5px;margin-top:6px">마지막 처리: ${esc(a.handledBy)}</p>`:''}</div>`}).join(''):'<p class="empty">지원서가 없습니다.</p>'}
+/* =================== 장비 예약 =================== */
+/* 데이터: equip/{태그} 장비, bk/{태그__YYYYMMDDHH} 예약 한 칸(1시간), presets/{id} 내 장비 조합 */
+const EQ_CATS={NA:'네트워크 분석기',SA:'스펙트럼 분석기',SG:'신호 발생기',PM:'전력계',OS:'오실로스코프',PS:'전원 공급기',DM:'멀티미터',PR:'프로브 스테이션',CR:'극저온 장비',AM:'증폭기·부품',CA:'케이블·커넥터',PC:'컴퓨터·서버',ET:'기타'};
+let EQ=[],EQ_TODAY=[],EQ_MINE=[],EQ_PS=[],EQ_WEEK=[],EQ_CAT='',EQ_CUR=null,EQ_WK=null,EQ_SEL=null,EQ_EDIT=null,EQ_PHOTO='',EQ_UN=[],EQ_ON=false,BK_EQS=[];
+const eqById=id=>EQ.find(e=>e.tag===id);
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const monday=s=>{const d=new Date(s+'T00:00');const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
+const WD=['일','월','화','수','목','금','토'];
+const dayL=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+const bkId=(eq,day,h)=>`${eq}__${day.replaceAll('-','')}${p2(h)}`;
+const nowH=()=>new Date().getHours();
+const isPast=(day,h)=>{const t=todayS();return day<t||(day===t&&h<nowH())};
+const canEditEq=e=>!!e&&(ME.admin||e.createdBy===ME.email);
+const runs=L=>{/* 같은 사람·같은 묶음의 연속 칸을 한 줄로 */const o={};L.forEach(b=>{const k=b.grp+'|'+b.eq+'|'+b.day;(o[k]=o[k]||{...b,hs:[]}).hs.push(b.h)});
+  return Object.values(o).map(r=>({...r,h0:Math.min(...r.hs),h1:Math.max(...r.hs)+1})).sort((a,b)=>(a.day+p2(a.h0)).localeCompare(b.day+p2(b.h0)))};
+
+function startEq(){
+  EQ_UN.forEach(f=>f());EQ_UN=[];EQ_ON=true;EQ_WK=monday(todayS());
+  const U=f=>{EQ_UN.push(f);unsub.push(f)};
+  U(F.onSnapshot(F.collection(db,'equip'),s=>{EQ=s.docs.map(d=>d.data()).sort((a,b)=>a.tag.localeCompare(b.tag,undefined,{numeric:true}));drawEqList();if(EQ_CUR)drawEqDet()},e=>eqErr(e)));
+  U(F.onSnapshot(F.query(F.collection(db,'bk'),F.where('day','==',todayS())),s=>{EQ_TODAY=s.docs.map(d=>d.data());drawEqList()},()=>{}));
+  U(F.onSnapshot(F.query(F.collection(db,'bk'),F.where('email','==',ME.email)),s=>{EQ_MINE=s.docs.map(d=>({id:d.id,...d.data()}));drawEqMine()},()=>{}));
+  U(F.onSnapshot(F.query(F.collection(db,'presets'),F.where('email','==',ME.email)),s=>{EQ_PS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.createdAt-b.createdAt);drawEqPs()},()=>{}));
+  eqWeekSub();
+}
+function eqErr(e){$('eq-grid').innerHTML=`<p class="empty">장비 목록을 불러오지 못했습니다 (${esc(e.code||e.message)})</p>`}
+let EQ_WK_UN=null;
+function eqWeekSub(){if(EQ_WK_UN)EQ_WK_UN();const a=EQ_WK,b=addDays(EQ_WK,6);
+  EQ_WK_UN=F.onSnapshot(F.query(F.collection(db,'bk'),F.where('day','>=',a),F.where('day','<=',b)),s=>{EQ_WEEK=s.docs.map(d=>({id:d.id,...d.data()}));if(EQ_CUR)drawEqTable()},()=>{});
+  unsub.push(()=>{if(EQ_WK_UN){EQ_WK_UN();EQ_WK_UN=null}})}
+
+/* ---- 목록 ---- */
+function eqNow(e){if(e.status==='repair')return '<span class="now rep">수리·점검 중</span>';
+  const h=nowH(),b=EQ_TODAY.find(x=>x.eq===e.tag&&x.h===h);
+  if(b){const r=runs(EQ_TODAY.filter(x=>x.eq===e.tag&&x.grp===b.grp))[0];return `<span class="now busy">${esc(b.name)} 사용 중 (~${p2(r?r.h1:h+1)}:00)</span>`}
+  const nx=EQ_TODAY.filter(x=>x.eq===e.tag&&x.h>h).sort((a,b)=>a.h-b.h)[0];
+  return `<span class="now">비어 있음${nx?` · ${p2(nx.h)}시부터 예약`:''}</span>`}
+function drawEqList(){if(!EQ_ON)return;
+  const cats=[...new Set(EQ.map(e=>e.cat))];
+  $('eq-cats').innerHTML=EQ.length?[['','전체 '+EQ.length],...cats.map(c=>[c,`${EQ_CATS[c]||c} ${EQ.filter(e=>e.cat===c).length}`])].map(([c,l])=>`<button type="button" data-c="${c}" aria-pressed="${EQ_CAT===c}">${esc(l)}</button>`).join(''):'';
+  $('eq-n').textContent=EQ.length?`· ${EQ.length}대`:'';
+  const L=EQ.filter(e=>!EQ_CAT||e.cat===EQ_CAT);
+  $('eq-grid').innerHTML=L.length?L.map(e=>`<a class="eqc" href="#eq/${esc(e.tag)}"><span class="ph">${e.photo?`<img src="${e.photo}" alt="" loading="lazy">`:'사진 없음'}</span>
+    <span class="bd"><span class="tg">${esc(e.tag)}</span><b>${esc(e.name)}</b><span class="s">${esc([e.model,e.loc].filter(Boolean).join(' · '))}</span>${eqNow(e)}</span></a>`).join('')
+    :`<p class="empty" style="grid-column:1/-1">${EQ.length?'이 종류의 장비가 없습니다.':'아직 등록된 장비가 없습니다. ‘+ 장비 등록’으로 첫 장비를 올려 주세요.'}</p>`}
+$('eq-cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;EQ_CAT=b.dataset.c;drawEqList()});
+
+function drawEqMine(){const t=todayS(),L=runs(EQ_MINE.filter(b=>b.day>=t));
+  const fut=L.filter(r=>r.day>t||(r.day===t&&r.h1>nowH()));
+  $('eq-mine-card').hidden=!fut.length;
+  /* 같은 묶음(grp)은 한 줄에 장비를 모아서 */
+  const G={};fut.forEach(r=>{const k=r.grp+'|'+r.day+'|'+r.h0+'|'+r.h1;(G[k]=G[k]||{...r,eqs:[]}).eqs.push(r.eq)});
+  $('eq-mine').innerHTML=Object.values(G).slice(0,20).map(g=>`<div class="eqm"><span class="d">${dayL(g.day)} ${p2(g.h0)}–${p2(g.h1)}시</span>${g.eqs.map(x=>`<a class="eq-pill" href="#eq/${esc(x)}">${esc(x)} ${esc((eqById(x)||{}).name||'')}</a>`).join('')}${g.purpose?`<span class="muted" style="font-size:13px">${esc(g.purpose)}</span>`:''}<span class="sp"></span><button class="btn ghost sm" type="button" data-cg="${esc(g.grp)}" data-cd="${g.day}">취소</button></div>`).join('')}
+$('eq-mine').addEventListener('click',async e=>{const b=e.target.closest('[data-cg]');if(!b)return;
+  const L=EQ_MINE.filter(x=>x.grp===b.dataset.cg&&x.day===b.dataset.cd&&!isPast(x.day,x.h));if(!L.length)return;
+  if(!confirm(`이 예약(${L.length}칸)을 취소할까요?`))return;await eqDel(L)});
+async function eqDel(L){const bt=F.writeBatch(db);L.forEach(x=>bt.delete(F.doc(db,'bk',x.id||bkId(x.eq,x.day,x.h))));try{await bt.commit()}catch(e){alert('취소하지 못했습니다: '+(e.code||e.message))}}
+
+/* ---- 장비 조합 ---- */
+function drawEqPs(){$('eq-ps').innerHTML=EQ_PS.length?EQ_PS.map(p=>`<div class="eqm"><b style="min-width:8em">${esc(p.name)}</b>${p.eqs.map(x=>`<span class="eq-pill">${esc(x)}${eqById(x)?'':' (삭제됨)'}</span>`).join('')}<span class="sp"></span>
+  <button class="btn sm" type="button" data-pb="${p.id}">이 조합으로 예약</button><button class="btn ghost sm" type="button" data-pe="${p.id}">수정</button><button class="btn ghost sm" type="button" data-pd="${p.id}">삭제</button></div>`).join('')
+  :'<p class="muted" style="font-size:14px">저장한 조합이 없습니다.</p>'}
+let PS_EDIT=null;
+function openPs(p){PS_EDIT=p?p.id:null;$('ps-h').textContent=p?'장비 조합 수정':'장비 조합 만들기';$('ps-name').value=p?p.name:'';say($('ps-msg'),'');
+  $('ps-list').innerHTML=EQ.length?EQ.map(e=>`<label><input type="checkbox" value="${esc(e.tag)}"${p&&p.eqs.includes(e.tag)?' checked':''}> <b>${esc(e.tag)}</b> ${esc(e.name)}</label>`).join(''):'<p class="muted">먼저 장비를 등록해 주세요.</p>';
+  $('ps-dlg').showModal()}
+$('eq-ps-new').onclick=()=>openPs(null);
+$('ps-x').onclick=()=>$('ps-dlg').close();
+$('ps-f').onsubmit=async e=>{e.preventDefault();const eqs=[...$('ps-list').querySelectorAll('input:checked')].map(i=>i.value),name=$('ps-name').value.trim();
+  if(!name)return say($('ps-msg'),'이름을 적어 주세요.');if(!eqs.length)return say($('ps-msg'),'장비를 하나 이상 고르세요.');if(eqs.length>12)return say($('ps-msg'),'12개까지 고를 수 있습니다.');
+  try{const d={email:ME.email,name,eqs,createdAt:PS_EDIT?(EQ_PS.find(p=>p.id===PS_EDIT)||{}).createdAt||Date.now():Date.now()};
+    PS_EDIT?await F.setDoc(F.doc(db,'presets',PS_EDIT),d):await F.addDoc(F.collection(db,'presets'),d);$('ps-dlg').close()}catch(err){say($('ps-msg'),'저장하지 못했습니다: '+(err.code||err.message))}};
+$('eq-ps').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pe)openPs(EQ_PS.find(p=>p.id===b.dataset.pe));
+  if(b.dataset.pd&&confirm('이 조합을 지울까요?'))await F.deleteDoc(F.doc(db,'presets',b.dataset.pd));
+  if(b.dataset.pb){const p=EQ_PS.find(x=>x.id===b.dataset.pb);openBk(p.eqs.filter(eqById),todayS(),Math.min(23,nowH()+1),2)}});
+
+/* ---- 장비 등록·수정 ---- */
+$('eq-cat').innerHTML=Object.entries(EQ_CATS).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('');
+const nextTag=c=>{const n=EQ.filter(e=>e.cat===c).map(e=>+e.tag.split('-')[1]||0);return `${c}-${p2((n.length?Math.max(...n):0)+1)}`};
+function openEq(e){EQ_EDIT=e?e.tag:null;EQ_PHOTO=e?e.photo||'':'';say($('eq-f-msg'),'');
+  $('eq-f-h').textContent=e?`장비 수정 · ${e.tag}`:'장비 등록';$('eq-f-ok').textContent=e?'저장':'등록';
+  $('eq-cat').value=e?e.cat:($('eq-cat').value||'NA');$('eq-cat').disabled=!!e;$('eq-tag').value=e?e.tag:nextTag($('eq-cat').value);
+  $('eq-name').value=e?e.name:'';$('eq-model').value=e?e.model||'':'';$('eq-asset').value=e?e.asset||'':'';$('eq-note').value=e?e.note||'':'';
+  $('eq-loc').value=e?(['N4-413','N8-308-1'].includes(e.loc)?e.loc:''):'N4-413';$('eq-st').value=e?e.status||'ok':'ok';$('eq-st-l').hidden=!e;
+  $('eq-photo').value='';$('eq-ph-prev').innerHTML=EQ_PHOTO?`<img src="${EQ_PHOTO}" alt="">`:'';$('eq-dlg').showModal()}
+$('eq-cat').onchange=()=>{if(!EQ_EDIT)$('eq-tag').value=nextTag($('eq-cat').value)};
+$('eq-add-btn').onclick=()=>openEq(null);
+$('eq-f-x').onclick=()=>$('eq-dlg').close();
+/* 사진: 긴 변 960px JPEG 로 줄이고, 300KB 를 넘으면 더 줄임 */
+$('eq-photo').onchange=async()=>{const f=$('eq-photo').files[0];if(!f)return;say($('eq-f-msg'),'사진을 줄이는 중…',1);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+    let L=960,q=.78,out='';for(let k=0;k<8;k++){const r=Math.min(1,L/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<300000)break;q=Math.max(.5,q-.08);L=Math.round(L*.85)}
+    EQ_PHOTO=out;$('eq-ph-prev').innerHTML=`<img src="${out}" alt="">`;say($('eq-f-msg'),'')}catch(err){say($('eq-f-msg'),'사진을 읽지 못했습니다. 다른 사진으로 해 보세요.')}};
+$('eq-f').onsubmit=async e=>{e.preventDefault();const name=$('eq-name').value.trim();if(!name)return say($('eq-f-msg'),'장비 이름을 적어 주세요.');
+  const d={name,model:$('eq-model').value.trim(),asset:$('eq-asset').value.trim(),loc:$('eq-loc').value||'기타',note:$('eq-note').value.trim(),photo:EQ_PHOTO,updatedAt:Date.now()};
+  $('eq-f-ok').disabled=true;
+  try{if(EQ_EDIT){await F.updateDoc(F.doc(db,'equip',EQ_EDIT),{...d,status:$('eq-st').value,updatedBy:ME.email});$('eq-dlg').close()}
+    else{const cat=$('eq-cat').value;let tag=nextTag(cat),ok=false;
+      for(let i=0;i<4&&!ok;i++){try{await F.setDoc(F.doc(db,'equip',tag),{...d,tag,cat,status:'ok',createdBy:ME.email,createdByName:ME.name,createdAt:Date.now()});ok=true}
+        catch(err){if(err.code!=='permission-denied')throw err;tag=`${cat}-${p2(+tag.split('-')[1]+1)}`}}
+      if(!ok)throw new Error('번호를 정하지 못했습니다. 다시 시도해 주세요.');
+      $('eq-dlg').close();location.hash='#eq/'+tag}}
+  catch(err){say($('eq-f-msg'),'저장하지 못했습니다: '+(err.code||err.message))}finally{$('eq-f-ok').disabled=false}};
+
+/* ---- 상세·주간 시간표 ---- */
+function eqRoute(){const m=location.hash.match(/^#eq\/([A-Z]{2}-\d{2,3})$/);EQ_CUR=m?m[1]:null;EQ_SEL=null;
+  $('eq-list-v').hidden=!!EQ_CUR;$('eq-det-v').hidden=!EQ_CUR;if(EQ_CUR){drawEqDet();scrollTo(0,0)}}
+function drawEqDet(){const e=eqById(EQ_CUR);
+  if(!e){$('eq-head').innerHTML=EQ.length?`<p class="empty">${esc(EQ_CUR)} 장비를 찾을 수 없습니다. 지워졌을 수 있습니다.</p>`:'<p class="empty">불러오는 중…</p>';$('eq-table').innerHTML='';return}
+  $('eq-head').innerHTML=`<div class="ph">${e.photo?`<img src="${e.photo}" alt="${esc(e.name)}" id="eq-big">`:'사진 없음'}</div><div>
+    <span class="tg">${esc(e.tag)} · ${esc(EQ_CATS[e.cat]||e.cat)}</span><h1>${esc(e.name)}</h1>
+    <dl>${e.model?`<dt>모델</dt><dd>${esc(e.model)}</dd>`:''}<dt>위치</dt><dd>${esc(e.loc||'-')}</dd>${e.asset?`<dt>자산번호</dt><dd>${esc(e.asset)}</dd>`:''}
+    <dt>상태</dt><dd>${e.status==='repair'?'<span class="b rejected">수리·점검 중</span>':'<span class="b approved">사용 가능</span>'}</dd><dt>등록</dt><dd>${esc(e.createdByName||e.createdBy)}</dd></dl>
+    ${e.note?`<p class="note nt">${esc(e.note)}</p>`:''}
+    <div class="row" style="margin-top:12px"><button class="btn sm" type="button" id="eq-bk-now">예약하기</button>${canEditEq(e)?`<button class="btn ghost sm" type="button" id="eq-ed">수정</button><button class="btn ghost sm" type="button" id="eq-rm">삭제</button>`:''}</div></div>`;
+  $('eq-bk-now').onclick=()=>openBk([e.tag],todayS(),Math.min(23,nowH()+1),1);
+  if($('eq-ed'))$('eq-ed').onclick=()=>openEq(e);
+  if($('eq-rm'))$('eq-rm').onclick=async()=>{if(!confirm(`${e.tag} ${e.name} 장비를 지울까요?\n예약 기록은 남고, 장비 목록에서만 사라집니다.`))return;
+    try{await F.deleteDoc(F.doc(db,'equip',e.tag));location.hash='#eq'}catch(err){alert('지우지 못했습니다: '+(err.code||err.message))}};
+  if($('eq-big'))$('eq-big').onclick=()=>window.open(e.photo,'_blank');
+  drawEqTable()}
+function drawEqTable(){const e=eqById(EQ_CUR);if(!e)return;const days=[...Array(7)].map((_,i)=>addDays(EQ_WK,i)),t=todayS();
+  $('eq-wk-l').textContent=`${dayL(days[0])} – ${dayL(days[6])}`;
+  const B={};EQ_WEEK.filter(b=>b.eq===e.tag).forEach(b=>B[b.day+'|'+b.h]=b);
+  const h0=$('eq-night').checked?0:8;let html=`<thead><tr><th></th>${days.map(d=>`<th class="${d===t?'td':''}">${dayL(d)}</th>`).join('')}</tr></thead><tbody>`;
+  for(let h=h0;h<24;h++){html+=`<tr><td class="hr">${p2(h)}:00</td>`+days.map(d=>{const b=B[d+'|'+h],past=isPast(d,h);
+      if(b){const mine=b.email===ME.email,first=!B[d+'|'+(h-1)]||B[d+'|'+(h-1)].grp!==b.grp;
+        return `<td class="${mine?'me':'oth'}${past?' pastb':''}" data-d="${d}" data-h="${h}" title="${esc(b.name)}${b.purpose?' · '+esc(b.purpose):''}">${first?`<span>${esc(mine?'내 예약':b.name)}</span>`:''}</td>`}
+      const sel=EQ_SEL&&EQ_SEL.d===d&&h>=Math.min(EQ_SEL.a,EQ_SEL.b??EQ_SEL.a)&&h<=Math.max(EQ_SEL.a,EQ_SEL.b??EQ_SEL.a);
+      return `<td class="${past?'past':'c'}${sel?' sel':''}" data-d="${d}" data-h="${h}"></td>`}).join('')+'</tr>'}
+  $('eq-table').innerHTML=html+'</tbody>'}
+$('eq-table').addEventListener('click',async ev=>{const td=ev.target.closest('td[data-d]');if(!td)return;const d=td.dataset.d,h=+td.dataset.h,e=eqById(EQ_CUR);
+  if(td.classList.contains('me')){const b=EQ_WEEK.find(x=>x.eq===e.tag&&x.day===d&&x.h===h);const L=EQ_WEEK.filter(x=>x.grp===b.grp&&x.eq===e.tag&&x.day===d&&!isPast(x.day,x.h));
+    if(!L.length)return;const r=runs(L)[0];if(confirm(`${dayL(d)} ${p2(r.h0)}–${p2(r.h1)}시 예약을 취소할까요?`))await eqDel(L);return}
+  if(!td.classList.contains('c'))return;
+  if(!EQ_SEL||EQ_SEL.d!==d||EQ_SEL.b!=null){EQ_SEL={d,a:h,b:null};drawEqTable();say($('eq-t-msg'),'끝나는 칸을 누르세요 (같은 칸을 다시 누르면 1시간).',1);return}
+  const a=Math.min(EQ_SEL.a,h),b=Math.max(EQ_SEL.a,h);
+  for(let x=a;x<=b;x++)if(EQ_WEEK.find(k=>k.eq===e.tag&&k.day===d&&k.h===x)||isPast(d,x)){EQ_SEL=null;drawEqTable();return say($('eq-t-msg'),'고른 시간 사이에 이미 예약된 칸이 있습니다.')}
+  EQ_SEL={d,a,b};drawEqTable();say($('eq-t-msg'),'');openBk([e.tag],d,a,b-a+1)});
+$('eq-wk-prev').onclick=()=>{EQ_WK=addDays(EQ_WK,-7);EQ_SEL=null;eqWeekSub();drawEqTable()};
+$('eq-wk-next').onclick=()=>{EQ_WK=addDays(EQ_WK,7);EQ_SEL=null;eqWeekSub();drawEqTable()};
+$('eq-wk-today').onclick=()=>{EQ_WK=monday(todayS());EQ_SEL=null;eqWeekSub();drawEqTable()};
+$('eq-night').onchange=drawEqTable;
+$('eq-long').onclick=()=>openBk([EQ_CUR],todayS(),Math.min(23,nowH()+1),12);
+
+/* ---- 예약 창 (한 장비 또는 조합) ---- */
+$('bk-h').innerHTML=[...Array(24)].map((_,h)=>`<option value="${h}">${p2(h)}:00</option>`).join('');
+$('bk-n').innerHTML=[...Array(72)].map((_,i)=>`<option value="${i+1}">${i+1}시간</option>`).join('');
+function bkEnd(){const day=$('bk-day').value,h=+$('bk-h').value,n=+$('bk-n').value;if(!day){$('bk-end').value='';return}
+  const end=new Date(day+'T00:00');end.setHours(h+n);$('bk-end').value=`${end.getMonth()+1}/${end.getDate()}(${WD[end.getDay()]}) ${p2(end.getHours())}:00`}
+['bk-day','bk-h','bk-n'].forEach(id=>$(id).addEventListener('change',bkEnd));
+function openBk(eqs,day,h,n){BK_EQS=eqs;say($('bk-msg'),'');$('bk-eqs').innerHTML=eqs.map(x=>`<span class="eq-pill"><b>${esc(x)}</b> ${esc((eqById(x)||{}).name||'')}</span>`).join('');
+  $('bk-day').value=day;$('bk-day').min=todayS();$('bk-h').value=h;$('bk-n').value=n;$('bk-purpose').value='';bkEnd();$('bk-ok').disabled=false;$('bk-dlg').showModal()}
+$('bk-x').onclick=()=>{$('bk-dlg').close();EQ_SEL=null;if(EQ_CUR)drawEqTable()};
+$('bk-f').onsubmit=async ev=>{ev.preventDefault();const day=$('bk-day').value,h=+$('bk-h').value,n=+$('bk-n').value,purpose=$('bk-purpose').value.trim();
+  if(!day)return say($('bk-msg'),'날짜를 고르세요.');
+  const slots=[];for(let i=0;i<n;i++){const t=new Date(day+'T00:00');t.setHours(h+i);const d=ymd(t),hh=t.getHours();
+    if(isPast(d,hh))return say($('bk-msg'),'지난 시간은 예약할 수 없습니다.');BK_EQS.forEach(eq=>slots.push({eq,day:d,h:hh}))}
+  const rep=BK_EQS.filter(x=>(eqById(x)||{}).status==='repair');
+  if(rep.length&&!confirm(`${rep.join(', ')} 장비는 수리·점검 중으로 표시돼 있습니다. 그래도 예약할까요?`))return;
+  const grp=Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=Date.now();$('bk-ok').disabled=true;
+  try{const bt=F.writeBatch(db);slots.forEach(s=>bt.set(F.doc(db,'bk',bkId(s.eq,s.day,s.h)),{...s,email:ME.email,name:ME.name,purpose,grp,createdAt:now}));await bt.commit();
+    $('bk-dlg').close();EQ_SEL=null;if(EQ_CUR){const wk=monday(day);if(wk!==EQ_WK){EQ_WK=wk;eqWeekSub()}drawEqTable()}}
+  catch(err){/* 한 칸이라도 이미 차 있으면 전체가 거절됨 → 어느 칸인지 찾아서 알림 */
+    const taken=[];await Promise.all(slots.map(async s=>{try{const x=await F.getDoc(F.doc(db,'bk',bkId(s.eq,s.day,s.h)));if(x.exists())taken.push({...s,...x.data()})}catch(e){}}));
+    $('bk-ok').disabled=false;
+    if(taken.length){const r=runs(taken);say($('bk-msg'),'이미 예약된 시간이 있어 예약하지 못했습니다: '+r.map(x=>`${x.eq} ${dayL(x.day)} ${p2(x.h0)}–${p2(x.h1)}시 (${x.name})`).join(', '))}
+    else say($('bk-msg'),'예약하지 못했습니다: '+(err.code||err.message))}};
+
+/* ---- 라벨 인쇄 (번호 + 이름 + 자산번호 + QR) ---- */
+$('eq-label-btn').onclick=()=>{const L=EQ.filter(e=>!EQ_CAT||e.cat===EQ_CAT);if(!L.length)return alert('인쇄할 장비가 없습니다.');
+  const w=window.open('','_blank');if(!w)return alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.');
+  const base=location.origin+location.pathname;
+  w.document.write(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>장비 라벨 · HBNU-RF</title>
+  <style>@page{size:A4;margin:10mm}body{font-family:'Noto Sans KR',sans-serif;margin:0}.g{display:grid;grid-template-columns:repeat(3,62mm);gap:4mm}
+  .l{box-sizing:border-box;width:62mm;height:30mm;border:.3mm dashed #999;border-radius:2mm;padding:2.5mm 3mm;display:grid;grid-template-columns:1fr 24mm;gap:2mm;align-items:center;break-inside:avoid}
+  .t{font:800 17pt/1 sans-serif;letter-spacing:.02em}.n{font-size:8.5pt;font-weight:700;margin-top:1.2mm;line-height:1.25;max-height:2.6em;overflow:hidden}.a{font-size:7pt;color:#444;margin-top:1mm}.b{font-size:6.5pt;color:#666;margin-top:1mm}
+  .q svg{width:24mm;height:24mm;display:block}.p{margin:0 0 6mm;font-size:10pt;color:#555}@media print{.p{display:none}}</style>
+  <p class="p">${L.length}개 라벨 · 인쇄 창에서 ‘배율 100%’로 인쇄한 뒤 잘라서 장비에 붙여 주세요.</p><div class="g">${L.map(e=>`<div class="l"><div><div class="t">${esc(e.tag)}</div><div class="n">${esc(e.name)}</div>${e.asset?`<div class="a">자산번호 ${esc(e.asset)}</div>`:''}<div class="b">HBNU-RF · QR로 예약</div></div><div class="q" data-u="${esc(base+'#eq/'+e.tag)}"></div></div>`).join('')}</div>
+  <script src="${location.origin}/assets/qrcode.js"><\/script><script>document.querySelectorAll('.q').forEach(function(d){var q=qrcode(0,'M');q.addData(d.dataset.u);q.make();d.innerHTML=q.createSvgTag(2,0)});setTimeout(function(){print()},400)<\/script></html>`);
+  w.document.close()};
 </script>
 </body>
 </html>
