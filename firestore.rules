@@ -9,6 +9,8 @@ rules_version = '2';
 // - 장비(equip)는 구성원 누구나 등록하고, 등록한 사람과 관리자가 고치거나 지웁니다.
 // - 장비 예약(bk)은 1시간 한 칸이 문서 하나라서, 같은 시간을 두 사람이 잡을 수 없습니다.
 // - 장비 조합(presets)은 본인만 봅니다.
+// - 연구실 일정(events)은 구성원 누구나 등록하고, 등록한 사람과 관리자가 고치거나 지웁니다.
+// - 휴가 표시(away)는 승인된 휴가의 이름·날짜만 담아 구성원 달력에 보입니다(사유·종류 없음).
 // - 구매 요청(buy)은 구성원 모두 보고, 요청자는 '요청' 상태일 때만 고치거나 지우며, 상태는 관리자만 바꿉니다.
 // - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
@@ -172,7 +174,9 @@ service cloud.firestore {
     match /notices/{id} {
       allow read: if isAdmin() || isMember();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['title', 'body', 'pinned', 'author', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['title', 'body', 'pinned', 'author', 'createdAt', 'updatedAt', 'date', 'time'])
+        && request.resource.data.get('date', '') is string && request.resource.data.get('date', '').matches('^$|^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.get('time', '') is string && request.resource.data.get('time', '').matches('^$|^[0-2][0-9]:[0-5][0-9]$')
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
         && request.resource.data.body is string && request.resource.data.body.size() <= 5000
         && request.resource.data.pinned is bool;
@@ -255,6 +259,40 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email', 'name', 'eqs', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.eqs is list && request.resource.data.eqs.size() > 0 && request.resource.data.eqs.size() <= 12;
+    }
+
+    // ---------- 연구실 일정 ----------
+    function validEvent(d) {
+      return d.keys().hasOnly(['title', 'date', 'end', 'time', 'time2', 'place', 'note', 'rep', 'until', 'skip',
+                               'email', 'name', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['title', 'date', 'email', 'name', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.date is string && d.date.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && d.get('end', '') is string && d.get('end', '').matches('^$|^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && d.get('time', '') is string && d.get('time', '').matches('^$|^[0-2][0-9]:[0-5][0-9]$')
+        && d.get('time2', '') is string && d.get('time2', '').matches('^$|^[0-2][0-9]:[0-5][0-9]$')
+        && d.get('place', '') is string && d.get('place', '').size() <= 60
+        && d.get('note', '') is string && d.get('note', '').size() <= 1000
+        && d.get('rep', '') in ['', 'weekly', 'biweekly']
+        && d.get('until', '') is string && d.get('until', '').matches('^$|^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && d.get('skip', []) is list && d.get('skip', []).size() <= 60
+        && d.name is string && d.name.size() <= 40;
+    }
+    match /events/{id} {
+      allow read: if crew();
+      allow create: if crew() && validEvent(request.resource.data) && request.resource.data.email == me();
+      allow update: if crew() && validEvent(request.resource.data)
+        && (resource.data.email == me() || isAdmin())
+        && request.resource.data.email == resource.data.email;
+      allow delete: if crew() && (resource.data.email == me() || isAdmin());
+    }
+    // 휴가 표시: 문서 이름 = 휴가 신청 id. 관리자가 승인된 휴가로 맞춰 두고, 본인은 취소할 때 지울 수 있음
+    match /away/{id} {
+      allow read: if crew();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['email', 'name', 'start', 'end', 'half'])
+        && request.resource.data.start is string && request.resource.data.end is string;
+      allow delete: if isAdmin() || (crew() && resource.data.email == me());
     }
 
     // ---------- 구매 요청 ----------

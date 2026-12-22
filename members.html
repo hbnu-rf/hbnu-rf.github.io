@@ -128,6 +128,31 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 [hidden]{display:none!important}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header .who .em{display:none}
  table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}table.resp td{display:flex;gap:10px;border:0;padding:3px 0}table.resp td::before{content:attr(data-l);min-width:64px;color:var(--ink2);font-size:13px}table.resp td.n{text-align:left}table.resp td:empty{display:none}}
+/* ---------- 연구실 일정 ---------- */
+.cal-lg{display:flex;flex-wrap:wrap;gap:6px}
+.cal-lg label{flex-direction:row;align-items:center;gap:5px;font-size:12.5px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cal-lg input{width:auto;min-height:0;margin:0}
+.cal-lg i,.ce i,.cu i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.k-ev{--k:#2b91ba}.k-nt{--k:#c4762f}.k-cf{--k:#8a5cc7}.k-lv{--k:#3c9a68}.k-bk{--k:#7d98b0}
+.k-ev i,.k-nt i,.k-cf i,.k-lv i,.k-bk i{background:var(--k)}
+.lcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.lcal .wh{font-size:12.5px;font-weight:700;text-align:center;padding:6px 0;color:var(--ink2);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lcal .wh.su,.lcal .cdn.su{color:var(--bad)}.lcal .wh.sa,.lcal .cdn.sa{color:#2b6cb0}
+.lcal .cd{min-height:104px;padding:4px 4px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lcal .cd:hover{background:var(--soft)}.lcal .cd.out{opacity:.45}.lcal .cd.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.lcal .cdn{font:600 12.5px 'Space Grotesk',sans-serif;padding:1px 3px}
+.lcal .cd.td .cdn{background:var(--acc);color:#fff;border-radius:99px;align-self:flex-start;padding:1px 7px}
+.ce{display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:1.3;padding:1px 4px;border-radius:5px;background:color-mix(in srgb,var(--k) 14%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ce span{overflow:hidden;text-overflow:ellipsis}
+.lcal .more{font-size:11px;color:var(--ink2);padding-left:4px}
+.cu{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:2px 12px;padding:9px 4px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer;border-radius:6px}
+.cu:first-child{border-top:0}.cu:hover{background:var(--soft)}
+.cu .w{font:600 13.5px 'Space Grotesk',sans-serif;color:var(--ink2)}.cu .w.td{color:var(--acc)}
+.cu .t{display:flex;align-items:center;gap:7px;min-width:0}.cu .t b{font-weight:600}
+.cu .s{grid-column:2;font-size:12.5px;color:var(--ink2)}
+@media(max-width:640px){.lcal .cd{min-height:54px;padding:3px 2px}.ce{font-size:0;padding:0;width:8px;height:8px;border-radius:50%;background:var(--k);display:inline-block;margin:1px}
+  .ce i{display:none}.lcal .cd .evs{display:flex;flex-wrap:wrap;gap:1px}.lcal .more{display:none}.cu{grid-template-columns:6.6em minmax(0,1fr)}}
+.nt.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
 /* ---------- 구매 요청 ---------- */
 .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 8px;border-radius:8px;border-top:1px solid var(--line);cursor:pointer}
 .buy:first-child{border-top:0}.buy:hover{background:var(--soft)}
@@ -224,6 +249,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     <a href="#notice" role="tab" data-pt="notice">공지</a>
     <a href="#leave" role="tab" data-pt="leave">근태 <span class="tag" id="pt-badge" hidden></span></a>
     <a href="#log" role="tab" data-pt="log">연구일지 <span class="tag" id="pt-lj" hidden></span></a>
+    <a href="#cal" role="tab" data-pt="cal">일정</a>
     <a href="#eq" role="tab" data-pt="eq">장비</a>
     <a href="#conf" role="tab" data-pt="conf">학회</a>
   </nav>
@@ -234,6 +260,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <h2 id="nt-ftitle">새 공지</h2>
       <form id="nt-f" autocomplete="off">
         <label>제목<input id="nt-title" maxlength="120" required></label>
+        <div class="grid" style="margin-top:12px"><label>행사 날짜 <span class="h">(있으면 달력에 표시)</span><input type="date" id="nt-date"></label><label>시각 <span class="h">(선택)</span><input type="time" id="nt-time" step="600"></label></div>
         <label style="margin-top:12px">내용<textarea id="nt-body" maxlength="5000" style="min-height:120px"></textarea><span class="h">링크는 그대로 붙여 넣으면 눌러서 열 수 있게 보입니다.</span></label>
         <div class="row" style="margin-top:12px"><label style="flex-direction:row;align-items:center;gap:8px;font-weight:500"><input type="checkbox" id="nt-pin" style="width:18px;min-height:18px">맨 위에 고정</label><span class="sp"></span>
           <button class="btn ghost" type="button" id="nt-cancel" hidden>수정 취소</button><button class="btn" type="submit" id="nt-submit">게시</button></div>
@@ -253,6 +280,42 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <div class="tw" style="margin-top:12px"><table class="resp" id="cf-table"></table></div>
       <p class="muted" id="cf-up" style="font-size:13px;margin-top:10px"></p>
     </div>
+  </section>
+
+  <!-- 연구실 일정 -->
+  <section id="v-cal" hidden>
+    <h1>연구실 일정</h1>
+    <p class="muted">랩미팅·스터디미팅 같은 연구실 일정과 날짜가 있는 공지, 학회 마감, 휴가, 내 장비 예약을 한 달력에서 봅니다. 일정은 누구나 등록할 수 있습니다.</p>
+    <div class="card" id="cal-up-card">
+      <div class="row"><h2 style="margin:0">다가오는 일정 <span class="muted" style="font-size:14px;font-weight:400">· 2주</span></h2><span class="sp"></span><button class="btn sm" type="button" id="cal-add">+ 일정 등록</button></div>
+      <div id="cal-up" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="row"><button class="btn ghost sm" type="button" id="cal-prev" aria-label="이전 달">‹</button><h2 id="cal-m" style="margin:0;min-width:7.5em;text-align:center"></h2><button class="btn ghost sm" type="button" id="cal-next" aria-label="다음 달">›</button><button class="btn ghost sm" type="button" id="cal-today">오늘</button><span class="sp"></span>
+        <div class="cal-lg" id="cal-lg"></div></div>
+      <div class="lcal" id="cal-grid"></div>
+      <div id="cal-day" style="margin-top:14px"></div>
+    </div>
+
+    <dialog class="dlg" id="ev-dlg">
+      <form id="ev-f" method="dialog">
+        <h2 id="ev-h">일정 등록</h2>
+        <div class="grid">
+          <label style="grid-column:1/-1">제목<input id="ev-title" maxlength="80" required placeholder="예: 랩미팅, 스터디미팅, 송년회"></label>
+          <label>날짜<input type="date" id="ev-date" required></label>
+          <label>끝나는 날 <span class="h">(여러 날이면)</span><input type="date" id="ev-end"></label>
+          <label>시작 시각 <span class="h">(종일이면 비움)</span><input type="time" id="ev-time" step="600"></label>
+          <label>끝 시각<input type="time" id="ev-time2" step="600"></label>
+          <label>반복<select id="ev-rep"><option value="">반복 안 함</option><option value="weekly">매주 같은 요일</option><option value="biweekly">격주 같은 요일</option></select></label>
+          <label id="ev-until-l" hidden>반복 끝나는 날<input type="date" id="ev-until"></label>
+          <label style="grid-column:1/-1">장소 <span class="h">(선택)</span><input id="ev-place" maxlength="60" placeholder="예: N4-413"></label>
+          <label style="grid-column:1/-1">메모 <span class="h">(선택)</span><textarea id="ev-note" maxlength="1000"></textarea></label>
+        </div>
+        <p class="muted" id="ev-skip" style="font-size:13px;margin-top:8px" hidden></p>
+        <p class="msg" id="ev-msg" hidden></p>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="ev-del" hidden>삭제</button><button class="btn ghost" type="button" id="ev-skip1" hidden>이 날만 빼기</button><span class="sp"></span><button class="btn ghost" type="button" id="ev-x">닫기</button><button class="btn" type="submit" id="ev-ok">저장</button></div>
+      </form>
+    </dialog>
   </section>
 
   <!-- 장비 예약 -->
@@ -637,8 +700,8 @@ const V='12.19.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LEAVE_VIEW=null;
-const show=v=>{['setup','login','denied','student','admin','notice','log','conf','eq'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf','eq'].includes(v);if(v==='conf')loadConf();if(v==='eq')eqRoute()};
-function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
+const show=v=>{['setup','login','denied','student','admin','notice','log','conf','eq','cal'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf','eq','cal'].includes(v);if(v==='cal')drawCal();if(v==='conf')loadConf();if(v==='eq')eqRoute()};
+function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':location.hash==='#cal'?'cal':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
 addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
 const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
 const TCOL=k=>`var(--t-${k})`;
@@ -693,7 +756,7 @@ A.onAuthStateChanged(auth,async u=>{
   if(!m||!m.active){$('den-email').textContent=email;
     $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
     show('denied');return}
-  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();startBuy();LEAVE_VIEW='student';portal();
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();startBuy();startCal();LEAVE_VIEW='student';portal();
 });
 
 
@@ -703,8 +766,8 @@ const isTest=e=>ADMIN_EMAILS.includes(e)||ADM.some(a=>a.email===e)||(ADMIN_ME&&e
 const testTag=e=>isTest(e)?' <span class="tag test">테스트</span>':'';
 function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;$('pt-lj').hidden=true;LJ_P='write';document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
   $('pv').hidden=!on;$('btn-pv').textContent=on?'교수 화면으로':'학생 화면 보기';
-  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();startBuy();LEAVE_VIEW='student'}
-  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();startBuy();LEAVE_VIEW='admin'}
+  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();startBuy();startCal();LEAVE_VIEW='student'}
+  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();startBuy();startCal();LEAVE_VIEW='admin'}
   portal()}
 $('pv-exit').onclick=()=>setPreview(false);
 $('pv-clear').onclick=async()=>{if(!PREVIEW)return;const n=MY.length+MYLOG.length;if(!n)return alert('지울 테스트 기록이 없어요.');
@@ -720,7 +783,7 @@ const fmtT=t=>{const d=new Date(t);return `${d.getFullYear()}.${String(d.getMont
 function startNotices(){
   $('nt-form-card').hidden=!ME.admin;
   if(ME.admin){
-    $('nt-f').onsubmit=async e=>{e.preventDefault();say($('nt-msg'),'');const d={title:$('nt-title').value.trim(),body:$('nt-body').value.trim(),pinned:$('nt-pin').checked};
+    $('nt-f').onsubmit=async e=>{e.preventDefault();say($('nt-msg'),'');const d={title:$('nt-title').value.trim(),body:$('nt-body').value.trim(),pinned:$('nt-pin').checked,date:$('nt-date').value,time:$('nt-date').value?$('nt-time').value:''};
       if(!d.title)return say($('nt-msg'),'제목을 적어 주세요.');$('nt-submit').disabled=true;
       try{const now=Date.now();
         if(NT_EDIT){await F.updateDoc(F.doc(db,'notices',NT_EDIT),{...d,updatedAt:now});say($('nt-msg'),'수정했습니다.',1)}
@@ -729,16 +792,16 @@ function startNotices(){
       $('nt-submit').disabled=false};
     $('nt-cancel').onclick=ntReset;
   }
-  unsub.push(F.onSnapshot(F.collection(db,'notices'),s=>{NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pinned-a.pinned)||(b.createdAt-a.createdAt));drawNotices()},e=>{$('nt-list').innerHTML=`<p class="empty">공지를 불러오지 못했습니다 (${esc(e.code)})</p>`}));
+  unsub.push(F.onSnapshot(F.collection(db,'notices'),s=>{NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pinned-a.pinned)||(b.createdAt-a.createdAt));drawNotices();if(CAL_M)drawCal()},e=>{$('nt-list').innerHTML=`<p class="empty">공지를 불러오지 못했습니다 (${esc(e.code)})</p>`}));
 }
 function ntReset(){NT_EDIT=null;$('nt-f').reset();$('nt-ftitle').textContent='새 공지';$('nt-submit').textContent='게시';$('nt-cancel').hidden=true}
 function drawNotices(){const wk=Date.now()-7*864e5;
-  $('nt-list').innerHTML=NT.length?NT.map(n=>`<article class="nt${n.pinned?' pin':''}"><h3>${n.pinned?'<span class="tag">고정</span>':''}${n.createdAt>wk?'<span class="tag new">새 글</span>':''}${esc(n.title)}</h3>
-    <div class="meta">${fmtT(n.createdAt)} · ${esc(n.author)}${n.updatedAt>n.createdAt+60e3?` · ${fmtT(n.updatedAt)} 수정`:''}</div>${n.body?`<div class="bd">${linkify(n.body)}</div>`:''}
+  $('nt-list').innerHTML=NT.length?NT.map(n=>`<article class="nt${n.pinned?' pin':''}" id="nt-${n.id}"><h3>${n.pinned?'<span class="tag">고정</span>':''}${n.createdAt>wk?'<span class="tag new">새 글</span>':''}${esc(n.title)}</h3>
+    ${n.date?`<div class="meta" style="color:var(--acc);font-weight:700">📅 ${dayL(n.date)}${n.time?' '+n.time:''} <a href="#cal" style="font-weight:500">달력에서 보기</a></div>`:''}<div class="meta">${fmtT(n.createdAt)} · ${esc(n.author)}${n.updatedAt>n.createdAt+60e3?` · ${fmtT(n.updatedAt)} 수정`:''}</div>${n.body?`<div class="bd">${linkify(n.body)}</div>`:''}
     ${ME.admin?`<div class="act" style="margin-top:10px"><button class="btn ghost sm" data-ne="${n.id}">수정</button><button class="btn ghost sm" data-nd="${n.id}">삭제</button></div>`:''}</article>`).join('')
     :`<p class="empty">${ME.admin?'아직 공지가 없습니다. 위에서 첫 공지를 써 보세요.':'아직 공지가 없습니다.'}</p>`}
 $('nt-list').addEventListener('click',async e=>{const ed=e.target.closest('[data-ne]'),dl=e.target.closest('[data-nd]');
-  if(ed){const n=NT.find(x=>x.id===ed.dataset.ne);NT_EDIT=n.id;$('nt-title').value=n.title;$('nt-body').value=n.body||'';$('nt-pin').checked=!!n.pinned;$('nt-ftitle').textContent='공지 수정';$('nt-submit').textContent='수정 저장';$('nt-cancel').hidden=false;$('nt-form-card').scrollIntoView({behavior:'smooth'})}
+  if(ed){const n=NT.find(x=>x.id===ed.dataset.ne);NT_EDIT=n.id;$('nt-title').value=n.title;$('nt-body').value=n.body||'';$('nt-pin').checked=!!n.pinned;$('nt-date').value=n.date||'';$('nt-time').value=n.time||'';$('nt-ftitle').textContent='공지 수정';$('nt-submit').textContent='수정 저장';$('nt-cancel').hidden=false;$('nt-form-card').scrollIntoView({behavior:'smooth'})}
   if(dl){const n=NT.find(x=>x.id===dl.dataset.nd);if(!confirm(`"${n.title}" 공지를 삭제할까요? 되돌릴 수 없습니다.`))return;try{await F.deleteDoc(F.doc(db,'notices',n.id))}catch(err){alert('삭제하지 못했습니다: '+(err.code||err.message))}}});
 
 /* ---------- 연차·병가 한도 (현재 사용 안 함) ----------
@@ -794,7 +857,7 @@ function startStudent(){
       if(d.type==='sick'&&(u+d.days>SET.sickDoc||workdays(d.start,d.end)>=7||d.days>=7))docNote=` 올해 병가가 ${fmtN(SET.sickDoc)}일을 넘거나 7일 이상 이어지면 진단서를 교수님께 따로 제출해 주세요 (이 페이지에는 올리지 마세요).`}
     $('f-submit').disabled=true;
     try{const now=Date.now();
-      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});notifyProf({...o,...d},'변경');say($('f-msg'),(o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.')+docNote,1)}
+      if(EDIT){const o=MY.find(x=>x.id===EDIT);await F.updateDoc(F.doc(db,'requests',EDIT),{...d,status:'pending',updatedAt:now});F.deleteDoc(F.doc(db,'away',EDIT)).catch(()=>{});notifyProf({...o,...d},'변경');say($('f-msg'),(o&&o.status==='approved'?'변경했습니다. 다시 승인을 기다립니다.':'변경했습니다.')+docNote,1)}
       else{const nd={...d,email:ME.email,uid:ME.uid,name:ME.name,status:'pending',note:'',decidedBy:'',createdAt:now,updatedAt:now};await F.addDoc(F.collection(db,'requests'),nd);notifyProf(nd,'신청');say($('f-msg'),`신청했습니다. ${PROFS[d.to]} 교수님께 알림이 갔고, 승인을 기다립니다.`+docNote,1)}
       resetForm();
     }catch(err){say($('f-msg'),'저장하지 못했습니다. 다시 시도하거나 교수님께 알려 주세요. ('+(err.code||err.message)+')')}
@@ -819,7 +882,7 @@ $('st-table').addEventListener('click',async e=>{const ed=e.target.closest('[dat
   if(ed){const r=MY.find(x=>x.id===ed.dataset.ed);EDIT=r.id;setType(r.type);$('f-start').value=r.start;$('f-end').value=r.end;calc();setHalf(r.half||'');$('f-days').value=r.days;$('f-reason').value=r.reason||'';if(r.to)$('f-to').value=r.to;
     $('f-title').textContent='신청 변경';quotaHint();$('f-submit').textContent=r.status==='approved'?'변경하고 다시 승인 요청':'변경 저장';$('f-cancel').hidden=false;$('f').scrollIntoView({behavior:'smooth',block:'center'})}
   if(cx){const r=MY.find(x=>x.id===cx.dataset.cx);if(!confirm(`${fmtD(r.start,r.end,r.half)} ${TYPES[r.type]} 신청을 취소할까요?`))return;
-    try{await F.updateDoc(F.doc(db,'requests',r.id),{status:'cancelled',updatedAt:Date.now()})}catch(err){alert('취소하지 못했습니다: '+(err.code||err.message))}}});
+    try{await F.updateDoc(F.doc(db,'requests',r.id),{status:'cancelled',updatedAt:Date.now()});F.deleteDoc(F.doc(db,'away',r.id)).catch(()=>{})}catch(err){alert('취소하지 못했습니다: '+(err.code||err.message))}}});
 
 /* ---------- 관리자 ---------- */
 let ALL=[],MEM=[],ADM=[],aStatus='pending',AD_TO='all',SEEN_PEND=null;
@@ -853,7 +916,7 @@ function startAdmin(){
     if(ADMIN_EMAILS.includes(em)||ADM.some(a=>a.email===em))return say($('a-msg'),'이미 관리자인 계정입니다.');
     if(!confirm(`${nm} (${em}) 계정을 관리자로 추가할까요?\n모든 학생의 신청을 보고 승인할 수 있게 됩니다.`))return;
     try{await F.setDoc(F.doc(db,'admins',em),{name:nm,addedAt:Date.now(),addedBy:ME.email});say($('a-msg'),`${nm} (${em}) 계정을 관리자로 추가했습니다. 그 계정으로 로그인하면 관리 화면이 열립니다.`,1);$('a-f').reset()}catch(err){say($('a-msg'),'추가하지 못했습니다: '+(err.code||err.message))}};
-  unsub.push(F.onSnapshot(F.collection(db,'requests'),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));logRedraw();yearOpts($('sa-year'),ALL.map(r=>+r.start.slice(0,4)));persons();drawAdmin();drawStats()},e=>{$('ad-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
+  unsub.push(F.onSnapshot(F.collection(db,'requests'),s=>{ALL=s.docs.map(d=>({id:d.id,...d.data()}));syncAway();logRedraw();yearOpts($('sa-year'),ALL.map(r=>+r.start.slice(0,4)));persons();drawAdmin();drawStats()},e=>{$('ad-table').innerHTML=`<tr><td class="empty">불러오지 못했습니다 (${esc(e.code)})</td></tr>`}));
   unsub.push(F.onSnapshot(F.collection(db,'members'),s=>{MEM=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'ko'));logRedraw();persons();drawMembers();drawAdmin();drawStats()}));
   $('m-f').onsubmit=async e=>{e.preventDefault();const em=$('m-email').value.trim().toLowerCase(),nm=$('m-name').value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say($('m-msg'),'이메일을 확인해 주세요.');
@@ -1396,7 +1459,7 @@ $('eq-cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');i
 
 function drawEqMine(){const t=todayS(),L=runs(EQ_MINE.filter(b=>b.day>=t));
   const fut=L.filter(r=>r.day>t||(r.day===t&&r.h1>nowH()));
-  $('eq-mine-card').hidden=!fut.length;
+  $('eq-mine-card').hidden=!fut.length;if(CAL_M)drawCal();
   /* 같은 묶음(grp)은 한 줄에 장비를 모아서 */
   const G={};fut.forEach(r=>{const k=r.grp+'|'+r.day+'|'+r.h0+'|'+r.h1;(G[k]=G[k]||{...r,eqs:[]}).eqs.push(r.eq)});
   $('eq-mine').innerHTML=Object.values(G).slice(0,20).map(g=>`<div class="eqm"><span class="d">${dayL(g.day)} ${p2(g.h0)}–${p2(g.h1)}시</span>${g.eqs.map(x=>`<a class="eq-pill" href="#eq/${esc(x)}">${esc(x)} ${esc((eqById(x)||{}).name||'')}</a>`).join('')}${g.purpose?`<span class="muted" style="font-size:13px">${esc(g.purpose)}</span>`:''}<span class="sp"></span><button class="btn ghost sm" type="button" data-cg="${esc(g.grp)}" data-cd="${g.day}">취소</button></div>`).join('')}
@@ -1578,6 +1641,94 @@ $('buy-csv').onclick=()=>{const L=BUY.filter(x=>['req','ok','ordered','hold'].in
   const rows=L.map(x=>[BUY_ST[x.status],BUY_U[x.urg||'mid'],x.item,x.spec,x.maker,x.qty,x.price||'',x.price?x.price*x.qty:'',x.eq,x.why,x.url,x.name,new Date(x.createdAt).toLocaleDateString('ko-KR'),x.memo].map(q).join(','));
   const blob=new Blob(['\ufeff'+[H.map(q).join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`구매요청_${todayS()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+/* =================== 연구실 일정 (달력) =================== */
+/* 일정(events) + 날짜 있는 공지(notices) + 학회(conferences.json) + 휴가(away) + 내 장비 예약 을 한 달력에 */
+let EV=[],AWAY=[],AWAY_READY=false,CAL_M=null,CAL_SEL=null,EV_EDIT=null,EV_DAY=null;
+const CAL_K={ev:'연구실 일정',nt:'공지',cf:'학회',lv:'휴가',bk:'내 장비 예약'};
+let CAL_ON=(()=>{try{return JSON.parse(localStorage.getItem('hbnu-cal-k'))||{ev:1,nt:1,cf:1,lv:1,bk:1}}catch(e){return {ev:1,nt:1,cf:1,lv:1,bk:1}}})();
+const dDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+function startCal(){CAL_M=todayS().slice(0,7);CAL_SEL=todayS();
+  unsub.push(F.onSnapshot(F.collection(db,'events'),s=>{EV=s.docs.map(d=>({id:d.id,...d.data()}));drawCal()},e=>{$('cal-up').innerHTML=`<p class="empty">일정을 불러오지 못했습니다 (${esc(e.code)})</p>`}));
+  unsub.push(F.onSnapshot(F.collection(db,'away'),s=>{AWAY=s.docs.map(d=>({id:d.id,...d.data()}));AWAY_READY=true;drawCal();if(ME.admin)syncAway()},()=>{}));
+  if(!CONF)fetch('conferences.json?v='+Date.now()).then(r=>r.json()).then(j=>{if(!CONF)CONF=j;drawCal()}).catch(()=>{});
+  drawCal()}
+/* 관리자 화면이 열려 있으면 승인된 휴가와 away 를 맞춰 둠 (이름·날짜만) */
+let SYNC_T=null;
+function syncAway(){if(!ME.admin||PREVIEW||!AWAY_READY)return;clearTimeout(SYNC_T);SYNC_T=setTimeout(async()=>{
+  const from=addDays(todayS(),-120),want={};ALL.filter(r=>r.status==='approved'&&r.end>=from).forEach(r=>want[r.id]={email:r.email,name:r.name,start:r.start,end:r.end,half:r.half||''});
+  const have={};AWAY.forEach(a=>have[a.id]=a);const bt=F.writeBatch(db);let n=0;
+  for(const [id,w] of Object.entries(want)){const h=have[id];if(!h||h.start!==w.start||h.end!==w.end||h.name!==w.name||(h.half||'')!==w.half){bt.set(F.doc(db,'away',id),w);n++}}
+  for(const id of Object.keys(have))if(!want[id]&&have[id].end>=from){bt.delete(F.doc(db,'away',id));n++}
+  if(n)try{await bt.commit()}catch(e){console.warn('away sync',e)}},1500)}
+
+/* 기간 [a,b] 안의 모든 항목을 날짜별로 */
+function calItems(a,b){const out=[],push=(k,day,o)=>{if(day>=a&&day<=b&&CAL_ON[k])out.push({k,day,...o})};
+  EV.forEach(e=>{const span=e.end&&e.end>e.date?dDiff(e.date,e.end):0,tm=e.time?e.time+(e.time2?'–'+e.time2:''):'';
+    const one=st=>{for(let i=0;i<=span;i++)push('ev',addDays(st,i),{title:e.title,time:i===0?tm:'',sub:e.place||'',ref:e.id,occ:st})};
+    if(!e.rep)one(e.date);
+    else{const step=e.rep==='biweekly'?14:7,last=e.until||addDays(e.date,180),sk=new Set(e.skip||[]);
+      let d=e.date;if(d<a){const k=Math.floor(dDiff(d,a)/step);d=addDays(d,k*step)}
+      for(;d<=last&&d<=b;d=addDays(d,step))if(!sk.has(d)&&d>=e.date)one(d)}});
+  NT.filter(n=>n.date).forEach(n=>push('nt',n.date,{title:n.title,time:n.time||'',sub:'공지',ref:n.id}));
+  if(CONF)(CONF.items||[]).filter(c=>c.only!=='public').forEach(c=>{const nm=c.name+(c.year?' '+c.year:'');
+    if(c.deadline)push('cf',c.deadline,{title:'논문 마감 · '+nm,sub:c.deadlineNote||''});
+    if(c.reg)push('cf',c.reg,{title:'등록 마감 · '+nm,sub:c.regNote||''});
+    if(c.start){const n=c.end?dDiff(c.start,c.end):0;for(let i=0;i<=n;i++)push('cf',addDays(c.start,i),{title:nm,sub:c.city||'',time:i===0?'개최':''})}});
+  AWAY.forEach(v=>{const n=dDiff(v.start,v.end);for(let i=0;i<=n;i++){const d=addDays(v.start,i),w=new Date(d+'T00:00').getDay();if(w&&w<6)push('lv',d,{title:`${v.name} ${v.half?'반차':'휴가'}`,sub:''})}});
+  if(typeof EQ_MINE!=='undefined')runs(EQ_MINE.filter(x=>x.day>=a&&x.day<=b)).forEach(r=>push('bk',r.day,{title:`${r.eq} ${(eqById(r.eq)||{}).name||''}`.trim(),time:`${p2(r.h0)}–${p2(r.h1)}시`,sub:r.purpose||'',ref:r.eq}));
+  const ko={ev:0,nt:1,cf:2,bk:3,lv:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||((x.time||'~').localeCompare(y.time||'~'))||(ko[x.k]-ko[y.k]))}
+const ciHTML=(x,full)=>full?`<div class="cu k-${x.k}" data-ck="${x.k}" data-ref="${esc(x.ref||'')}" data-occ="${x.occ||x.day}"><span class="w${x.day===todayS()?' td':''}">${dayL(x.day)}</span>
+  <span class="t"><i></i><b>${esc(x.title)}</b>${x.time?`<span class="muted" style="font-size:13px">${esc(x.time)}</span>`:''}</span>${x.sub?`<span class="s">${esc(x.sub)}</span>`:''}</div>`
+  :`<span class="ce k-${x.k}" title="${esc(x.title)}"><i></i><span>${x.time&&/^\d/.test(x.time)?esc(x.time.slice(0,5))+' ':''}${esc(x.title)}</span></span>`;
+function drawCal(){if(!CAL_M)return;
+  $('cal-lg').innerHTML=Object.entries(CAL_K).map(([k,l])=>`<label class="k-${k}"><input type="checkbox" data-lk="${k}"${CAL_ON[k]?' checked':''}><i></i>${l}</label>`).join('');
+  const [y,m]=CAL_M.split('-').map(Number),first=`${CAL_M}-01`,w0=new Date(first+'T00:00').getDay(),st=addDays(first,-w0),days=[...Array(42)].map((_,i)=>addDays(st,i));
+  const nWeeks=days.findIndex((d,i)=>i%7===0&&d.slice(0,7)>CAL_M);const D=nWeeks>0?days.slice(0,nWeeks):days;
+  $('cal-m').textContent=`${y}년 ${m}월`;
+  const items=calItems(D[0],D[D.length-1]),by={};items.forEach(x=>(by[x.day]=by[x.day]||[]).push(x));const t=todayS();
+  $('cal-grid').innerHTML=['일','월','화','수','목','금','토'].map((w,i)=>`<div class="wh${i===0?' su':i===6?' sa':''}">${w}</div>`).join('')
+    +D.map(d=>{const L=by[d]||[],w=new Date(d+'T00:00').getDay();return `<div class="cd${d.slice(0,7)!==CAL_M?' out':''}${d===t?' td':''}${d===CAL_SEL?' sel':''}" data-day="${d}"><span class="cdn${w===0?' su':w===6?' sa':''}">${+d.slice(8)}</span><div class="evs">${L.slice(0,3).map(x=>ciHTML(x)).join('')}${L.length>3?`<span class="more">+${L.length-3}</span>`:''}</div></div>`}).join('');
+  const sel=calItems(CAL_SEL,CAL_SEL);
+  $('cal-day').innerHTML=`<div class="row"><b>${dayL(CAL_SEL)}</b><span class="sp"></span><button class="btn ghost sm" type="button" id="cal-add-d">+ 이 날 일정 등록</button></div>`+(sel.length?sel.map(x=>ciHTML(x,1)).join(''):'<p class="muted" style="font-size:14px;margin:8px 0 0">일정이 없습니다.</p>');
+  const up=calItems(t,addDays(t,13));
+  $('cal-up').innerHTML=up.length?up.slice(0,30).map(x=>ciHTML(x,1)).join(''):'<p class="muted" style="font-size:14px">2주 안에 잡힌 일정이 없습니다.</p>'}
+$('cal-lg').addEventListener('change',e=>{const k=e.target.dataset.lk;if(!k)return;CAL_ON[k]=e.target.checked?1:0;try{localStorage.setItem('hbnu-cal-k',JSON.stringify(CAL_ON))}catch(er){}drawCal()});
+const mAdd=(ym,n)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return `${d.getFullYear()}-${p2(d.getMonth()+1)}`};
+$('cal-prev').onclick=()=>{CAL_M=mAdd(CAL_M,-1);drawCal()};$('cal-next').onclick=()=>{CAL_M=mAdd(CAL_M,1);drawCal()};
+$('cal-today').onclick=()=>{CAL_M=todayS().slice(0,7);CAL_SEL=todayS();drawCal()};
+$('cal-grid').addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(!d)return;CAL_SEL=d.dataset.day;if(CAL_SEL.slice(0,7)!==CAL_M)CAL_M=CAL_SEL.slice(0,7);drawCal()});
+function calOpen(e){const r=e.target.closest('[data-ck]');if(!r)return;const k=r.dataset.ck,ref=r.dataset.ref;
+  if(k==='ev')openEv(EV.find(x=>x.id===ref),r.dataset.occ);
+  else if(k==='nt'){location.hash='#notice';setTimeout(()=>{const a=document.getElementById('nt-'+ref);if(a){a.scrollIntoView({behavior:'smooth',block:'center'});a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),1600)}},200)}
+  else if(k==='cf')location.hash='#conf';else if(k==='bk')location.hash='#eq/'+ref}
+$('cal-up').addEventListener('click',calOpen);$('cal-day').addEventListener('click',e=>{if(e.target.id==='cal-add-d')return openEv(null,CAL_SEL);calOpen(e)});
+$('cal-add').onclick=()=>openEv(null,todayS());
+
+/* ---- 일정 등록·수정 ---- */
+$('ev-rep').onchange=()=>{$('ev-until-l').hidden=!$('ev-rep').value;if($('ev-rep').value&&!$('ev-until').value&&$('ev-date').value)$('ev-until').value=addDays($('ev-date').value,7*15)};
+function openEv(e,day){EV_EDIT=e?e.id:null;EV_DAY=day||'';say($('ev-msg'),'');const can=!e||e.email===ME.email||ME.admin;
+  $('ev-h').textContent=e?(can?'일정 수정':'일정'):'일정 등록';
+  $('ev-title').value=e?e.title:'';$('ev-date').value=e?e.date:(day||todayS());$('ev-end').value=e?e.end||'':'';$('ev-time').value=e?e.time||'':'';$('ev-time2').value=e?e.time2||'':'';
+  $('ev-rep').value=e?e.rep||'':'';$('ev-until').value=e?e.until||'':'';$('ev-until-l').hidden=!$('ev-rep').value;$('ev-place').value=e?e.place||'':'';$('ev-note').value=e?e.note||'':'';
+  $('ev-f').querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!can);$('ev-ok').hidden=!can;$('ev-del').hidden=!(e&&can);
+  $('ev-skip1').hidden=!(e&&can&&e.rep&&day);$('ev-skip1').textContent=day?`${dayL(day)}만 빼기`:'';
+  $('ev-skip').hidden=!(e&&(e.skip||[]).length);$('ev-skip').textContent=e&&(e.skip||[]).length?'빠진 날: '+e.skip.slice().sort().map(dayL).join(', '):'';
+  if(e&&!can)say($('ev-msg'),`${e.name}님이 등록한 일정입니다. 고칠 점은 등록한 사람에게 말해 주세요.`,1);
+  $('ev-dlg').showModal()}
+$('ev-x').onclick=()=>$('ev-dlg').close();
+$('ev-del').onclick=async()=>{const e=EV.find(x=>x.id===EV_EDIT);if(!confirm(e.rep?'반복 일정 전체를 지울까요? 한 번만 빼려면 ‘이 날만 빼기’를 쓰세요.':'이 일정을 지울까요?'))return;
+  try{await F.deleteDoc(F.doc(db,'events',EV_EDIT));$('ev-dlg').close()}catch(err){say($('ev-msg'),'지우지 못했습니다: '+(err.code||err.message))}};
+$('ev-skip1').onclick=async()=>{const e=EV.find(x=>x.id===EV_EDIT);try{await F.updateDoc(F.doc(db,'events',e.id),{skip:[...new Set([...(e.skip||[]),EV_DAY])],updatedAt:Date.now()});$('ev-dlg').close()}catch(err){say($('ev-msg'),'저장하지 못했습니다: '+(err.code||err.message))}};
+$('ev-f').onsubmit=async ev=>{ev.preventDefault();const d={title:$('ev-title').value.trim(),date:$('ev-date').value,end:$('ev-end').value,time:$('ev-time').value,time2:$('ev-time2').value,
+    rep:$('ev-rep').value,until:$('ev-rep').value?$('ev-until').value:'',place:$('ev-place').value.trim(),note:$('ev-note').value.trim(),updatedAt:Date.now()};
+  if(!d.title)return say($('ev-msg'),'제목을 적어 주세요.');if(!d.date)return say($('ev-msg'),'날짜를 고르세요.');
+  if(d.end&&d.end<d.date)return say($('ev-msg'),'끝나는 날이 시작 날보다 앞입니다.');if(d.end===d.date)d.end='';
+  if(d.rep&&!d.until)return say($('ev-msg'),'반복이 끝나는 날을 정해 주세요.');if(d.rep&&d.until<d.date)return say($('ev-msg'),'반복 끝나는 날이 시작 날보다 앞입니다.');
+  if(d.time2&&!d.time)return say($('ev-msg'),'시작 시각도 적어 주세요.');
+  $('ev-ok').disabled=true;
+  try{if(EV_EDIT)await F.updateDoc(F.doc(db,'events',EV_EDIT),d);else await F.addDoc(F.collection(db,'events'),{...d,skip:[],email:ME.email,name:ME.name,createdAt:Date.now()});
+    $('ev-dlg').close();CAL_SEL=d.date;CAL_M=d.date.slice(0,7);drawCal()}catch(err){say($('ev-msg'),'저장하지 못했습니다: '+(err.code||err.message))}finally{$('ev-ok').disabled=false}};
 </script>
 </body>
 </html>
