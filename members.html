@@ -133,8 +133,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .cal-lg label{flex-direction:row;align-items:center;gap:5px;font-size:12.5px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer}
 .cal-lg input{width:auto;min-height:0;margin:0}
 .cal-lg i,.ce i,.cu i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
-.k-ev{--k:#2b91ba}.k-nt{--k:#c4762f}.k-cf{--k:#8a5cc7}.k-lv{--k:#3c9a68}.k-bk{--k:#7d98b0}
-.k-ev i,.k-nt i,.k-cf i,.k-lv i,.k-bk i{background:var(--k)}
+.k-ev{--k:#2b91ba}.k-cf{--k:#8a5cc7}.k-lv{--k:#3c9a68}.k-bk{--k:#7d98b0}
+.k-ev i,.k-cf i,.k-lv i,.k-bk i{background:var(--k)}
 .lcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:14px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .lcal .wh{font-size:12.5px;font-weight:700;text-align:center;padding:6px 0;color:var(--ink2);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lcal .wh.su,.lcal .cdn.su{color:var(--bad)}.lcal .wh.sa,.lcal .cdn.sa{color:#2b6cb0}
@@ -149,6 +149,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .cu:first-child{border-top:0}.cu:hover{background:var(--soft)}
 .cu .w{font:600 13.5px 'Space Grotesk',sans-serif;color:var(--ink2)}.cu .w.td{color:var(--acc)}
 .cu .t{display:flex;align-items:center;gap:7px;min-width:0}.cu .t b{font-weight:600}
+.cu-nt{font-size:11.5px;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
 .cu .s{grid-column:2;font-size:12.5px;color:var(--ink2)}
 @media(max-width:640px){.lcal .cd{min-height:54px;padding:3px 2px}.ce{font-size:0;padding:0;width:8px;height:8px;border-radius:50%;background:var(--k);display:inline-block;margin:1px}
   .ce i{display:none}.lcal .cd .evs{display:flex;flex-wrap:wrap;gap:1px}.lcal .more{display:none}.cu{grid-template-columns:6.6em minmax(0,1fr)}}
@@ -298,7 +299,7 @@ time-pick{display:block;position:relative;font-weight:400}
   <!-- 연구실 일정 -->
   <section id="v-cal" hidden>
     <h1>연구실 일정</h1>
-    <p class="muted">랩미팅·스터디미팅 같은 연구실 일정과 날짜가 있는 공지, 학회 마감, 휴가, 내 장비 예약을 한 달력에서 봅니다. 일정은 누구나 등록할 수 있습니다.</p>
+    <p class="muted">랩미팅·스터디미팅 같은 연구실 일정과 날짜가 있는 공지, 학회 마감, 휴가, 내 장비 예약을 한 달력에서 봅니다. 일정은 누구나 등록할 수 있습니다. ‘공지’ 표시가 있는 일정을 누르면 공지 내용으로 이동합니다.</p>
     <div class="card" id="cal-up-card">
       <div class="row"><h2 style="margin:0">다가오는 일정 <span class="muted" style="font-size:14px;font-weight:400">· 2주</span></h2><span class="sp"></span><button class="btn sm" type="button" id="cal-add">+ 일정 등록</button></div>
       <div id="cal-up" style="margin-top:8px"></div>
@@ -1681,7 +1682,7 @@ $('buy-csv').onclick=()=>{const L=BUY.filter(x=>['req','ok','ordered','hold'].in
 /* =================== 연구실 일정 (달력) =================== */
 /* 일정(events) + 날짜 있는 공지(notices) + 학회(conferences.json) + 휴가(away) + 내 장비 예약 을 한 달력에 */
 let EV=[],AWAY=[],AWAY_READY=false,CAL_M=null,CAL_SEL=null,EV_EDIT=null,EV_DAY=null;
-const CAL_K={ev:'연구실 일정',nt:'공지',cf:'학회',lv:'휴가',bk:'내 장비 예약'};
+const CAL_K={ev:'연구실 일정',cf:'학회',lv:'휴가',bk:'내 장비 예약'};
 let CAL_ON=(()=>{try{return JSON.parse(localStorage.getItem('hbnu-cal-k'))||{ev:1,nt:1,cf:1,lv:1,bk:1}}catch(e){return {ev:1,nt:1,cf:1,lv:1,bk:1}}})();
 const dDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
 function startCal(){CAL_M=todayS().slice(0,7);CAL_SEL=todayS();
@@ -1706,16 +1707,16 @@ function calItems(a,b){const out=[],push=(k,day,o)=>{if(day>=a&&day<=b&&CAL_ON[k
     else{const step=e.rep==='biweekly'?14:7,last=e.until||addDays(e.date,180),sk=new Set(e.skip||[]);
       let d=e.date;if(d<a){const k=Math.floor(dDiff(d,a)/step);d=addDays(d,k*step)}
       for(;d<=last&&d<=b;d=addDays(d,step))if(!sk.has(d)&&d>=e.date)one(d)}});
-  NT.filter(n=>n.date).forEach(n=>push('nt',n.date,{title:n.title,time:n.time||'',sub:'공지',ref:n.id}));
+  NT.filter(n=>n.date).forEach(n=>push('ev',n.date,{title:n.title,time:n.time||'',sub:'',ref:n.id,nt:1}));
   if(CONF)(CONF.items||[]).filter(c=>c.only!=='public').forEach(c=>{const nm=c.name+(c.year?' '+c.year:'');
     if(c.deadline)push('cf',c.deadline,{title:'논문 마감 · '+nm,sub:c.deadlineNote||''});
     if(c.reg)push('cf',c.reg,{title:'등록 마감 · '+nm,sub:c.regNote||''});
     if(c.start){const n=c.end?dDiff(c.start,c.end):0;for(let i=0;i<=n;i++)push('cf',addDays(c.start,i),{title:nm,sub:c.city||'',time:i===0?'개최':''})}});
   AWAY.forEach(v=>{const n=dDiff(v.start,v.end);for(let i=0;i<=n;i++){const d=addDays(v.start,i),w=new Date(d+'T00:00').getDay();if(w&&w<6)push('lv',d,{title:`${v.name} ${v.half?'반차':'휴가'}`,sub:''})}});
   if(typeof EQ_MINE!=='undefined')runs(EQ_MINE.filter(x=>x.day>=a&&x.day<=b)).forEach(r=>push('bk',r.day,{title:`${r.eq} ${(eqById(r.eq)||{}).name||''}`.trim(),time:`${p2(r.h0)}–${p2(r.h1)}시`,sub:r.purpose||'',ref:r.eq}));
-  const ko={ev:0,nt:1,cf:2,bk:3,lv:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||((x.time||'~').localeCompare(y.time||'~'))||(ko[x.k]-ko[y.k]))}
-const ciHTML=(x,full)=>full?`<div class="cu k-${x.k}" data-ck="${x.k}" data-ref="${esc(x.ref||'')}" data-occ="${x.occ||x.day}"><span class="w${x.day===todayS()?' td':''}">${dayL(x.day)}</span>
-  <span class="t"><i></i><b>${esc(x.title)}</b>${x.time?`<span class="muted" style="font-size:13px">${esc(x.time)}</span>`:''}</span>${x.sub?`<span class="s">${esc(x.sub)}</span>`:''}</div>`
+  const ko={ev:0,cf:2,bk:3,lv:4};return out.sort((x,y)=>x.day.localeCompare(y.day)||((x.time||'~').localeCompare(y.time||'~'))||(ko[x.k]-ko[y.k]))}
+const ciHTML=(x,full)=>full?`<div class="cu k-${x.k}" data-ck="${x.nt?'nt':x.k}" data-ref="${esc(x.ref||'')}" data-occ="${x.occ||x.day}"><span class="w${x.day===todayS()?' td':''}">${dayL(x.day)}</span>
+  <span class="t"><i></i><b>${esc(x.title)}</b>${x.nt?'<span class="cu-nt">공지</span>':''}${x.time?`<span class="muted" style="font-size:13px">${esc(x.time)}</span>`:''}</span>${x.sub?`<span class="s">${esc(x.sub)}</span>`:''}</div>`
   :`<span class="ce k-${x.k}" title="${esc(x.title)}"><i></i><span>${x.time&&/^\d/.test(x.time)?esc(x.time.slice(0,5))+' ':''}${esc(x.title)}</span></span>`;
 function drawCal(){if(!CAL_M)return;
   $('cal-lg').innerHTML=Object.entries(CAL_K).map(([k,l])=>`<label class="k-${k}"><input type="checkbox" data-lk="${k}"${CAL_ON[k]?' checked':''}><i></i>${l}</label>`).join('');
