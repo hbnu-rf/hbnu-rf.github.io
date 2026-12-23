@@ -11,7 +11,7 @@ rules_version = '2';
 // - 장비 조합(presets)은 본인만 봅니다.
 // - 연구실 일정(events)은 구성원 누구나 등록하고, 등록한 사람과 관리자가 고치거나 지웁니다.
 // - 휴가 표시(away)는 승인된 휴가의 이름·날짜만 담아 구성원 달력에 보입니다(사유·종류 없음).
-// - 건의사항(sug)은 실명으로만 올라가고 본인과 마스터만 봅니다. 결정 전까지 본인이 고칠 수 있고 삭제는 언제나 됩니다.
+// - 건의사항(sug)은 실명으로만 올라가고 본인과 교수(관리자)만 봅니다. 결정 전까지 본인이 고칠 수 있고, 삭제는 본인과 마스터만 합니다.
 // - 구매 요청(buy)은 구성원 모두 보고, 요청자는 '요청' 상태일 때만 고치거나 지우며, 상태는 관리자만 바꿉니다.
 // - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
@@ -303,7 +303,7 @@ service cloud.firestore {
         && d.updatedAt is int;
     }
     match /sug/{id} {
-      allow read: if isMaster() || (crew() && resource.data.email == me());
+      allow read: if isAdmin() || (crew() && resource.data.email == me());
       // 이름은 승인 계정에 등록된 이름과 같아야 함 (실명)
       allow create: if crew() && sugText(request.resource.data)
         && request.resource.data.keys().hasOnly(['title', 'body', 'email', 'name', 'status', 'reply', 'createdAt', 'updatedAt'])
@@ -312,12 +312,13 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.status == 'new' && request.resource.data.reply == ''
         && request.resource.data.createdAt is int;
-      // 본인: 결정 전에 내용만 / 마스터: 상태와 답변만 (학생이 쓴 글은 못 고침)
+      // 본인: 결정 전에 내용만 / 교수: 상태와 답변만 (학생이 쓴 글은 못 고침)
       allow update: if (crew() && resource.data.email == me() && resource.data.status in ['new', 'review']
             && sugText(request.resource.data)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'updatedAt']))
-        || (isMaster()
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'repliedAt'])
+        || (isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'repliedAt', 'repliedBy'])
+            && request.resource.data.repliedBy is string && request.resource.data.repliedBy.size() <= 40
             && request.resource.data.status in ['new', 'review', 'go', 'done', 'hold', 'no']
             && request.resource.data.reply is string && request.resource.data.reply.size() <= 2000
             && request.resource.data.repliedAt is int);

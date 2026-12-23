@@ -275,7 +275,7 @@ time-pick{display:block;position:relative;font-weight:400}
     <a href="#cal" role="tab" data-pt="cal">일정</a>
     <a href="#eq" role="tab" data-pt="eq">장비</a>
     <a href="#conf" role="tab" data-pt="conf">학회</a>
-    <a href="#sug" role="tab" data-pt="sug" id="pt-sug-a">건의 <span class="tag" id="pt-sug" hidden></span></a>
+    <a href="#sug" role="tab" data-pt="sug">건의 <span class="tag" id="pt-sug" hidden></span></a>
   </nav>
 
   <!-- 공지 -->
@@ -348,7 +348,7 @@ time-pick{display:block;position:relative;font-weight:400}
         <label>제목<input id="sg-title" maxlength="80" required></label>
         <label style="margin-top:12px">내용<textarea id="sg-body" maxlength="3000" required style="min-height:130px" placeholder="무엇이 필요한지, 왜 필요한지, 어떻게 하면 좋을지"></textarea></label>
         <p class="msg" id="sg-msg" hidden></p>
-        <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13.5px"><b id="sg-me"></b> 이름으로 올라가며, 정광현 교수님만 봅니다.</span><span class="sp"></span><button class="btn ghost" type="button" id="sg-cx" hidden>수정 취소</button><button class="btn" type="submit" id="sg-ok">올리기</button></div>
+        <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13.5px"><b id="sg-me"></b> 이름으로 올라가며, 세 교수님만 봅니다.</span><span class="sp"></span><button class="btn ghost" type="button" id="sg-cx" hidden>수정 취소</button><button class="btn" type="submit" id="sg-ok">올리기</button></div>
       </form>
     </div>
     <div class="card">
@@ -748,7 +748,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LEAVE_VIEW=null;
 const show=v=>{['setup','login','denied','student','admin','notice','log','conf','eq','cal','sug'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf','eq','cal','sug'].includes(v);if(v==='sug')sgSeen();if(v==='cal')drawCal();if(v==='conf')loadConf();if(v==='eq')eqRoute()};
-function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':location.hash==='#cal'?'cal':location.hash==='#sug'&&sgCan()?'sug':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
+function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':location.hash==='#cal'?'cal':location.hash==='#sug'?'sug':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
 addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
 const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
 const TCOL=k=>`var(--t-${k})`;
@@ -1778,18 +1778,19 @@ $('ev-f').onsubmit=async ev=>{ev.preventDefault();const d={title:$('ev-title').v
     $('ev-dlg').close();CAL_SEL=d.date;CAL_M=d.date.slice(0,7);drawCal()}catch(err){say($('ev-msg'),'저장하지 못했습니다: '+(err.code||err.message))}finally{$('ev-ok').disabled=false}};
 
 /* =================== 건의사항 =================== */
-/* 학생: 실명으로 쓰고 결정 전까지 수정, 삭제는 언제나 / 마스터: 상태·답변 */
+/* 학생: 실명으로 쓰고 결정 전까지 수정, 삭제는 언제나 / 교수 모두: 상태·답변, 삭제는 마스터만 */
 const SG_ST={new:'접수',review:'검토 중',go:'진행',done:'완료',hold:'보류',no:'진행 안 함'};
 let SG=[],SG_EDIT=null,SG_V='open';
-const sgBoss=()=>!!ME&&ME.admin&&isMaster(),sgCan=()=>!!ME&&(!ME.admin||isMaster());
+const sgBoss=()=>!!ME&&ME.admin;
 const sgOpen=x=>['new','review'].includes(x.status);
 const sgKey=()=>'hbnu-sug-'+ME.email;
 const sgLast=()=>{try{return +localStorage.getItem(sgKey())||0}catch(e){return 0}};
-function startSug(){SG=[];SG_EDIT=null;$('pt-sug').hidden=true;$('pt-sug-a').hidden=!sgCan();if(!sgCan())return;const boss=sgBoss();
+function startSug(){SG=[];SG_EDIT=null;$('pt-sug').hidden=true;const boss=sgBoss();
   $('sg-write').hidden=boss;$('sg-seg').hidden=!boss;$('sg-lh').textContent=boss?'학생 건의':'내 건의';$('sg-me').textContent=ME.name;sgReset();
   const c=F.collection(db,'sug');
   unsub.push(F.onSnapshot(boss?c:F.query(c,F.where('email','==',ME.email)),s=>{SG=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);drawSug();if(!$('v-sug').hidden)sgSeen()},
     e=>{$('sg-list').innerHTML=`<p class="empty">불러오지 못했습니다 (${esc(e.code)})</p>`}))}
+const sgBy=n=>n?(/교수/.test(n)?n:n+' 교수'):'교수님';
 function sgBadge(){const n=sgBoss()?SG.filter(x=>x.status==='new').length:SG.filter(x=>(x.repliedAt||0)>sgLast()).length;$('pt-sug').hidden=!n;$('pt-sug').textContent=n}
 function sgSeen(){if(!ME||sgBoss())return;const m=Math.max(0,...SG.map(x=>x.repliedAt||0));if(m>sgLast())try{localStorage.setItem(sgKey(),m)}catch(e){}sgBadge()}
 function drawSug(){const boss=sgBoss();sgBadge();
@@ -1798,10 +1799,10 @@ function drawSug(){const boss=sgBoss();sgBadge();
   if(boss)$('sg-seg').innerHTML=[['open','검토할 것',sgOpen],['dec','결정함',x=>!sgOpen(x)],['all','전체',()=>true]].map(([k,l,f])=>`<button type="button" data-v="${k}" aria-pressed="${SG_V===k}">${l} ${SG.filter(f).length}</button>`).join('');
   const L=boss?SG.filter(x=>SG_V==='all'||sgOpen(x)===(SG_V==='open')):SG;
   $('sg-list').innerHTML=L.length?L.map(x=>`<article class="sg"><div class="row"><h3>${esc(x.title)}</h3><span class="b s-${x.status}">${SG_ST[x.status]||''}</span></div>
-    <div class="mt">${boss?`<b>${esc(x.name)}</b> · `:''}${fmtT(x.createdAt)}${x.updatedAt>x.createdAt?' · 수정됨 '+fmtT(x.updatedAt):''}</div><div class="tx">${esc(x.body)}</div>
-    ${!boss&&x.reply?`<div class="rp"><b>교수님 답변 · ${fmtT(x.repliedAt)}</b>${esc(x.reply)}</div>`:''}
+    <div class="mt">${boss?`<b>${esc(x.name)}</b> · `:''}${fmtT(x.createdAt)}${boss&&x.repliedAt?` · ${esc(sgBy(x.repliedBy))} 답변 ${fmtT(x.repliedAt)}`:''}${x.updatedAt>x.createdAt?' · 수정됨 '+fmtT(x.updatedAt):''}</div><div class="tx">${esc(x.body)}</div>
+    ${!boss&&x.reply?`<div class="rp"><b>${esc(sgBy(x.repliedBy))} 답변 · ${fmtT(x.repliedAt)}</b>${esc(x.reply)}</div>`:''}
     ${boss?`<div class="de" data-id="${x.id}" data-o="${esc(x.status+'|'+x.reply)}"><textarea maxlength="2000" aria-label="답변" placeholder="어떻게 진행할지 적으면 학생에게 보입니다">${esc(x.reply)}</textarea>
-      <div class="row"><select aria-label="상태" style="width:auto">${Object.entries(SG_ST).map(([k,v])=>`<option value="${k}"${k===x.status?' selected':''}>${v}</option>`).join('')}</select><button class="btn sm" type="button" data-sr="${x.id}">저장</button><span class="muted" data-m style="font-size:13px"></span><span class="sp"></span><button class="btn ghost sm" type="button" data-sd="${x.id}">삭제</button></div></div>`
+      <div class="row"><select aria-label="상태" style="width:auto">${Object.entries(SG_ST).map(([k,v])=>`<option value="${k}"${k===x.status?' selected':''}>${v}</option>`).join('')}</select><button class="btn sm" type="button" data-sr="${x.id}">저장</button><span class="muted" data-m style="font-size:13px"></span><span class="sp"></span>${isMaster()?`<button class="btn ghost sm" type="button" data-sd="${x.id}">삭제</button>`:''}</div></div>`
     :`<div class="row" style="margin-top:10px">${sgOpen(x)?`<button class="btn ghost sm" type="button" data-se="${x.id}">수정</button>`:''}<button class="btn ghost sm" type="button" data-sd="${x.id}">삭제</button></div>`}</article>`).join('')
     :`<p class="empty">${boss?'해당하는 건의가 없습니다.':'아직 올린 건의가 없습니다.'}</p>`;
   $('sg-list').querySelectorAll('.de').forEach(d=>{const o=dr[d.dataset.id];if(o&&o[2]===d.dataset.o){d.querySelector('select').value=o[0];d.querySelector('textarea').value=o[1]}})}
@@ -1818,7 +1819,7 @@ $('sg-list').addEventListener('click',async e=>{const b=e.target.closest('button
   if(b.dataset.se){SG_EDIT=id;$('sg-title').value=x.title;$('sg-body').value=x.body;$('sg-h').textContent='건의 수정';$('sg-ok').textContent='수정 저장';$('sg-cx').hidden=false;say($('sg-msg'),'');$('sg-write').scrollIntoView({behavior:'smooth',block:'start'});$('sg-title').focus({preventScroll:true})}
   if(b.dataset.sd){if(!confirm(`‘${x.title}’ 건의를 지울까요?\n되돌릴 수 없습니다.`))return;try{await F.deleteDoc(F.doc(db,'sug',id));if(SG_EDIT===id)sgReset()}catch(err){alert('지우지 못했습니다: '+(err.code||err.message))}}
   if(b.dataset.sr){const d=b.closest('.de'),status=d.querySelector('select').value,reply=d.querySelector('textarea').value.trim();b.disabled=true;
-    try{await F.updateDoc(F.doc(db,'sug',id),{status,reply,repliedAt:Date.now()})}catch(err){d.querySelector('[data-m]').textContent='저장하지 못했습니다: '+(err.code||err.message)}finally{b.disabled=false}
+    try{await F.updateDoc(F.doc(db,'sug',id),{status,reply,repliedAt:Date.now(),repliedBy:ME.name.slice(0,40)})}catch(err){d.querySelector('[data-m]').textContent='저장하지 못했습니다: '+(err.code||err.message)}finally{b.disabled=false}
     const n=$('sg-list').querySelector(`.de[data-id="${id}"] [data-m]`);if(n&&!n.textContent)n.textContent='저장했습니다'}});
 </script>
 </body>
