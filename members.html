@@ -80,7 +80,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ptabs a{font-weight:700;font-size:16px;color:var(--ink2);text-decoration:none;padding:10px 16px;border-bottom:3px solid transparent}
 .ptabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .ptabs{overflow-x:auto;scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}.ptabs a{white-space:nowrap;flex:none}
-@media(max-width:520px){.ptabs{gap:0}.ptabs a{padding:10px 11px;font-size:15px}}
+@media(max-width:520px){.ptabs{gap:0}.ptabs a{padding:10px 7px;font-size:14.5px}}
 .nt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:14px}
 .nt h3{font-size:18px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nt .meta{font-size:13px;color:var(--ink2);margin-top:2px}
@@ -154,6 +154,15 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 @media(max-width:640px){.lcal .cd{min-height:54px;padding:3px 2px}.ce{font-size:0;padding:0;width:8px;height:8px;border-radius:50%;background:var(--k);display:inline-block;margin:1px}
   .ce i{display:none}.lcal .cd .evs{display:flex;flex-wrap:wrap;gap:1px}.lcal .more{display:none}.cu{grid-template-columns:6.6em minmax(0,1fr)}}
 .nt.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
+/* ---------- 건의사항 ---------- */
+.sg{padding:16px 2px;border-top:1px solid var(--line)}.sg:first-child{border-top:0;padding-top:6px}
+.sg h3{font-size:16.5px;margin:0;overflow-wrap:anywhere}.sg .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+.sg .mt{font-size:13px;color:var(--ink2);margin-top:4px}
+.sg .rp{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.sg .rp b{display:block;font-size:13px;margin-bottom:3px}
+.sg .de{margin-top:12px;display:grid;gap:8px}.sg .de textarea{min-height:76px}
+.b.s-new{background:color-mix(in srgb,#2b91ba 16%,transparent);color:#2b91ba}.b.s-review,.b.s-hold{background:color-mix(in srgb,var(--wait) 18%,transparent);color:var(--wait)}
+.b.s-go,.b.s-done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.b.s-no{background:var(--soft);color:var(--ink2)}
 /* ---------- 구매 요청 ---------- */
 .buy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 8px;border-radius:8px;border-top:1px solid var(--line);cursor:pointer}
 .buy:first-child{border-top:0}.buy:hover{background:var(--soft)}
@@ -266,6 +275,7 @@ time-pick{display:block;position:relative;font-weight:400}
     <a href="#cal" role="tab" data-pt="cal">일정</a>
     <a href="#eq" role="tab" data-pt="eq">장비</a>
     <a href="#conf" role="tab" data-pt="conf">학회</a>
+    <a href="#sug" role="tab" data-pt="sug" id="pt-sug-a">건의 <span class="tag" id="pt-sug" hidden></span></a>
   </nav>
 
   <!-- 공지 -->
@@ -327,6 +337,24 @@ time-pick{display:block;position:relative;font-weight:400}
         <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="ev-del" hidden>삭제</button><button class="btn ghost" type="button" id="ev-skip1" hidden>이 날만 빼기</button><span class="sp"></span><button class="btn ghost" type="button" id="ev-x">닫기</button><button class="btn" type="submit" id="ev-ok">저장</button></div>
       </form>
     </dialog>
+  </section>
+
+  <!-- 건의사항 -->
+  <section id="v-sug" hidden>
+    <h1>건의사항</h1>
+    <div class="card" id="sg-write">
+      <h2 id="sg-h">새 건의</h2>
+      <form id="sg-f">
+        <label>제목<input id="sg-title" maxlength="80" required></label>
+        <label style="margin-top:12px">내용<textarea id="sg-body" maxlength="3000" required style="min-height:130px" placeholder="무엇이 필요한지, 왜 필요한지, 어떻게 하면 좋을지"></textarea></label>
+        <p class="msg" id="sg-msg" hidden></p>
+        <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13.5px"><b id="sg-me"></b> 이름으로 올라가며, 정광현 교수님만 봅니다.</span><span class="sp"></span><button class="btn ghost" type="button" id="sg-cx" hidden>수정 취소</button><button class="btn" type="submit" id="sg-ok">올리기</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="row"><h2 style="margin:0" id="sg-lh">내 건의</h2><span class="sp"></span><div class="seg" id="sg-seg" hidden></div></div>
+      <div id="sg-list" style="margin-top:10px"></div>
+    </div>
   </section>
 
   <!-- 장비 예약 -->
@@ -719,8 +747,8 @@ const V='12.19.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let LEAVE_VIEW=null;
-const show=v=>{['setup','login','denied','student','admin','notice','log','conf','eq','cal'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf','eq','cal'].includes(v);if(v==='cal')drawCal();if(v==='conf')loadConf();if(v==='eq')eqRoute()};
-function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':location.hash==='#cal'?'cal':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
+const show=v=>{['setup','login','denied','student','admin','notice','log','conf','eq','cal','sug'].forEach(k=>$('v-'+k).hidden=k!==v);$('ptabs').hidden=!['student','admin','notice','log','conf','eq','cal','sug'].includes(v);if(v==='sug')sgSeen();if(v==='cal')drawCal();if(v==='conf')loadConf();if(v==='eq')eqRoute()};
+function portal(){const t=location.hash==='#leave'?'leave':location.hash==='#log'?'log':location.hash==='#conf'?'conf':location.hash==='#cal'?'cal':location.hash==='#sug'&&sgCan()?'sug':/^#eq(\/|$)/.test(location.hash)?'eq':'notice';$('ptabs').querySelectorAll('a').forEach(a=>a.setAttribute('aria-selected',a.dataset.pt===t));show(t==='leave'?LEAVE_VIEW:t)}
 addEventListener('hashchange',()=>{if(LEAVE_VIEW)portal()});
 const TYPES={annual:'연차·휴가',sick:'병가',official:'공가',personal:'개인사유'};
 const TCOL=k=>`var(--t-${k})`;
@@ -775,7 +803,7 @@ A.onAuthStateChanged(auth,async u=>{
   if(!m||!m.active){$('den-email').textContent=email;
     $('den-mail').href=`mailto:gh.jeong@hanbat.ac.kr,dhlee@hanbat.ac.kr,jh.lee@hanbat.ac.kr?subject=${encodeURIComponent('[HBNU-RF] 휴가 신청 계정 승인 요청')}&body=${encodeURIComponent(`교수님, 휴가·병가 신청 페이지 계정 승인을 요청드립니다.\n\n이름: \n이메일: ${email}`)}`;
     show('denied');return}
-  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();startBuy();startCal();LEAVE_VIEW='student';portal();
+  ME={email,uid:u.uid,name:m.name,prof:m.prof||'',prof2:m.prof2||'',admin:false};startStudent();startNotices();startLog();startEq();startBuy();startCal();startSug();LEAVE_VIEW='student';portal();
 });
 
 
@@ -785,8 +813,8 @@ const isTest=e=>ADMIN_EMAILS.includes(e)||ADM.some(a=>a.email===e)||(ADMIN_ME&&e
 const testTag=e=>isTest(e)?' <span class="tag test">테스트</span>':'';
 function setPreview(on){stop();PREVIEW=on;SEEN_PEND=null;$('pt-badge').hidden=true;$('pt-lj').hidden=true;LJ_P='write';document.title='Members · HBNU-RF Group';try{sessionStorage.setItem('hbnu-pv',on?'1':'0')}catch(e){}
   $('pv').hidden=!on;$('btn-pv').textContent=on?'교수 화면으로':'학생 화면 보기';
-  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();startBuy();startCal();LEAVE_VIEW='student'}
-  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();startBuy();startCal();LEAVE_VIEW='admin'}
+  if(on){ME={email:ADMIN_ME.email,uid:ADMIN_ME.uid,name:ADMIN_ME.name,prof:'',admin:false,test:true};MY=[];MYLOG=[];startStudent();startNotices();startLog();startEq();startBuy();startCal();startSug();LEAVE_VIEW='student'}
+  else{ME={...ADMIN_ME};startAdmin();startNotices();startLog();startEq();startBuy();startCal();startSug();LEAVE_VIEW='admin'}
   portal()}
 $('pv-exit').onclick=()=>setPreview(false);
 $('pv-clear').onclick=async()=>{if(!PREVIEW)return;const n=MY.length+MYLOG.length;if(!n)return alert('지울 테스트 기록이 없어요.');
@@ -1748,6 +1776,50 @@ $('ev-f').onsubmit=async ev=>{ev.preventDefault();const d={title:$('ev-title').v
   $('ev-ok').disabled=true;
   try{if(EV_EDIT)await F.updateDoc(F.doc(db,'events',EV_EDIT),d);else await F.addDoc(F.collection(db,'events'),{...d,skip:[],email:ME.email,name:ME.name,createdAt:Date.now()});
     $('ev-dlg').close();CAL_SEL=d.date;CAL_M=d.date.slice(0,7);drawCal()}catch(err){say($('ev-msg'),'저장하지 못했습니다: '+(err.code||err.message))}finally{$('ev-ok').disabled=false}};
+
+/* =================== 건의사항 =================== */
+/* 학생: 실명으로 쓰고 결정 전까지 수정, 삭제는 언제나 / 마스터: 상태·답변 */
+const SG_ST={new:'접수',review:'검토 중',go:'진행',done:'완료',hold:'보류',no:'진행 안 함'};
+let SG=[],SG_EDIT=null,SG_V='open';
+const sgBoss=()=>!!ME&&ME.admin&&isMaster(),sgCan=()=>!!ME&&(!ME.admin||isMaster());
+const sgOpen=x=>['new','review'].includes(x.status);
+const sgKey=()=>'hbnu-sug-'+ME.email;
+const sgLast=()=>{try{return +localStorage.getItem(sgKey())||0}catch(e){return 0}};
+function startSug(){SG=[];SG_EDIT=null;$('pt-sug').hidden=true;$('pt-sug-a').hidden=!sgCan();if(!sgCan())return;const boss=sgBoss();
+  $('sg-write').hidden=boss;$('sg-seg').hidden=!boss;$('sg-lh').textContent=boss?'학생 건의':'내 건의';$('sg-me').textContent=ME.name;sgReset();
+  const c=F.collection(db,'sug');
+  unsub.push(F.onSnapshot(boss?c:F.query(c,F.where('email','==',ME.email)),s=>{SG=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);drawSug();if(!$('v-sug').hidden)sgSeen()},
+    e=>{$('sg-list').innerHTML=`<p class="empty">불러오지 못했습니다 (${esc(e.code)})</p>`}))}
+function sgBadge(){const n=sgBoss()?SG.filter(x=>x.status==='new').length:SG.filter(x=>(x.repliedAt||0)>sgLast()).length;$('pt-sug').hidden=!n;$('pt-sug').textContent=n}
+function sgSeen(){if(!ME||sgBoss())return;const m=Math.max(0,...SG.map(x=>x.repliedAt||0));if(m>sgLast())try{localStorage.setItem(sgKey(),m)}catch(e){}sgBadge()}
+function drawSug(){const boss=sgBoss();sgBadge();
+  /* 답변을 쓰는 중에 새 건의가 와도 쓰던 내용을 지키기 */
+  const dr={};$('sg-list').querySelectorAll('.de').forEach(d=>dr[d.dataset.id]=[d.querySelector('select').value,d.querySelector('textarea').value,d.dataset.o]);
+  if(boss)$('sg-seg').innerHTML=[['open','검토할 것',sgOpen],['dec','결정함',x=>!sgOpen(x)],['all','전체',()=>true]].map(([k,l,f])=>`<button type="button" data-v="${k}" aria-pressed="${SG_V===k}">${l} ${SG.filter(f).length}</button>`).join('');
+  const L=boss?SG.filter(x=>SG_V==='all'||sgOpen(x)===(SG_V==='open')):SG;
+  $('sg-list').innerHTML=L.length?L.map(x=>`<article class="sg"><div class="row"><h3>${esc(x.title)}</h3><span class="b s-${x.status}">${SG_ST[x.status]||''}</span></div>
+    <div class="mt">${boss?`<b>${esc(x.name)}</b> · `:''}${fmtT(x.createdAt)}${x.updatedAt>x.createdAt?' · 수정됨 '+fmtT(x.updatedAt):''}</div><div class="tx">${esc(x.body)}</div>
+    ${!boss&&x.reply?`<div class="rp"><b>교수님 답변 · ${fmtT(x.repliedAt)}</b>${esc(x.reply)}</div>`:''}
+    ${boss?`<div class="de" data-id="${x.id}" data-o="${esc(x.status+'|'+x.reply)}"><textarea maxlength="2000" aria-label="답변" placeholder="어떻게 진행할지 적으면 학생에게 보입니다">${esc(x.reply)}</textarea>
+      <div class="row"><select aria-label="상태" style="width:auto">${Object.entries(SG_ST).map(([k,v])=>`<option value="${k}"${k===x.status?' selected':''}>${v}</option>`).join('')}</select><button class="btn sm" type="button" data-sr="${x.id}">저장</button><span class="muted" data-m style="font-size:13px"></span><span class="sp"></span><button class="btn ghost sm" type="button" data-sd="${x.id}">삭제</button></div></div>`
+    :`<div class="row" style="margin-top:10px">${sgOpen(x)?`<button class="btn ghost sm" type="button" data-se="${x.id}">수정</button>`:''}<button class="btn ghost sm" type="button" data-sd="${x.id}">삭제</button></div>`}</article>`).join('')
+    :`<p class="empty">${boss?'해당하는 건의가 없습니다.':'아직 올린 건의가 없습니다.'}</p>`;
+  $('sg-list').querySelectorAll('.de').forEach(d=>{const o=dr[d.dataset.id];if(o&&o[2]===d.dataset.o){d.querySelector('select').value=o[0];d.querySelector('textarea').value=o[1]}})}
+function sgReset(){SG_EDIT=null;$('sg-f').reset();$('sg-h').textContent='새 건의';$('sg-ok').textContent='올리기';$('sg-cx').hidden=true}
+$('sg-cx').onclick=()=>{sgReset();say($('sg-msg'),'')};
+$('sg-seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){SG_V=b.dataset.v;drawSug()}});
+$('sg-f').onsubmit=async e=>{e.preventDefault();const title=$('sg-title').value.trim(),body=$('sg-body').value.trim(),now=Date.now();
+  if(!title||!body)return say($('sg-msg'),'제목과 내용을 적어 주세요.');$('sg-ok').disabled=true;
+  try{const ed=SG_EDIT;if(ed)await F.updateDoc(F.doc(db,'sug',ed),{title,body,updatedAt:now});
+    else await F.addDoc(F.collection(db,'sug'),{title,body,email:ME.email,name:ME.name,status:'new',reply:'',createdAt:now,updatedAt:now});
+    sgReset();say($('sg-msg'),ed?'고쳤습니다.':'올렸습니다.',1)}
+  catch(err){say($('sg-msg'),err.code==='permission-denied'&&SG_EDIT?'이미 결정된 건의라 고칠 수 없습니다.':'저장하지 못했습니다: '+(err.code||err.message))}finally{$('sg-ok').disabled=false}};
+$('sg-list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.se||b.dataset.sd||b.dataset.sr,x=SG.find(k=>k.id===id);if(!x)return;
+  if(b.dataset.se){SG_EDIT=id;$('sg-title').value=x.title;$('sg-body').value=x.body;$('sg-h').textContent='건의 수정';$('sg-ok').textContent='수정 저장';$('sg-cx').hidden=false;say($('sg-msg'),'');$('sg-write').scrollIntoView({behavior:'smooth',block:'start'});$('sg-title').focus({preventScroll:true})}
+  if(b.dataset.sd){if(!confirm(`‘${x.title}’ 건의를 지울까요?\n되돌릴 수 없습니다.`))return;try{await F.deleteDoc(F.doc(db,'sug',id));if(SG_EDIT===id)sgReset()}catch(err){alert('지우지 못했습니다: '+(err.code||err.message))}}
+  if(b.dataset.sr){const d=b.closest('.de'),status=d.querySelector('select').value,reply=d.querySelector('textarea').value.trim();b.disabled=true;
+    try{await F.updateDoc(F.doc(db,'sug',id),{status,reply,repliedAt:Date.now()})}catch(err){d.querySelector('[data-m]').textContent='저장하지 못했습니다: '+(err.code||err.message)}finally{b.disabled=false}
+    const n=$('sg-list').querySelector(`.de[data-id="${id}"] [data-m]`);if(n&&!n.textContent)n.textContent='저장했습니다'}});
 </script>
 </body>
 </html>
