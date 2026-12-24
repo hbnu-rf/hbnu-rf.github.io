@@ -562,7 +562,8 @@ time-pick{display:block;position:relative;font-weight:400}
       <div class="row"><h2 style="margin:0">출퇴근</h2><span class="sp"></span><input type="date" id="at-date" style="width:auto" aria-label="날짜"></div>
       <div class="grid" style="margin-top:12px">
         <label>출근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-in"><button class="btn sm" type="button" id="at-in-now" style="white-space:nowrap">지금 출근</button></div></label>
-        <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-out"><select id="at-outd" style="width:auto" aria-label="퇴근한 날"><option value="0">당일</option><option value="1">다음 날</option><option value="2">2일 뒤</option><option value="3">3일 뒤</option></select><button class="btn sm" type="button" id="at-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
+        <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-out"><button class="btn sm" type="button" id="at-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
+        <label style="grid-column:-2/-1">퇴근한 날<input type="date" id="at-outd"></label>
       </div>
       <p class="note" id="at-open" style="margin-top:12px" hidden></p>
       <div class="row" style="margin-top:10px"><span class="muted" id="at-sum" style="font-size:13.5px"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="at-save">시간 저장</button></div>
@@ -1114,21 +1115,22 @@ async function putLog(date,fields){const ex=MYLOG.find(x=>x.date===date);
   await F.setDoc(logRef(date),{email:ME.email,uid:ME.uid,name:ME.name,date,...fields,updatedAt:Date.now(),...(ex?{}:{createdAt:Date.now()})},{merge:true})}
 
 /* ----- 학생: 출퇴근 (근태 탭) ----- */
-function loadAt(d){const l=MYLOG.find(x=>x.date===d);$('at-date').value=d;$('at-date').max=todayS();$('at-in').value=l?.in||'';$('at-out').value=l?.out||'';$('at-outd').value=l?.outD||0;
+function loadAt(d){const l=MYLOG.find(x=>x.date===d);$('at-date').value=d;$('at-date').max=todayS();$('at-in').value=l?.in||'';$('at-out').value=l?.out||'';$('at-outd').value=addDay(d,l?.outD||0);$('at-outd').min=d;$('at-outd').max=todayS()<addDay(d,30)?todayS():addDay(d,30);
   $('at-in-now').hidden=$('at-out-now').hidden=d!==todayS();say($('at-msg'),'');drawAtSum()}
-/* 아직 퇴근을 안 적은 지난 출근 (3일 안, 그 뒤로 새 출근이 없을 때) */
-function openAt(){const t=todayS(),l=MYLOG.filter(x=>x.in&&x.date<=t&&x.date>=addDay(t,-3)).sort((a,b)=>b.date.localeCompare(a.date))[0];return l&&!l.out&&l.date<t?l:null}
+/* 아직 퇴근을 안 적은 지난 출근 (7일 안, 그 뒤로 새 출근이 없을 때) */
+function openAt(){const t=todayS(),l=MYLOG.filter(x=>x.in&&x.date<=t&&x.date>=addDay(t,-7)).sort((a,b)=>b.date.localeCompare(a.date))[0];return l&&!l.out&&l.date<t?l:null}
 function drawAtSum(){if(!$('at-sum'))return;const m=todayS().slice(0,7),L=MYLOG.filter(l=>l.date.startsWith(m)&&hasA(l));
   $('at-sum').textContent=`이번 달 출퇴근 기록 ${attN(L)}일 · 평균 출근 ${avgT(L.map(l=>mins(l.in)))} · 평균 퇴근 ${avgO(L)}`;
   const o=$('at-date').value===todayS()?openAt():null;$('at-open').hidden=!o;if(o)$('at-open').textContent=`${md(o.date)} ${o.in} 출근 후 퇴근 기록이 없습니다. ‘지금 퇴근’을 누르면 그날 퇴근으로 기록됩니다.`}
-async function saveAt(msg){const d=$('at-date').value,i=$('at-in').value||'',o=$('at-out').value||'',n=o?+$('at-outd').value:0;if(!d||d>todayS())return say($('at-msg'),'오늘이나 지난 날만 적을 수 있어요.');
-  if(i&&o&&!n&&o<i)return say($('at-msg'),'퇴근이 출근보다 빠릅니다. 자정을 넘겼으면 ‘다음 날’을 골라 주세요.');
+async function saveAt(msg){const d=$('at-date').value,i=$('at-in').value||'',o=$('at-out').value||'',n=o&&$('at-outd').value?dDiff(d,$('at-outd').value):0;if(!d||d>todayS())return say($('at-msg'),'오늘이나 지난 날만 적을 수 있어요.');
+  if(n<0)return say($('at-msg'),'퇴근한 날이 출근한 날보다 앞입니다.');if(n>30)return say($('at-msg'),'퇴근한 날은 출근 후 30일까지 고를 수 있습니다.');
+  if(i&&o&&!n&&o<i)return say($('at-msg'),'퇴근이 출근보다 빠릅니다. 자정을 넘겼으면 ‘퇴근한 날’을 바꿔 주세요.');
   if(addDay(d,n)>todayS())return say($('at-msg'),'퇴근한 날이 아직 오지 않았습니다.');
   try{await putLog(d,{in:i,out:o,outD:n});say($('at-msg'),msg||`${md(d)} 출퇴근 시간을 저장했습니다.`,1)}catch(err){say($('at-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
 function outNow(){const t=todayS(),h=nowHM(),l=MYLOG.find(x=>x.date===t),o=l&&l.in?null:openAt();
-  if(o){const n=dDiff(o.date,t);if(confirm(`${md(o.date)} ${o.in} 출근의 퇴근으로 기록할까요?\n퇴근: ${outL(n)} ${h}\n\n‘취소’를 누르면 오늘 퇴근으로만 기록합니다.`)){
+  if(o){const n=dDiff(o.date,t);if(confirm(`${md(o.date)} ${o.in} 출근의 퇴근으로 기록할까요?\n퇴근: ${md(t)} ${h}\n\n‘취소’를 누르면 오늘 퇴근으로만 기록합니다.`)){
       return putLog(o.date,{in:o.in,out:h,outD:n}).then(()=>{loadAt(t);say($('at-msg'),`${md(o.date)} 퇴근을 ${outL(n)} ${h}으로 기록했습니다.`,1)}).catch(err=>say($('at-msg'),'저장하지 못했습니다: '+(err.code||err.message)))}}
-  loadAt(t);$('at-out').value=h;$('at-outd').value=0;return saveAt(`퇴근 ${h} 기록했습니다.`)}
+  loadAt(t);$('at-out').value=h;$('at-outd').value=t;return saveAt(`퇴근 ${h} 기록했습니다.`)}
 
 /* ----- 학생: 연구일지 ----- */
 function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
@@ -1139,7 +1141,7 @@ function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
   $('at-date').onchange=()=>$('at-date').value&&loadAt($('at-date').value);
   $('at-in-now').onclick=()=>{loadAt(todayS());$('at-in').value=nowHM();saveAt(`출근 ${$('at-in').value} 기록했습니다.`)};
   $('at-out-now').onclick=outNow;
-  $('at-out').onchange=$('at-in').onchange=()=>{const i=$('at-in').value,o=$('at-out').value;if(i&&o&&o<i&&$('at-outd').value==='0')$('at-outd').value='1'};
+  $('at-out').onchange=$('at-in').onchange=()=>{const i=$('at-in').value,o=$('at-out').value;const d=$('at-date').value;if(i&&o&&o<i&&d<todayS()&&$('at-outd').value===d)$('at-outd').value=addDay(d,1)};
   $('at-save').onclick=()=>saveAt();loadAt(t);
   // 일지
   const go=d=>{if(LGF.dirty&&!confirm('저장하지 않은 내용이 있어요. 다른 날로 옮길까요?'))return;loadDay(d)};
@@ -1209,7 +1211,7 @@ function monthSub(m,cb){return F.onSnapshot(F.query(F.collection(db,'logs'),F.wh
 function startLogAdmin(){const t=todayS();
   $('at-tday').textContent=$('lj-tday').textContent=md(t);profSel('at-prof');profSel('lj-prof');$('at-month').value=$('lj-month').value=t.slice(0,7);
   startQAdmin();
-  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',addDay(t,-3)),F.where('date','<=',t)),s=>{REC_L=s.docs.map(d=>d.data());TODAY_L=REC_L.filter(l=>l.date===t);drawAtToday();drawLjToday()},()=>{}));
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',addDay(t,-7)),F.where('date','<=',t)),s=>{REC_L=s.docs.map(d=>d.data());TODAY_L=REC_L.filter(l=>l.date===t);drawAtToday();drawLjToday()},()=>{}));
   const subA=()=>{atUnsub&&atUnsub();atUnsub=monthSub($('at-month').value,L=>{AT_M=L;drawAtMonth()})},subJ=()=>{ljUnsub&&ljUnsub();ljUnsub=monthSub($('lj-month').value,L=>{LJ_M=L;drawLj()})};
   unsub.push(()=>{atUnsub&&atUnsub();ljUnsub&&ljUnsub()});subA();subJ();
   $('at-month').onchange=subA;$('lj-month').onchange=subJ;$('at-prof').onchange=()=>{drawAtToday();drawAtMonth()};$('lj-prof').onchange=()=>{drawLjToday();drawLj()};$('lj-person').onchange=drawLj;
