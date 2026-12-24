@@ -562,8 +562,9 @@ time-pick{display:block;position:relative;font-weight:400}
       <div class="row"><h2 style="margin:0">출퇴근</h2><span class="sp"></span><input type="date" id="at-date" style="width:auto" aria-label="날짜"></div>
       <div class="grid" style="margin-top:12px">
         <label>출근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-in"><button class="btn sm" type="button" id="at-in-now" style="white-space:nowrap">지금 출근</button></div></label>
-        <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-out"><button class="btn sm" type="button" id="at-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
+        <label>퇴근<div class="row" style="flex-wrap:nowrap"><input type="time" id="at-out"><select id="at-outd" style="width:auto" aria-label="퇴근한 날"><option value="0">당일</option><option value="1">다음 날</option><option value="2">2일 뒤</option><option value="3">3일 뒤</option></select><button class="btn sm" type="button" id="at-out-now" style="white-space:nowrap">지금 퇴근</button></div></label>
       </div>
+      <p class="note" id="at-open" style="margin-top:12px" hidden></p>
       <div class="row" style="margin-top:10px"><span class="muted" id="at-sum" style="font-size:13.5px"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="at-save">시간 저장</button></div>
       <p class="msg" id="at-msg" hidden></p>
     </div>
@@ -1088,6 +1089,15 @@ const md=s=>`${+s.slice(5,7)}/${+s.slice(8)} (${DOW[dow(s)]})`;
 const tagsOf=l=>[...new Set([...(l.tags||[]),...(l.items||[]).map(i=>i.c)])];
 const hasJ=l=>!!(l&&(l.work||l.progress||l.issue||l.plan||(l.items||[]).length||l.memo));
 const hasA=l=>!!(l&&(l.in||l.out));
+/* 자정을 넘긴 퇴근: 출근한 날 기록에 out + outD(며칠 뒤) 로 저장 */
+const outL=n=>n?(n===1?'다음 날':n+'일 뒤'):'';
+const outTxt=l=>l&&l.out?l.out+(l.outD?` (${outL(l.outD)})`:''):'';
+const stay=l=>l&&l.in&&l.out?mins(l.out)+1440*(l.outD||0)-mins(l.in):null;
+/* 평균 퇴근: 새벽 퇴근은 24시를 넘긴 시각으로 계산, 24시간 넘게 있었던 날은 뺌 */
+const outMin=l=>{if(!l.out||(l.outD||0)>1||stay(l)>1440)return null;return mins(l.out)+1440*(l.outD||0)};
+const avgO=L=>{const v=L.map(outMin).filter(x=>x!=null);if(!v.length)return '–';const m=Math.round(v.reduce((a,b)=>a+b,0)/v.length);return m>=1440?'다음 날 '+hm(m-1440):hm(m)};
+/* 출근 일수: 퇴근 없이 이어진 날도 하루씩 셈. 마지막 날은 낮 12시 이후 퇴근일 때만 */
+const attN=L=>{const S=new Set();L.filter(hasA).forEach(l=>{S.add(l.email+l.date);const n=l.outD||0;for(let i=1;i<=n;i++)if(i<n||l.out>='12:00')S.add(l.email+addDay(l.date,i))});return S.size};
 const pastWork=m=>{const last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();return [...Array(last)].map((_,i)=>`${m}-${p2(i+1)}`).filter(d=>isWork(d)&&d<=todayS())};
 function leaveMap(reqs){const m={};reqs.filter(r=>r.status==='approved').forEach(r=>{for(let d=r.start;d<=r.end;d=addDay(d,1))m[d]={type:r.type,half:r.half||''}});return m}
 // 일지 본문 (학생·교수 공용)
@@ -1096,7 +1106,7 @@ function jBody(l){const f=(t,v)=>v?`<div style="margin-top:6px"><span class="mut
   return f('오늘 한 연구',l.work||legacy)+f('진행 상황',l.progress)+f('어려웠던 점',l.issue)+f('다음 계획',l.plan)+f('메모',l.memo)}
 
 let LG_ON=false,MYLOG=[],MYCATS=[],LGF={date:'',dirty:false};
-let AT_M=[],LJ_M=[],TODAY_L=[],atUnsub=null,ljUnsub=null;
+let AT_M=[],LJ_M=[],TODAY_L=[],REC_L=[],atUnsub=null,ljUnsub=null;
 function logRedraw(){if(!LG_ON)return;if(ME.admin){drawAtToday();drawAtMonth();drawLjToday();drawLj();drawAQ()}else{drawAtSum();drawMiss();drawLgStat();loadPrevPlan();drawTools()}}
 function startLog(){LG_ON=true;$('lg-stu').hidden=ME.admin;$('lg-adm').hidden=!ME.admin;ME.admin?startLogAdmin():startLogStudent()}
 const logRef=d=>F.doc(db,'logs',`${ME.email}__${d}`);
@@ -1104,12 +1114,21 @@ async function putLog(date,fields){const ex=MYLOG.find(x=>x.date===date);
   await F.setDoc(logRef(date),{email:ME.email,uid:ME.uid,name:ME.name,date,...fields,updatedAt:Date.now(),...(ex?{}:{createdAt:Date.now()})},{merge:true})}
 
 /* ----- 학생: 출퇴근 (근태 탭) ----- */
-function loadAt(d){const l=MYLOG.find(x=>x.date===d);$('at-date').value=d;$('at-date').max=todayS();$('at-in').value=l?.in||'';$('at-out').value=l?.out||'';
+function loadAt(d){const l=MYLOG.find(x=>x.date===d);$('at-date').value=d;$('at-date').max=todayS();$('at-in').value=l?.in||'';$('at-out').value=l?.out||'';$('at-outd').value=l?.outD||0;
   $('at-in-now').hidden=$('at-out-now').hidden=d!==todayS();say($('at-msg'),'');drawAtSum()}
+/* 아직 퇴근을 안 적은 지난 출근 (3일 안, 그 뒤로 새 출근이 없을 때) */
+function openAt(){const t=todayS(),l=MYLOG.filter(x=>x.in&&x.date<=t&&x.date>=addDay(t,-3)).sort((a,b)=>b.date.localeCompare(a.date))[0];return l&&!l.out&&l.date<t?l:null}
 function drawAtSum(){if(!$('at-sum'))return;const m=todayS().slice(0,7),L=MYLOG.filter(l=>l.date.startsWith(m)&&hasA(l));
-  $('at-sum').textContent=`이번 달 출퇴근 기록 ${L.length}일 · 평균 출근 ${avgT(L.map(l=>mins(l.in)))} · 평균 퇴근 ${avgT(L.map(l=>mins(l.out)))}`}
-async function saveAt(msg){const d=$('at-date').value;if(!d||d>todayS())return say($('at-msg'),'오늘이나 지난 날만 적을 수 있어요.');
-  try{await putLog(d,{in:$('at-in').value||'',out:$('at-out').value||''});say($('at-msg'),msg||`${md(d)} 출퇴근 시간을 저장했습니다.`,1)}catch(err){say($('at-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
+  $('at-sum').textContent=`이번 달 출퇴근 기록 ${attN(L)}일 · 평균 출근 ${avgT(L.map(l=>mins(l.in)))} · 평균 퇴근 ${avgO(L)}`;
+  const o=$('at-date').value===todayS()?openAt():null;$('at-open').hidden=!o;if(o)$('at-open').textContent=`${md(o.date)} ${o.in} 출근 후 퇴근 기록이 없습니다. ‘지금 퇴근’을 누르면 그날 퇴근으로 기록됩니다.`}
+async function saveAt(msg){const d=$('at-date').value,i=$('at-in').value||'',o=$('at-out').value||'',n=o?+$('at-outd').value:0;if(!d||d>todayS())return say($('at-msg'),'오늘이나 지난 날만 적을 수 있어요.');
+  if(i&&o&&!n&&o<i)return say($('at-msg'),'퇴근이 출근보다 빠릅니다. 자정을 넘겼으면 ‘다음 날’을 골라 주세요.');
+  if(addDay(d,n)>todayS())return say($('at-msg'),'퇴근한 날이 아직 오지 않았습니다.');
+  try{await putLog(d,{in:i,out:o,outD:n});say($('at-msg'),msg||`${md(d)} 출퇴근 시간을 저장했습니다.`,1)}catch(err){say($('at-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
+function outNow(){const t=todayS(),h=nowHM(),l=MYLOG.find(x=>x.date===t),o=l&&l.in?null:openAt();
+  if(o){const n=dDiff(o.date,t);if(confirm(`${md(o.date)} ${o.in} 출근의 퇴근으로 기록할까요?\n퇴근: ${outL(n)} ${h}\n\n‘취소’를 누르면 오늘 퇴근으로만 기록합니다.`)){
+      return putLog(o.date,{in:o.in,out:h,outD:n}).then(()=>{loadAt(t);say($('at-msg'),`${md(o.date)} 퇴근을 ${outL(n)} ${h}으로 기록했습니다.`,1)}).catch(err=>say($('at-msg'),'저장하지 못했습니다: '+(err.code||err.message)))}}
+  loadAt(t);$('at-out').value=h;$('at-outd').value=0;return saveAt(`퇴근 ${h} 기록했습니다.`)}
 
 /* ----- 학생: 연구일지 ----- */
 function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
@@ -1118,8 +1137,9 @@ function startLogStudent(){const t=todayS();$('lg-month').value=t.slice(0,7);
   unsub.push(F.onSnapshot(F.doc(db,'prefs',ME.email),d=>{MYCATS=d.exists()?(d.data().cats||[]):[];drawChips();drawCats()},()=>{}));
   // 출퇴근
   $('at-date').onchange=()=>$('at-date').value&&loadAt($('at-date').value);
-  $('at-in-now').onclick=()=>{$('at-in').value=nowHM();saveAt(`출근 ${$('at-in').value} 기록했습니다.`)};
-  $('at-out-now').onclick=()=>{$('at-out').value=nowHM();saveAt(`퇴근 ${$('at-out').value} 기록했습니다.`)};
+  $('at-in-now').onclick=()=>{loadAt(todayS());$('at-in').value=nowHM();saveAt(`출근 ${$('at-in').value} 기록했습니다.`)};
+  $('at-out-now').onclick=outNow;
+  $('at-out').onchange=$('at-in').onchange=()=>{const i=$('at-in').value,o=$('at-out').value;if(i&&o&&o<i&&$('at-outd').value==='0')$('at-outd').value='1'};
   $('at-save').onclick=()=>saveAt();loadAt(t);
   // 일지
   const go=d=>{if(LGF.dirty&&!confirm('저장하지 않은 내용이 있어요. 다른 날로 옮길까요?'))return;loadDay(d)};
@@ -1189,26 +1209,29 @@ function monthSub(m,cb){return F.onSnapshot(F.query(F.collection(db,'logs'),F.wh
 function startLogAdmin(){const t=todayS();
   $('at-tday').textContent=$('lj-tday').textContent=md(t);profSel('at-prof');profSel('lj-prof');$('at-month').value=$('lj-month').value=t.slice(0,7);
   startQAdmin();
-  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','==',t)),s=>{TODAY_L=s.docs.map(d=>d.data());drawAtToday();drawLjToday()},()=>{}));
+  unsub.push(F.onSnapshot(F.query(F.collection(db,'logs'),F.where('date','>=',addDay(t,-3)),F.where('date','<=',t)),s=>{REC_L=s.docs.map(d=>d.data());TODAY_L=REC_L.filter(l=>l.date===t);drawAtToday();drawLjToday()},()=>{}));
   const subA=()=>{atUnsub&&atUnsub();atUnsub=monthSub($('at-month').value,L=>{AT_M=L;drawAtMonth()})},subJ=()=>{ljUnsub&&ljUnsub();ljUnsub=monthSub($('lj-month').value,L=>{LJ_M=L;drawLj()})};
   unsub.push(()=>{atUnsub&&atUnsub();ljUnsub&&ljUnsub()});subA();subJ();
   $('at-month').onchange=subA;$('lj-month').onchange=subJ;$('at-prof').onchange=()=>{drawAtToday();drawAtMonth()};$('lj-prof').onchange=()=>{drawLjToday();drawLj()};$('lj-person').onchange=drawLj;
   $('lj-table').onclick=e=>{const r=e.target.closest('[data-pe]');if(r){$('lj-person').value=r.dataset.pe;drawLj();$('lj-feed').scrollIntoView({behavior:'smooth',block:'start'})}};
-  $('at-csv').onclick=()=>{const m=$('at-month').value,rows=[['이름','이메일','지도교수','날짜','요일','출근','퇴근']];
-    AT_M.filter(hasA).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>rows.push([l.name+(isTest(l.email)?' (테스트)':''),l.email,profTxt(l.email),l.date,DOW[dow(l.date)],l.in||'',l.out||'']));download(`HBNU-RF_출퇴근_${m}.csv`,rows)};
+  $('at-csv').onclick=()=>{const m=$('at-month').value,rows=[['이름','이메일','지도교수','날짜','요일','출근','퇴근','퇴근한 날','머문 시간']];
+    AT_M.filter(hasA).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>rows.push([l.name+(isTest(l.email)?' (테스트)':''),l.email,profTxt(l.email),l.date,DOW[dow(l.date)],l.in||'',l.out||'',l.out?addDay(l.date,l.outD||0):'',stay(l)!=null&&stay(l)>=0?hm(stay(l)):'']));download(`HBNU-RF_출퇴근_${m}.csv`,rows)};
   $('lj-csv').onclick=()=>{const m=$('lj-month').value,rows=[['이름','이메일','지도교수','날짜','요일','태그','오늘 한 연구','진행 상황','어려웠던 점','다음 계획']];
     LJ_M.filter(hasJ).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.date.localeCompare(b.date)).forEach(l=>rows.push([l.name+(isTest(l.email)?' (테스트)':''),l.email,profTxt(l.email),l.date,DOW[dow(l.date)],tagsOf(l).map(catName).join(', '),l.work||(l.items||[]).filter(i=>i.t).map(i=>`${catName(i.c)}: ${i.t}`).join(' / ')||l.memo||'',l.progress||'',l.issue||'',l.plan||'']));download(`HBNU-RF_연구일지_${m}.csv`,rows)}}
 function onLeave(e,d){return ALL.find(r=>r.email===e&&r.status==='approved'&&r.start<=d&&r.end>=d)}
 function drawAtToday(){if(!$('at-today'))return;const t=todayS(),pf=$('at-prof').value,by=Object.fromEntries(TODAY_L.map(l=>[l.email,l]));
-  const P=peopleFor(pf,TODAY_L.filter(hasA)),R=P.filter(e=>hasA(by[e])||onLeave(e,t));
-  $('at-today').innerHTML=R.length?`<thead><tr><th>이름</th><th>출근</th><th>퇴근</th><th>휴가</th></tr></thead><tbody>`+R.sort((a,b)=>(by[a]?.in||'99').localeCompare(by[b]?.in||'99')).map(e=>{const l=by[e],lv=onLeave(e,t);
-    return `<tr><td data-l="이름"><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td data-l="출근">${l?.in||'–'}</td><td data-l="퇴근">${l?.out||'–'}</td><td data-l="휴가">${lv?`<span class="ty"><i style="background:${TCOL(lv.type)}"></i>${TYPES[lv.type]}${lv.half?' 반차':''}</span>`:''}</td></tr>`}).join('')+'</tbody>'
+  /* 지난 날 출근해서 아직 퇴근을 안 적었거나, 오늘 퇴근한 사람 */
+  const pv={};REC_L.filter(l=>l.date<t&&l.in).sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>pv[l.email]=l);
+  Object.keys(pv).forEach(e=>{const l=pv[e];if(by[e]?.in||(l.out&&addDay(l.date,l.outD||0)!==t))delete pv[e]});
+  const P=peopleFor(pf,[...TODAY_L.filter(hasA),...Object.values(pv)]),R=P.filter(e=>hasA(by[e])||pv[e]||onLeave(e,t));
+  $('at-today').innerHTML=R.length?`<thead><tr><th>이름</th><th>출근</th><th>퇴근</th><th>휴가</th></tr></thead><tbody>`+R.sort((a,b)=>(pv[a]?'0':by[a]?.in||'99').localeCompare(pv[b]?'0':by[b]?.in||'99')).map(e=>{const p=pv[e],l=p||by[e],lv=onLeave(e,t);
+    return `<tr><td data-l="이름"><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td data-l="출근">${p?md(p.date)+' ':''}${l?.in||'–'}</td><td data-l="퇴근">${p?(p.out?p.out:'<span class="muted">기록 없음</span>'):outTxt(l)||'–'}</td><td data-l="휴가">${lv?`<span class="ty"><i style="background:${TCOL(lv.type)}"></i>${TYPES[lv.type]}${lv.half?' 반차':''}</span>`:''}</td></tr>`}).join('')+'</tbody>'
     :`<tr><td class="empty">아직 오늘 출근 기록이 없습니다.</td></tr>`;
   const none=P.filter(e=>!R.includes(e)&&!isTest(e)).map(nameOf);$('at-none').textContent=none.length?`아직 기록 없음: ${none.join(', ')}`:''}
 function drawAtMonth(){if(!$('at-table'))return;const m=$('at-month').value,pf=$('at-prof').value,wd=pastWork(m).length,P=peopleFor(pf,AT_M.filter(hasA));
   $('at-table').innerHTML=P.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">출퇴근 기록</th><th class="n">휴가(승인)</th><th class="n">평균 출근</th><th class="n">평균 퇴근</th><th>마지막 기록</th></tr></thead><tbody>`+P.map(e=>{const L=AT_M.filter(l=>l.email===e&&hasA(l));
     const lv=ALL.filter(r=>r.email===e&&r.status==='approved'&&r.start.slice(0,7)<=m&&r.end.slice(0,7)>=m).reduce((a,r)=>a+(r.start.slice(0,7)===m&&r.end.slice(0,7)===m?r.days:workdays(r.start<m+'-01'?m+'-01':r.start,r.end>m+'-31'?m+'-31':r.end)),0);
-    return `<tr><td><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td>${profTxt(e)}</td><td class="n">${L.length} / ${wd}</td><td class="n">${lv?lv+'일':''}</td><td class="n">${avgT(L.map(l=>mins(l.in)))}</td><td class="n">${avgT(L.map(l=>mins(l.out)))}</td><td>${L.length?md(L.map(l=>l.date).sort().pop()):'<span class="muted">없음</span>'}</td></tr>`}).join('')+'</tbody>'
+    return `<tr><td><b>${esc(nameOf(e))}</b>${testTag(e)}</td><td>${profTxt(e)}</td><td class="n">${attN(L)} / ${wd}</td><td class="n">${lv?lv+'일':''}</td><td class="n">${avgT(L.map(l=>mins(l.in)))}</td><td class="n">${avgO(L)}</td><td>${L.length?md(L.map(l=>l.date).sort().pop()):'<span class="muted">없음</span>'}</td></tr>`}).join('')+'</tbody>'
     :`<tr><td class="empty">해당하는 학생이 없습니다.</td></tr>`}
 function drawLjToday(){if(!$('lj-today'))return;const pf=$('lj-prof').value,W=TODAY_L.filter(hasJ),P=peopleFor(pf,W),done=P.filter(e=>W.some(l=>l.email===e));
   const not=P.filter(e=>!done.includes(e)&&!isTest(e)&&!onLeave(e,todayS()));
@@ -1321,7 +1344,7 @@ function drawWeek(){const a=$('wk-from').value,b=$('wk-to').value;if(!a||!b)retu
   const is=J.filter(l=>l.issue);if(is.length)t+=`\n■ 어려웠던 점\n`+is.map(l=>`- ${P(l)} ${l.issue.replace(/\n+/g,' / ')}${l.resolved?' (해결)':l.answer?' (답변 받음)':''}`).join('\n')+'\n';
   const last=[...J].reverse().find(l=>l.plan);if(last)t+=`\n■ 다음 계획 (${P(last)} 기준)\n`+lines(last.plan).map(x=>`- ${x}`).join('\n')+'\n';
   if($('wk-att').checked){const A=MYLOG.filter(l=>l.date>=a&&l.date<=b&&hasA(l)),LV=MY.filter(r=>r.status==='approved'&&r.end>=a&&r.start<=b);
-    t+=`\n■ 근태\n- ${A.length?`출퇴근 기록 ${A.length}일 · 평균 출근 ${avgT(A.map(l=>mins(l.in)))} · 평균 퇴근 ${avgT(A.map(l=>mins(l.out)))}`:'출퇴근 기록 없음'}\n`+(LV.length?LV.map(r=>`- ${TYPES[r.type]} ${fmtD(r.start,r.end,r.half)} (${r.days}일)`).join('\n')+'\n':'')}
+    t+=`\n■ 근태\n- ${A.length?`출퇴근 기록 ${attN(A)}일 · 평균 출근 ${avgT(A.map(l=>mins(l.in)))} · 평균 퇴근 ${avgO(A)}`:'출퇴근 기록 없음'}\n`+(LV.length?LV.map(r=>`- ${TYPES[r.type]} ${fmtD(r.start,r.end,r.half)} (${r.days}일)`).join('\n')+'\n':'')}
   $('wk-out').value=t}
 // 2. 질문함
 function drawQA(){const L=MYLOG.filter(l=>l.issue&&(QA_F==='all'||!l.resolved)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1360,7 +1383,7 @@ function rpData(){const[a,b,label]=rpRange(),bb=b<todayS()?b:todayS(),J=jIn(a,b)
 function drawReport(){const d=rpData(),tm=Math.max(1,...d.T.map(x=>x[1])),mk=Object.keys(d.M).sort(),mm=Math.max(1,...mk.map(k=>d.M[k].length));
   $('rp-out').innerHTML=`<div class="rp"><h2 style="margin:0 0 2px">${esc(ME.name)} · ${d.label} 연구 결산</h2><p class="muted" style="font-size:13.5px">${d.a} ~ ${d.b} · HBNU-RF Group</p>
   <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${d.J.length}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> / ${d.wd}일</small></b><span>일지 쓴 날 / 지난 근무일</span></div>
-    <div class="kpi"><b>${d.A.length}일</b><span>출퇴근 기록${d.A.length?` · 평균 ${avgT(d.A.map(l=>mins(l.in)))}–${avgT(d.A.map(l=>mins(l.out)))}`:''}</span></div>
+    <div class="kpi"><b>${attN(d.A)}일</b><span>출퇴근 기록${d.A.length?` · 평균 ${avgT(d.A.map(l=>mins(l.in)))}–${avgO(d.A)}`:''}</span></div>
     <div class="kpi"><b>${Object.values(d.LV).reduce((x,y)=>x+y,0)}일</b><span>${Object.entries(d.LV).map(([k,v])=>`${TYPES[k]} ${v}`).join(' · ')||'휴가 사용 없음'}</span></div>
     <div class="kpi"><b>${d.Q.length}건</b><span>질문 · 답변 ${d.Q.filter(l=>l.answer).length} · 해결 ${d.R.length}</span></div></div>
   ${d.T.length?`<h3>주제 비중 (일지 수)</h3>`+d.T.map(([c,v])=>`<div class="hb"><span>${esc(catName(c))}</span><span class="tr"><span style="width:${v/tm*100}%;background:${catCol(c)}"></span></span><span class="v">${v}일 · ${Math.round(v/d.J.length*100)}%</span></div>`).join(''):''}
@@ -1369,7 +1392,7 @@ function drawReport(){const d=rpData(),tm=Math.max(1,...d.T.map(x=>x[1])),mk=Obj
   ${d.R.length?`<h3>해결한 문제</h3><table>`+d.R.map(l=>`<tr><td style="white-space:nowrap">${md(l.date)}</td><td>${esc(l.issue)}${l.answer?`<div class="muted" style="font-size:13px">→ ${esc(l.answer)}</div>`:''}</td></tr>`).join('')+'</table>':''}
   ${!d.J.length?'<p class="muted" style="margin-top:14px">이 기간에 쓴 일지가 없습니다.</p>':''}</div>`}
 function reportText(){const d=rpData();let t=`[${d.label} 연구 결산] ${ME.name} (${d.a} ~ ${d.b})\n\n`;
-  t+=`- 일지 ${d.J.length}일 / 지난 근무일 ${d.wd}일\n- 출퇴근 기록 ${d.A.length}일${d.A.length?` (평균 ${avgT(d.A.map(l=>mins(l.in)))}–${avgT(d.A.map(l=>mins(l.out)))})`:''}\n- 휴가: ${Object.entries(d.LV).map(([k,v])=>`${TYPES[k]} ${v}일`).join(', ')||'없음'}\n- 질문 ${d.Q.length}건, 해결 ${d.R.length}건\n`;
+  t+=`- 일지 ${d.J.length}일 / 지난 근무일 ${d.wd}일\n- 출퇴근 기록 ${attN(d.A)}일${d.A.length?` (평균 ${avgT(d.A.map(l=>mins(l.in)))}–${avgO(d.A)})`:''}\n- 휴가: ${Object.entries(d.LV).map(([k,v])=>`${TYPES[k]} ${v}일`).join(', ')||'없음'}\n- 질문 ${d.Q.length}건, 해결 ${d.R.length}건\n`;
   if(d.T.length)t+=`\n■ 주제 비중\n`+d.T.map(([c,v])=>`- ${catName(c)}: ${v}일`).join('\n')+'\n';
   const mk=Object.keys(d.M).sort();if(mk.length)t+=`\n■ 월별 주요 진행\n`+mk.map(k=>`${+k.slice(5)}월\n`+(d.M[k].filter(l=>l.progress).slice(-6).map(l=>`  - ${+l.date.slice(8)}일 ${l.progress.replace(/\n+/g,' / ')}`).join('\n')||d.M[k].slice(-4).map(l=>`  - ${+l.date.slice(8)}일 ${workOf(l).replace(/\n+/g,' / ')}`).join('\n'))).join('\n')+'\n';
   if(d.R.length)t+=`\n■ 해결한 문제\n`+d.R.map(l=>`- ${md(l.date)} ${l.issue.replace(/\n+/g,' / ')}${l.answer?` → ${l.answer.replace(/\n+/g,' / ')}`:''}`).join('\n')+'\n';
@@ -1426,10 +1449,10 @@ function drawRep(){
   const pf=$('rp-prof').value,ms=m+'-01',me=m+'-31';
   const ppl=MEM.filter(x=>x.active!==false&&(!pf||profsOf(x.email).includes(pf)));
   const avg=a=>{if(!a.length)return'–';const v=Math.round(a.reduce((s,t)=>s+(+t.slice(0,2))*60+(+t.slice(3,5)),0)/a.length);return `${p2(Math.floor(v/60))}:${p2(v%60)}`};
-  const rows=ppl.map(x=>{const L=RP_LOGS.filter(l=>l.email===x.email);const ins=L.filter(l=>l.in).map(l=>l.in),outs=L.filter(l=>l.out).map(l=>l.out);
+  const rows=ppl.map(x=>{const L=RP_LOGS.filter(l=>l.email===x.email);const ins=L.filter(l=>l.in).map(l=>l.in);
     const lv={};ALL.filter(r=>r.email===x.email&&r.status==='approved'&&r.start<=me&&r.end>=ms).forEach(r=>{const a=r.start<ms?ms:r.start,b=r.end>me?me:r.end;let d=bizDays(a,b);if(r.half)d=Math.min(d,0.5);lv[r.type]=(lv[r.type]||0)+d});
     const tc={};L.forEach(l=>(l.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`${esc(catName(t))} ${n}`).join(', ');
-    return {x,att:ins.length,ain:avg(ins),aout:avg(outs),lv,jn:L.filter(l=>l.work).length,q:L.filter(l=>l.ask).length,top}});
+    return {x,att:attN(L.filter(l=>l.in)),ain:avg(ins),aout:avgO(L),lv,jn:L.filter(l=>l.work).length,q:L.filter(l=>l.ask).length,top}});
   $('rp-table').innerHTML=rows.length?`<thead><tr><th>이름</th><th>지도교수</th><th class="n">출근일</th><th>평균 출근·퇴근</th><th>휴가·병가·공가</th><th class="n">연구일지</th><th class="n">질문</th><th>많이 쓴 주제</th></tr></thead><tbody>`+rows.map(r=>`<tr>
     <td data-l="이름"><b>${esc(r.x.name)}</b></td><td data-l="지도교수">${esc(profTxt(r.x.email))||'–'}</td><td data-l="출근일" class="n">${r.att}</td><td data-l="평균 출근·퇴근">${r.ain} · ${r.aout}</td>
     <td data-l="휴가">${Object.keys(r.lv).length?Object.entries(r.lv).map(([t,d])=>`${TYPES[t]} ${fmtN(d)}일`).join(', '):'–'}</td><td data-l="연구일지" class="n">${r.jn}</td><td data-l="질문" class="n">${r.q}</td><td data-l="주제">${r.top||'–'}</td></tr>`).join('')+'</tbody>'
