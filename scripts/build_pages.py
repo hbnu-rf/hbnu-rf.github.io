@@ -120,7 +120,7 @@ def write(rel, text):
 
 
 def rss():
-    """data.js 의 소식(news)으로 rss.xml 을 만든다. 구글 사이트 동기화 뒤 매주 갱신된다."""
+    """data.js 의 소식(news)으로 rss.xml 을 만든다. 구글 사이트 동기화 뒤 매일 갱신된다."""
     import json
     from email.utils import format_datetime
     from datetime import datetime, timezone, timedelta

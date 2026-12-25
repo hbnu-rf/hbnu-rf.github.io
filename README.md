@@ -8,7 +8,7 @@
 - 영어 문구는 `en.js`의 표에 있습니다. 표에 없는 한국어(새 소식 등)는 영어 화면에서도 한국어로 보입니다.
 
 ## 내용이 바뀌는 방식
-- 매주 월요일 새벽 3시경, GitHub Actions(`.github/workflows/sync.yml`)가 기존 구글 사이트(https://sites.google.com/view/hbnu-rf)의 공개 페이지를 읽어 `data.js`를 새로 만듭니다.
+- 매일 새벽 3시경, GitHub Actions(`.github/workflows/sync.yml`)가 기존 구글 사이트(https://sites.google.com/view/hbnu-rf)의 공개 페이지를 읽어 `data.js`를 새로 만듭니다.
   - 가져오는 항목: 논문·학회·특허·수상·초청강연·저서, 과제, 소식, 세미나 일정, 구성원, 졸업생, 갤러리 행사
   - 바로 반영하려면 저장소의 **Actions → 기존 구글 사이트와 동기화 → Run workflow**를 누르세요.
 - 구글 사이트 구조가 바뀌어 항목 수가 크게 줄면 동기화가 멈추고 기존 내용을 지킵니다(Actions 탭에 실패로 표시).

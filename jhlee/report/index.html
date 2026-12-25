@@ -1180,7 +1180,7 @@ function drawProf(k){
 const GAL=window.D.gallery;const GY=[...new Set(GAL.map(g=>g.y))];st.gy=GY[0];
 function drawGal(){
   $('gal-years').innerHTML=GY.map(y=>`<button class="chip" data-k="gy" data-v="${y}" aria-pressed="${st.gy===y}">${y} · ${GAL.filter(g=>g.y===y).length}개 행사</button>`).join('');
-  $('gal-grid').innerHTML=GAL.map((g,i)=>[g,i]).filter(([g])=>g.y===st.gy).map(([g,i])=>`<button class="ev" data-ev="${i}"><span class="cv">${gimg(g.i[0][0],'alt="" loading="lazy" decoding="async"')}<span class="n">${g.i.length}장</span></span><span class="cap"><b>${esc(g.d)}</b><span>${esc(g.t)}</span>${g.l?`<em class="lk">${esc(g.ln)} ↗</em>`:''}</span></button>`).join('');
+  $('gal-grid').innerHTML=GAL.map((g,i)=>[g,i]).filter(([g])=>g.y===st.gy).sort((a,b)=>b[0].d.localeCompare(a[0].d)).map(([g,i])=>`<button class="ev" data-ev="${i}"><span class="cv">${gimg(g.i[0][0],'alt="" loading="lazy" decoding="async"')}<span class="n">${g.i.length}장</span></span><span class="cap"><b>${esc(g.d)}</b><span>${esc(g.t)}</span>${g.l?`<em class="lk">${esc(g.ln)} ↗</em>`:''}</span></button>`).join('');
   reveal($('gal-grid'));
 }
 let LB={e:0,k:0},lbFrom=null;
