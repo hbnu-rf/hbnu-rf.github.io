@@ -191,6 +191,8 @@
     '— 수집 항목: 이름, 소속, 이메일, 연락처(선택), 자기소개 · 목적: 지원 검토와 연락 · 보관: 검토가 끝난 뒤 1년까지 보관하고 파기하며, 요청하면 바로 지웁니다. 동의하지 않을 수 있으나, 그 경우 양식으로 지원할 수 없습니다(이메일 문의는 가능).': '— We collect your name, affiliation, email, phone (optional) and introduction to review your application and contact you. We keep them for up to one year after review and then delete them, or immediately on request. You may decline, but then you cannot apply through this form (you can still email us).',
     '위 내용에 동의합니다': 'I agree to the above', '지원서 보내기': 'Send application', '지원서 쓰기': 'Apply now', '교수님께 이메일': 'Email the faculty',
     // 소식 (구글 사이트에서 오는 문장: 새 소식은 매주 작업 때 추가)
+    '허윤아 학생이 "2026 대한전자공학회 학술심포지움"에서 "포스터 우수논문상"을 수상하였습니다. 축하합니다!': 'Yunah Heo received the Best Poster Paper Award at the 2026 IEIE Academic Symposium. Congratulations!',
+    '한윤석 학생이 "2024 대한전자공학회 학술심포지움"에서 "우수논문상"을 수상하였습니다. 축하합니다!': 'Yunseok Han received the Best Paper Award at the 2024 IEIE Academic Symposium. Congratulations!',
     '허윤아, 서강영, 손민성 학생이 "2026 전파 및 무선통신 학술대회"에서 "우수논문상"을 수상하였습니다. 축하합니다!': 'Yunah Heo, Kang-yeong Seo and Min-sung Son received the Best Paper Award at the 2026 Conference on Radio and Wireless Communications. Congratulations!',
     '"2026 한국전자파학회 하계학술대회"에서 "김정헌, 조성훈 : 우수설계상 / 조성훈: 우수논문상"을 수상하였습니다. 축하합니다!': 'At the 2026 KIEES Summer Conference, Jeongheon Kim and Seong-hun Jo received the Best Design Award, and Seong-hun Jo received the Best Paper Award. Congratulations!',
     '정광현 교수님께서 부교수로 승진임용되셨습니다. 축하드립니다!': 'Prof. Gwanghyeon Jeong has been promoted to Associate Professor. Congratulations!',
@@ -199,6 +201,7 @@
     '시스템 기반 초고주파 집적회로 설계 교육': 'System-based microwave IC design course',
     '180nm CMOS 아날로그 회로 설계 실습': '180 nm CMOS analog circuit design lab',
     '180nm CMOS 디지털 회로 설계 실습': '180 nm CMOS digital circuit design lab',
+    '180nm CMOS RF 회로 수동소자 설계 실습': '180 nm CMOS RF circuit passive-device design lab',
   };
 
   // 숫자·이름이 들어가는 문장
