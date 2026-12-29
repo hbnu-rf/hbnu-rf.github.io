@@ -365,7 +365,7 @@ time-pick{display:block;position:relative;font-weight:400}
   <!-- 학기 시간표 -->
   <section id="v-tt" hidden>
     <div class="row"><h1 style="margin:0">시간표</h1><span class="sp"></span><select id="tt-sem" style="width:auto" aria-label="학기"></select></div>
-    <div class="seg" id="tt-mode" style="margin:14px 0 0" hidden><button type="button" data-v="all" aria-pressed="true">모아 보기</button><button type="button" data-v="me" aria-pressed="false">내 시간표</button></div>
+    <div class="seg" id="tt-mode" style="margin:14px 0 0"><button type="button" data-v="all" aria-pressed="true">모아 보기</button><button type="button" data-v="one" aria-pressed="false">한 사람씩</button><button type="button" data-v="me" aria-pressed="false">내 시간표</button></div>
     <div id="tt-all" hidden>
       <div class="card">
         <div class="row"><h2 style="margin:0">누구와</h2><span class="sp"></span><div class="seg" id="tt-quick"></div></div>
@@ -379,15 +379,22 @@ time-pick{display:block;position:relative;font-weight:400}
         <div id="tt-free" style="margin-top:10px"></div>
       </div>
       <div class="card">
-        <div class="row"><h2 style="margin:0">강의 시간</h2><span class="sp"></span><select id="tt-who" style="width:auto" aria-label="볼 사람"></select></div>
+        <div class="row"><h2 style="margin:0">강의 시간</h2></div>
         <div class="tt-w"><table class="ttt" id="tt-heat"></table></div>
         <div id="tt-cell" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div id="tt-one" hidden>
+      <div class="card">
+        <div class="tt-ppl" id="tt-ones" style="margin-top:0"></div>
+        <h2 id="tt-oh" style="margin:18px 0 0"></h2>
+        <div class="tt-w"><table class="ttt" id="tt-og"></table></div>
       </div>
     </div>
     <div id="tt-me" hidden>
       <div class="card">
         <div class="row"><h2 style="margin:0" id="tt-mh"></h2><span class="sp"></span><span class="muted" id="tt-ms" style="font-size:13.5px"></span></div>
-        <div class="row" style="margin-top:8px"><p class="muted" style="font-size:13.5px">수업 시간을 모두 누른 뒤 과목명을 적으세요. 등록한 과목은 누르면 고칠 수 있습니다.</p><span class="sp"></span><button class="btn ghost sm" type="button" id="tt-zero">이번 학기 수업 없음</button></div>
+        <div class="row" style="margin-top:8px"><p class="muted" style="font-size:13.5px">수업 시간을 모두 누른 뒤 과목명을 적으세요. 등록한 과목은 누르면 고칠 수 있습니다. 연구실 구성원 모두에게 보입니다.</p><span class="sp"></span><button class="btn ghost sm" type="button" id="tt-zero">이번 학기 수업 없음</button></div>
         <p class="msg" id="tt-msg" hidden></p>
         <div class="tt-w"><table class="ttt mine" id="tt-grid"></table></div>
         <form id="tt-f" class="tt-f">
@@ -1916,21 +1923,21 @@ const semL=s=>{const [y,n]=s.split('-');return `${y}년 ${n}학기`};
 /* 12월 15일부터는 다음 해 1학기, 6월 20일부터는 2학기 */
 const semNow=()=>{const t=todayS(),y=+t.slice(0,4),d=t.slice(5);return d>='12-15'?`${y+1}-1`:d>='06-20'?`${y}-2`:`${y}-1`};
 const semAdd=(s,n)=>{const [y,k]=s.split('-').map(Number),i=y*2+k-1+n;return `${Math.floor(i/2)}-${i%2+1}`};
-let TT_SEM='',TT_DOCS=[],TT_UN=null,TT_MODE='all',TT_SEL=new Set(),TT_ED=null,TT_OFF=new Set(),TT_C=null,TT_DOWN='',TT_DRAG=null;
+let TT_SEM='',TT_DOCS=[],TT_UN=null,TT_MODE='all',TT_SEL=new Set(),TT_ED=null,TT_OFF=new Set(),TT_ONE='',TT_C=null,TT_DOWN='',TT_DRAG=null;
 const ttItems=d=>(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&Array.isArray(x.s)).map(x=>({t:String(x.t||''),r:String(x.r||''),s:x.s.filter(k=>/^[1-5]-(1[0-3]|[1-9])$/.test(k))}));
 const ttMine=()=>TT_DOCS.find(d=>d.email===ME.email);
 /* '월 2–4교시 (10:00–12:50)' */
 function ttSpan(S){const o=[];for(let d=1;d<6;d++){let a=0;for(let p=1;p<=14;p++){const h=p<14&&S.has(d+'-'+p);if(h&&!a)a=p;if(!h&&a){o.push([d,a,p-1]);a=0}}}return o}
 const spL=([d,a,b])=>`${TD[d]} ${a===b?a:a+'–'+b}교시`,spT=([d,a,b])=>`${TP[a-1][0]}–${TP[b-1][1]}`;
-function startTt(){TT_MODE=ME.admin?'all':'me';TT_OFF=new Set();$('tt-mode').hidden=!ME.admin;const n=semNow();
+function startTt(){TT_MODE=ME.admin?'all':'me';TT_OFF=new Set();TT_ONE='';const n=semNow();
   $('tt-sem').innerHTML=[1,0,-1,-2].map(k=>semAdd(n,k)).map(s=>`<option value="${s}">${semL(s)}</option>`).join('');$('tt-sem').value=n;ttSub(n)}
 function ttSub(sem){TT_SEM=sem;TT_DOCS=[];TT_C=null;ttClear();if(TT_UN)TT_UN();const c=F.collection(db,'tt');
-  TT_UN=F.onSnapshot(ME.admin?F.query(c,F.where('sem','==',sem)):F.query(c,F.where('email','==',ME.email)),s=>{TT_DOCS=s.docs.map(d=>d.data()).filter(d=>d.sem===sem);drawTt()},e=>say($('tt-msg'),'시간표를 불러오지 못했습니다 ('+e.code+')'));
+  TT_UN=F.onSnapshot(F.query(c,F.where('sem','==',sem)),s=>{TT_DOCS=s.docs.map(d=>d.data());drawTt()},e=>say($('tt-msg'),'시간표를 불러오지 못했습니다 ('+e.code+')'));
   const u=TT_UN;unsub.push(()=>{u();if(TT_UN===u)TT_UN=null})}
 $('tt-sem').onchange=()=>{ttSub($('tt-sem').value);drawTt()};
 $('tt-mode').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){TT_MODE=b.dataset.v;drawTt()}});
-function drawTt(){if(!TT_SEM||!ME)return;const all=ME.admin&&TT_MODE==='all';$('tt-all').hidden=!all;$('tt-me').hidden=all;
-  $('tt-mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===TT_MODE));all?drawTtAll():drawTtMe()}
+function drawTt(){if(!TT_SEM||!ME)return;['all','one','me'].forEach(k=>$('tt-'+k).hidden=k!==TT_MODE);
+  $('tt-mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===TT_MODE));({all:drawTtAll,one:drawTtOne,me:drawTtMe})[TT_MODE]()}
 const ttHead=()=>`<thead><tr><th class="ph"></th>${[1,2,3,4,5].map(d=>`<th>${TD[d]}</th>`).join('')}</tr></thead>`;
 const ttRow=(p,f)=>`<tr${p===10?' class="ev"':''}><th class="ph" scope="row"><b>${p}</b><span>${TP[p-1].join('–')}</span></th>${[1,2,3,4,5].map(d=>f(d,p)).join('')}</tr>`;
 /* 한 사람 시간표 칸 */
@@ -1945,7 +1952,7 @@ function drawTtMe(){const d=ttMine(),I=ttItems(d);if(TT_ED!=null&&!I[TT_ED])ttCl
   $('tt-grid').innerHTML=ttCells(I,TT_SEL);const sp=ttSpan(TT_SEL);
   $('tt-f').hidden=!sp.length&&TT_ED==null;$('tt-pick').textContent=sp.length?sp.map(x=>`${spL(x)} (${spT(x)})`).join(', '):'수업 시간을 고르세요';
   $('tt-ok').textContent=TT_ED==null?'넣기':'고치기';$('tt-del').hidden=TT_ED==null;$('tt-zero').hidden=!!d}
-async function ttSave(items,msg){try{await F.setDoc(F.doc(db,'tt',`${TT_SEM}__${ME.email}`),{sem:TT_SEM,email:ME.email,name:ME.name.slice(0,40),items,updatedAt:Date.now()});ttClear();drawTt();say($('tt-msg'),msg,1)}
+async function ttSave(items,msg){try{await F.setDoc(F.doc(db,'tt',`${TT_SEM}__${ME.email}`),{sem:TT_SEM,email:ME.email,name:ME.name.slice(0,40),isProf:!!(ME.admin||ME.test),prof:PROFS[ME.prof]?ME.prof:'',prof2:PROFS[ME.prof2]?ME.prof2:'',items,updatedAt:Date.now()});ttClear();drawTt();say($('tt-msg'),msg,1)}
   catch(err){say($(TT_SEL.size?'tt-fm':'tt-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
 $('tt-f').onsubmit=e=>{e.preventDefault();const t=$('tt-t').value.trim(),I=ttItems(ttMine());if(!TT_SEL.size)return say($('tt-fm'),'표에서 수업 시간을 먼저 누르세요.');if(!t)return say($('tt-fm'),'과목명을 적어 주세요.');
   const x={t,r:$('tt-r').value.trim(),s:[...TT_SEL].sort((a,b)=>{const [d,p]=a.split('-'),[f,q]=b.split('-');return d-f||p-q})};
@@ -1964,12 +1971,12 @@ $('tt-grid').addEventListener('pointerover',e=>{const b=e.target.closest('[data-
 document.addEventListener('pointerup',()=>TT_DRAG=null);
 $('tt-grid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&(TT_DOWN!=='mouse'||e.detail===0)){const k=b.dataset.k;ttTap(k);const n=$('tt-grid').querySelector(`[data-k="${k}"]`);if(n&&e.detail===0)n.focus()}});
 
-/* ----- 교수: 모아 보기 ----- */
+/* ----- 모아 보기 · 한 사람씩 (구성원 모두) ----- */
 const ttNm=n=>String(n||'').replace(/\s*교수(님)?\s*$/,'').trim();
-/* 교수는 계정이 둘이어도 한 사람으로, 학생은 승인된 계정만 */
-function ttPeople(){const P=[],pr={};[...ADMIN_EMAILS.map(e=>({email:e,name:whoName(e)})),...ADM].forEach(a=>{const n=ttNm(a.name);if(!n)return;(pr[n]=pr[n]||{id:'p:'+n,n:n+' 교수',k:(Object.entries(PROFS).find(([,v])=>v===n)||[''])[0],prof:true,em:[]}).em.push(a.email)});
+/* 교수는 계정이 둘이어도 한 사람으로. 교수 화면은 승인 계정 전체, 학생 화면은 시간표를 등록한 사람만 */
+function ttPeople(){const P=[],pr={},ad=ME.admin;[...(ad?[...ADMIN_EMAILS.map(e=>({email:e,name:whoName(e)})),...ADM]:[]),...TT_DOCS.filter(d=>d.isProf)].forEach(a=>{const n=ttNm(a.name);if(!n)return;(pr[n]=pr[n]||{id:'p:'+n,n:n+' 교수',k:(Object.entries(PROFS).find(([,v])=>v===n)||[''])[0],prof:true,em:[]}).em.push(a.email)});
   const o=['dhlee','ghjeong','jhlee'];P.push(...Object.values(pr).sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k)));
-  MEM.filter(m=>m.active!==false).forEach(m=>P.push({id:m.email,n:m.name,k:m.prof,k2:m.prof2,em:[m.email]}));
+  (ad?MEM.filter(m=>m.active!==false):TT_DOCS.filter(d=>!d.isProf).sort((a,b)=>a.name.localeCompare(b.name,'ko'))).forEach(m=>P.push({id:m.email,n:m.name,k:m.prof,k2:m.prof2,em:[m.email]}));
   P.forEach(p=>{const d=TT_DOCS.filter(x=>p.em.includes(x.email)).sort((a,b)=>b.updatedAt-a.updatedAt)[0];p.has=!!d;p.it=ttItems(d);p.m={};p.it.forEach(x=>x.s.forEach(k=>p.m[k]=x))});return P}
 const ttIn=(p,v)=>v==='all'||(v==='prof'?!!p.prof:p.k===v||p.k2===v);
 function drawTtAll(){const P=ttPeople(),S=P.filter(p=>!TT_OFF.has(p.id)),R=S.filter(p=>p.has),N=S.filter(p=>!p.has),eve=$('tt-eve').checked,len=+$('tt-len').value,mx=eve?13:9;
@@ -1982,21 +1989,22 @@ function drawTtAll(){const P=ttPeople(),S=P.filter(p=>!TT_OFF.has(p.id)),R=S.fil
   const fr=ttSpan(free).filter(([,a,b])=>b-a+1>=len);let h='';
   const row=(x,sub)=>`<div class="tt-fr"><b>${spL(x)}</b><span>${spT(x)}</span>${sub?`<span class="muted" style="font-size:13.5px">${sub}</span>`:''}<span class="sp"></span><button class="btn ghost sm" type="button" data-ev="${x.join('-')}">일정 등록</button></div>`;
   if(!R.length)h='<p class="empty">고른 사람 가운데 시간표를 등록한 사람이 없습니다.</p>';
-  else{h=`<p class="muted" style="font-size:13.5px;margin-bottom:4px">등록한 ${R.length}명 기준</p>`+fr.map(x=>row(x)).join('');
+  else{h=`<p class="muted" style="font-size:13.5px;margin-bottom:4px">시간표를 등록한 ${R.length}명 기준</p>`+fr.map(x=>row(x)).join('');
     if(!fr.length){const w=[];for(let d=1;d<6;d++)for(let a=1;a+len-1<=mx;a++){const who=new Map();for(let p=a;p<a+len;p++)busy(d+'-'+p).forEach(q=>who.set(q.id,q.n));w.push([[d,a,a+len-1],[...who.values()]])}
       const m=Math.min(...w.map(x=>x[1].length));h+=`<p style="margin:6px 0">모두 비는 시간이 없습니다. 가장 적게 겹치는 시간입니다.</p>`+w.filter(x=>x[1].length===m).slice(0,8).map(([x,n])=>row(x,`수업 ${n.length}명: ${esc(n.join(', '))}`)).join('')}}
   $('tt-free').innerHTML=h;
-  const w0=$('tt-who').value;$('tt-who').innerHTML='<option value="">고른 사람 모두</option>'+P.filter(p=>p.has).map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');$('tt-who').value=P.some(p=>p.has&&p.id===w0)?w0:'';
-  const one=P.find(p=>p.id===$('tt-who').value);
-  if(one){$('tt-heat').innerHTML=ttCells(one.it);$('tt-cell').innerHTML=one.it.length?'':'<p class="muted">수업 없음으로 등록했습니다.</p>';return}
-  $('tt-heat').innerHTML=ttHead()+'<tbody>'+TP.map((_,i)=>ttRow(i+1,(d,p)=>{const k=d+'-'+p,B=busy(k);return `<td class="${!R.length?'':B.length?'busy':'free'}" style="--p:${R.length?B.length/R.length:0}"><button type="button" data-k="${k}" class="${TT_C===k?'on':''}" title="${esc(B.map(q=>q.n).join(', '))}" aria-label="${TD[d]} ${p}교시, 수업 ${B.length}명">${!R.length?'':B.length?B.length+'명':'○'}</button></td>`})).join('')+'</tbody>';
+  $('tt-heat').innerHTML=ttHead()+'<tbody>'+TP.map((_,i)=>ttRow(i+1,(d,p)=>{const k=d+'-'+p,B=busy(k);return `<td class="${!R.length?'':B.length?'busy':'free'}" style="--p:${R.length?B.length/R.length:0}"><button type="button" data-k="${k}" class="${TT_C===k?'on':''}" title="${esc(B.map(q=>q.n).join(', '))}" aria-label="${TD[d]} ${p}교시, 수업 ${B.length}명">${!R.length?'':B.length>2?B.length+'명':B.length?B.map(q=>esc(ttNm(q.n))).join('<br>'):'○'}</button></td>`})).join('')+'</tbody>';
   if(TT_C&&R.length){const [d,p]=TT_C.split('-').map(Number),B=busy(TT_C),O=R.filter(q=>!q.m[TT_C]);
     $('tt-cell').innerHTML=`<p><b>${TD[d]} ${p}교시 ${TP[p-1].join('–')}</b></p><p style="margin-top:4px">수업 ${B.length}명${B.length?': '+B.map(q=>`${esc(q.n)} <span class="muted">(${esc(q.m[TT_C].t)}${q.m[TT_C].r?' '+esc(q.m[TT_C].r):''})</span>`).join(', '):''}</p><p>비는 사람 ${O.length}명${O.length?': '+esc(O.map(q=>q.n).join(', ')):''}</p>`}
-  else $('tt-cell').innerHTML=R.length?'<p class="muted" style="font-size:13.5px">숫자는 그 시간에 수업이 있는 사람 수입니다. 칸을 누르면 이름과 과목이 나옵니다.</p>':''}
+  else $('tt-cell').innerHTML=R.length?'<p class="muted" style="font-size:13.5px">수업이 있는 사람입니다. 칸을 누르면 과목까지 나옵니다.</p>':''}
 $('tt-quick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;TT_OFF=new Set(ttPeople().filter(p=>!ttIn(p,b.dataset.v)).map(p=>p.id));drawTt()});
 $('tt-ppl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const i=b.dataset.id;TT_OFF.has(i)?TT_OFF.delete(i):TT_OFF.add(i);drawTt()});
-$('tt-eve').onchange=$('tt-len').onchange=$('tt-who').onchange=()=>drawTt();
-$('tt-heat').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!$('tt-who').value){TT_C=b.dataset.k;drawTt()}});
+function drawTtOne(){const P=ttPeople();if(!P.some(p=>p.id===TT_ONE))TT_ONE=(P.find(p=>p.has)||P[0]||{}).id||'';
+  $('tt-ones').innerHTML=P.map(p=>`<button type="button" class="${p.has?'':'un'}" data-id="${esc(p.id)}" aria-pressed="${p.id===TT_ONE}">${esc(p.n)}${p.has?'':' · 미등록'}</button>`).join('')||'<p class="empty">아직 시간표를 등록한 사람이 없습니다.</p>';
+  const o=P.find(p=>p.id===TT_ONE);$('tt-oh').textContent=o?o.n+(!o.has?' · 아직 등록하지 않았습니다':o.it.length?'':' · 수업 없음'):'';$('tt-og').innerHTML=o&&o.has?ttCells(o.it):''}
+$('tt-ones').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){TT_ONE=b.dataset.id;drawTt()}});
+$('tt-eve').onchange=$('tt-len').onchange=()=>drawTt();
+$('tt-heat').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){TT_C=b.dataset.k;drawTt()}});
 /* 비는 시간 → 달력에 매주 일정으로 (내용은 등록 창에서 고침) */
 $('tt-free').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const [d,a,z]=b.dataset.ev.split('-').map(Number),n=Math.min(z,a+(+$('tt-len').value)-1),[y,k]=TT_SEM.split('-');
   const st=k==='1'?`${y}-03-02`:`${y}-09-01`,en=k==='1'?`${y}-06-20`:`${y}-12-20`;let day=st>todayS()?st:todayS();while(new Date(day+'T00:00').getDay()!==d)day=addDays(day,1);

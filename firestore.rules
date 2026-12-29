@@ -12,7 +12,7 @@ rules_version = '2';
 // - 연구실 일정(events)은 구성원 누구나 등록하고, 등록한 사람과 관리자가 고치거나 지웁니다.
 // - 휴가 표시(away)는 승인된 휴가의 이름·날짜만 담아 구성원 달력에 보입니다(사유·종류 없음).
 // - 건의사항(sug)은 실명으로만 올라가고 본인과 교수(관리자)만 봅니다. 결정 전까지 본인이 고칠 수 있고, 삭제는 본인과 마스터만 합니다.
-// - 시간표(tt)는 본인 것만 쓰고, 본인과 교수(관리자)만 봅니다.
+// - 시간표(tt)는 본인 것만 쓰고, 구성원 모두가 봅니다.
 // - 구매 요청(buy)은 구성원 모두 보고, 요청자는 '요청' 상태일 때만 고치거나 지우며, 상태는 관리자만 바꿉니다.
 // - 관리자는 '학생 화면 보기'로 자기 이메일의 테스트 신청·기록을 만들 수 있습니다.
 // - 연차·병가 한도는 관리자가 학생별(members) 또는 기본값(settings)으로 정합니다.
@@ -302,13 +302,15 @@ service cloud.firestore {
     // ---------- 학기 시간표 ----------
     // 문서 이름 = '2027-1__이메일'
     match /tt/{id} {
-      allow read: if isAdmin() || (crew() && resource.data.email == me());
+      allow read: if crew();
       allow create, update: if crew()
-        && request.resource.data.keys().hasOnly(['sem', 'email', 'name', 'items', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['sem', 'email', 'name', 'isProf', 'prof', 'prof2', 'items', 'updatedAt'])
         && request.resource.data.email == me()
         && request.resource.data.sem is string && request.resource.data.sem.matches('^20[0-9]{2}-[12]$')
         && id == request.resource.data.sem + '__' + me()
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.isProf == isAdmin()
+        && request.resource.data.prof in ['', 'dhlee', 'ghjeong', 'jhlee'] && request.resource.data.prof2 in ['', 'dhlee', 'ghjeong', 'jhlee']
         && request.resource.data.items is list && request.resource.data.items.size() <= 30
         && request.resource.data.updatedAt is int;
       allow delete: if isMaster() || (crew() && resource.data.email == me());
