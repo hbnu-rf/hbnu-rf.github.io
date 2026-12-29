@@ -989,13 +989,7 @@ const roleTxt=r=>!r?'':r.first&&r.corr?'제1 · 교신저자':r.first?'제1저�
 const roleIs=(r,v)=>v==='all'||(r&&(v==='first'?r.first:v==='corr'?r.corr:!r.first&&!r.corr));
 /* JCR 사분위 태그: 국제 저널 중 Q1·Q2만 표시. 출판 연도 JCR이 아직 없으면 최근 연도 기준 표시 */
 const jcrTag=p=>!p.q||p.q>'Q2'?'':`<span class="jq ${p.q.toLowerCase()}" title="JCR ${p.qy} JIF 사분위 (학술지가 속한 분야 중 최고 순위 기준)">JCR ${p.q}${p.qy!==p.y?`<small>· ${p.qy} 기준</small>`:''}</span>`;
-/* 저널·학회·저서는 연구실 소속(교수·구성원·졸업생)을 모두 진하게, 특허·수상·강연은 보통 글씨 */
-const nmKey=x=>String(x).toLowerCase().replace(/[^a-z가-힣]/g,'');
-let LABSET=null;
-const labName=x=>{if(!LABSET){LABSET=new Set();[...window.D.members.map(m=>[m[1],m[2]]),...window.D.alumni.map(m=>[m[2],m[3]])].forEach(([k,e])=>[k,e,...(ALIAS[k]||[])].forEach(v=>{if(!v)return;LABSET.add(nmKey(v));const w=String(v).trim().split(/\s+/);if(w.length>1)LABSET.add(nmKey([w[w.length-1],...w.slice(0,-1)].join('')))}))}
-  return ORDER.some(k=>RX[k].test(x))||LABSET.has(nmKey(x))};
-const boldLab=a=>String(a||'').split(/(\s*,\s*(?:and\s+)?|\s+and\s+|\s*\/\s*)/).map((x,i)=>i%2||!x||!labName(x)?esc(x):`<b>${esc(x)}</b>`).join('');
-const pubRow=(p,rk)=>{const r=rk&&rk!=='all'?roleOf(p,rk):null;return `<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span>${jcrTag(p)}${r?`<span class="role${r.corr?' c':''}${r.first?' f':''}">${roleTxt(r)}</span>`:''}</p><p class="a">${'jcb'.includes(p.k)?boldLab(p.a):esc(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`};
+const pubRow=(p,rk)=>{const r=rk&&rk!=='all'?roleOf(p,rk):null;return `<div class="pub"><span class="y">${p.y||'준비 중'}</span><div><p class="t">${T(p)}<span class="kind">${KIND[p.k]}${p.k!=='c'&&p.r==='i'?' · 국제':p.k!=='c'&&p.r==='d'?' · 국내':''}</span>${jcrTag(p)}${r?`<span class="role${r.corr?' c':''}${r.first?' f':''}">${roleTxt(r)}</span>`:''}</p><p class="a">${esc(p.a)}</p>${p.v?`<p class="v">${esc(p.v)}</p>`:''}</div></div>`};
 const nm=k=>P[k]?P[k].ko:esc(k);
 const coOf=p=>[].concat(p[5]||[]);
 /* 과제 역할: p[4] 책임, p[5] 공동, p[6] 참여 */

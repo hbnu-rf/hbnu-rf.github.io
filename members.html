@@ -371,7 +371,8 @@ time-pick{display:block;position:relative;font-weight:400}
       <div class="card">
         <div class="row"><h2 style="margin:0">누구와</h2><span class="sp"></span><div class="seg" id="tt-quick"></div></div>
         <div class="tt-ppl" id="tt-ppl"></div>
-        <form class="row" id="tt-gf" style="margin-top:14px" hidden><input id="tt-gn" maxlength="30" style="width:min(220px,100%)" aria-label="조합 이름" placeholder="조합 이름"><button class="btn ghost sm" type="submit">고른 사람을 내 조합으로 저장</button><button class="btn ghost sm" type="button" id="tt-gd" hidden>조합 삭제</button><span class="muted" style="font-size:13px">나만 봅니다</span></form>
+        <div class="row" id="tt-gf" style="margin-top:14px" hidden><button class="btn sm" type="button" id="tt-gu" hidden></button><button class="btn ghost sm" type="button" id="tt-gs" hidden></button><button class="btn ghost sm" type="button" id="tt-gr" hidden>이름 바꾸기</button><button class="btn ghost sm" type="button" id="tt-gd" hidden>조합 삭제</button><span class="muted" style="font-size:13px">나만 봅니다</span></div>
+        <form class="row" id="tt-gnf" style="margin-top:10px" hidden><input id="tt-gn" maxlength="30" style="width:min(220px,100%)" aria-label="조합 이름" placeholder="조합 이름"><button class="btn ghost sm" type="submit">확인</button></form>
         <p class="msg" id="tt-gm" hidden></p>
         <p class="note" id="tt-none" style="margin-top:12px" hidden></p>
       </div>
@@ -1985,7 +1986,7 @@ function ttPeople(){const P=[],pr={},ad=ME.admin;[...(ad?[...ADMIN_EMAILS.map(e=
 const ttIn=(p,v)=>v==='all'||(v==='prof'?!!p.prof:v.startsWith('g:')&&((TT_G.find(g=>'g:'+g.id===v)||{}).ids||[]).includes(p.id));
 function drawTtAll(){const P=ttPeople(),S=P.filter(p=>!TT_OFF.has(p.id)),R=S.filter(p=>p.has),N=S.filter(p=>!p.has),eve=$('tt-eve').checked,len=+$('tt-len').value,mx=eve?13:9;
   $('tt-quick').innerHTML=[['all','전체'],['prof','교수님만'],['none','모두 해제'],...TT_G.map(g=>['g:'+g.id,g.name])].map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${P.length>0&&P.every(p=>ttIn(p,v)===!TT_OFF.has(p.id))}">${esc(l)}</button>`).join('');
-  $('tt-gf').hidden=!ME.admin;$('tt-gd').hidden=!TT_G.some(g=>g.id===TT_GC);
+  ttGbar(P);
   $('tt-ppl').innerHTML=P.map(p=>`<button type="button" class="${p.has?'':'un'}" data-id="${esc(p.id)}" aria-pressed="${!TT_OFF.has(p.id)}">${esc(p.n)}${p.has?'':' · 미등록'}</button>`).join('');
   $('tt-none').hidden=!N.length;$('tt-none').textContent=N.length?`아직 시간표를 등록하지 않은 ${N.length}명은 계산에서 빠져 있습니다: ${N.map(p=>p.n).join(', ')}`:'';
   const busy=k=>R.filter(p=>p.m[k]);
@@ -2002,14 +2003,26 @@ function drawTtAll(){const P=ttPeople(),S=P.filter(p=>!TT_OFF.has(p.id)),R=S.fil
   if(TT_C&&R.length){const [d,p]=TT_C.split('-').map(Number),B=busy(TT_C),O=R.filter(q=>!q.m[TT_C]);
     $('tt-cell').innerHTML=`<p><b>${TD[d]} ${p}교시 ${TP[p-1].join('–')}</b></p><p style="margin-top:4px">수업 ${B.length}명${B.length?': '+B.map(q=>`${esc(q.n)} <span class="muted">(${esc(q.m[TT_C].t)}${q.m[TT_C].r?' '+esc(q.m[TT_C].r):''})</span>`).join(', '):''}</p><p>비는 사람 ${O.length}명${O.length?': '+esc(O.map(q=>q.n).join(', ')):''}</p>`}
   else $('tt-cell').innerHTML=R.length?'<p class="muted" style="font-size:13.5px">수업이 있는 사람입니다. 칸을 누르면 과목까지 나옵니다.</p>':''}
-$('tt-quick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,g=TT_G.find(g=>'g:'+g.id===v);TT_OFF=new Set(ttPeople().filter(p=>!ttIn(p,v)).map(p=>p.id));TT_GC=g?g.id:'';$('tt-gn').value=g?g.name:'';say($('tt-gm'),'');drawTt()});
+$('tt-quick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,g=TT_G.find(g=>'g:'+g.id===v);TT_OFF=new Set(ttPeople().filter(p=>!ttIn(p,v)).map(p=>p.id));TT_GC=g?g.id:'';$('tt-gnf').hidden=true;say($('tt-gm'),'');drawTt()});
 /* 내 조합: 같은 이름이면 고쳐 저장, 다른 이름이면 새로 저장 */
-$('tt-gf').onsubmit=async e=>{e.preventDefault();const name=$('tt-gn').value.trim(),ids=ttPeople().filter(p=>!TT_OFF.has(p.id)).map(p=>p.id);
-  if(!ids.length)return say($('tt-gm'),'사람을 한 명 이상 고르세요.');if(!name)return say($('tt-gm'),'조합 이름을 적어 주세요.');
-  const o=TT_G.find(g=>g.name===name);if(o&&!confirm(`‘${name}’ 조합을 지금 고른 ${ids.length}명으로 바꿀까요?`))return;
-  try{const d={email:ME.email,name,ids,updatedAt:Date.now()},f=o?F.doc(db,'ttg',o.id):F.doc(F.collection(db,'ttg'));TT_GC=f.id;await F.setDoc(f,d);say($('tt-gm'),`‘${name}’ 조합을 저장했습니다 (${ids.length}명).`,1)}catch(err){say($('tt-gm'),'저장하지 못했습니다: '+(err.code||err.message))}};
-$('tt-gd').onclick=async()=>{const g=TT_G.find(x=>x.id===TT_GC);if(!g||!confirm(`‘${g.name}’ 조합을 지울까요?`))return;try{await F.deleteDoc(F.doc(db,'ttg',g.id));TT_GC='';$('tt-gn').value='';say($('tt-gm'),'지웠습니다.',1);drawTt()}catch(err){say($('tt-gm'),'지우지 못했습니다: '+(err.code||err.message))}};
-$('tt-ppl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const i=b.dataset.id;TT_OFF.has(i)?TT_OFF.delete(i):TT_OFF.add(i);drawTt()});
+// 조합 이름은 고른 사람으로 저절로 붙는다. 직접 고친 이름은 사람을 바꿔도 그대로 둔다.
+const ttGname=ids=>{const n=ttPeople().filter(p=>ids.includes(p.id)).map(p=>p.n);return ((n.length>3?n.slice(0,2).join('·')+` 외 ${n.length-2}명`:n.join('·'))||'조합').slice(0,30)};
+const ttPicked=()=>ttPeople().filter(p=>!TT_OFF.has(p.id)).map(p=>p.id);
+const ttSame=(P,v)=>P.length>0&&P.every(p=>ttIn(p,v)===!TT_OFF.has(p.id));
+function ttGbar(P){const n=ttPicked().length,hit=TT_G.find(g=>ttSame(P,'g:'+g.id));if(hit&&!ttSame(P,'g:'+TT_GC))TT_GC=hit.id;
+  const g=TT_G.find(g=>g.id===TT_GC),fresh=n>0&&!hit&&!ttSame(P,'all')&&!ttSame(P,'prof');
+  $('tt-gu').hidden=!(g&&n>0&&!hit);$('tt-gu').textContent=g?`‘${g.name}’에 반영`:'';
+  $('tt-gs').hidden=!fresh;$('tt-gs').textContent=g?'새 조합으로 저장':`고른 ${n}명을 조합으로 저장`;$('tt-gs').classList.toggle('ghost',!!g);
+  $('tt-gr').hidden=$('tt-gd').hidden=!hit;if(!hit)$('tt-gnf').hidden=true;
+  $('tt-gf').hidden=!ME.admin||!(fresh||hit||!$('tt-gu').hidden)}
+async function ttGput(id,name,ids,done){const f=id?F.doc(db,'ttg',id):F.doc(F.collection(db,'ttg'));
+  try{TT_GC=f.id;await F.setDoc(f,{email:ME.email,name,ids,updatedAt:Date.now()});say($('tt-gm'),done,1)}catch(err){say($('tt-gm'),'저장하지 못했습니다: '+(err.code||err.message))}}
+$('tt-gs').onclick=()=>{const ids=ttPicked();ttGput('',ttGname(ids),ids,'저장했습니다.')};
+$('tt-gu').onclick=()=>{const g=TT_G.find(x=>x.id===TT_GC),ids=ttPicked();if(g)ttGput(g.id,g.name===ttGname(g.ids)?ttGname(ids):g.name,ids,'반영했습니다.')};
+$('tt-gr').onclick=()=>{const g=TT_G.find(x=>x.id===TT_GC);if(!g)return;const f=$('tt-gnf');f.hidden=!f.hidden;$('tt-gn').value=g.name;if(!f.hidden)$('tt-gn').select()};
+$('tt-gnf').onsubmit=e=>{e.preventDefault();const g=TT_G.find(x=>x.id===TT_GC);if(!g)return;$('tt-gnf').hidden=true;ttGput(g.id,$('tt-gn').value.trim()||ttGname(g.ids),g.ids,'이름을 바꿨습니다.')};
+$('tt-gd').onclick=async()=>{const g=TT_G.find(x=>x.id===TT_GC);if(!g||!confirm(`‘${g.name}’ 조합을 지울까요?`))return;try{await F.deleteDoc(F.doc(db,'ttg',g.id));TT_GC='';say($('tt-gm'),'지웠습니다.',1);drawTt()}catch(err){say($('tt-gm'),'지우지 못했습니다: '+(err.code||err.message))}};
+$('tt-ppl').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const i=b.dataset.id;TT_OFF.has(i)?TT_OFF.delete(i):TT_OFF.add(i);say($('tt-gm'),'');drawTt()});
 function drawTtOne(){const P=ttPeople();if(!P.some(p=>p.id===TT_ONE))TT_ONE=(P.find(p=>p.has)||P[0]||{}).id||'';
   $('tt-ones').innerHTML=P.map(p=>`<button type="button" class="${p.has?'':'un'}" data-id="${esc(p.id)}" aria-pressed="${p.id===TT_ONE}">${esc(p.n)}${p.has?'':' · 미등록'}</button>`).join('')||'<p class="empty">아직 시간표를 등록한 사람이 없습니다.</p>';
   const o=P.find(p=>p.id===TT_ONE);$('tt-oh').textContent=o?o.n+(!o.has?' · 아직 등록하지 않았습니다':o.it.length?'':' · 수업 없음'):'';$('tt-og').innerHTML=o&&o.has?ttCells(o.it):''}
