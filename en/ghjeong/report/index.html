@@ -834,7 +834,7 @@ const TOPICS=[
  {t:'밀리미터파 · 빔포밍 IC',s:'5G NR 28/37 GHz 이중대역 프런트엔드와 위상변위기, Upper-mid band E-MIMO 기지국 빔포밍 모듈, 위성 NB-IoT용 L대역 빔포밍 프런트엔드를 연구합니다.',tags:['mmWave','Beamforming','Phase shifter','5G NR','NTN'],by:['jhlee','dhlee','ghjeong'],
   pts:['주파수 재구성 이중대역 빔포밍 프런트엔드 IC','가변이득 위상변위기','Upper-mid band E-MIMO 빔포밍 모듈 (IITP)','위성 NB-IoT(NB-NTN) 단말용 L대역 빔포밍 프런트엔드 (RIIA)'],svg:icBF},
  {t:'Cryo-CMOS · 양자컴퓨터용 극저온 집적회로',s:'양자컴퓨터의 큐비트를 제어하고 판독하려면 극저온(수 K)에서 동작하는 회로가 필요합니다. 극저온 환경에 맞춘 CMOS 회로를 설계하고, 그 기반이 되는 CMOS RF 송수신기 기술을 함께 연구합니다.',tags:['Cryo-CMOS','Quantum computing','4 K','Qubit control','CMOS RFIC'],by:['ghjeong','jhlee'],
-  pts:['큐비트 제어·판독용 극저온 CMOS 회로 (중점 연구 방향)','극저온 GaAs LNA·PA 등 극저온 프런트엔드 회로','180 nm CMOS 플랫폼 설계 인력 양성 (NNFC)'],svg:icCryo},
+  pts:['큐비트 제어·판독용 극저온 CMOS 회로 (중점 연구 방향)','극저온 GaAs LNA·PA 등 극저온 프런트엔드 회로'],svg:icCryo},
  {t:'RF·초음파 응용 시스템',s:'초음파 구동회로, 레이더, 금속탐지기, RF 신호 기반 고장 예측처럼 RF 기술을 실제 제품과 산업 문제에 적용합니다.',tags:['Ultrasonic','Radar','Sensor','산학협력'],by:['dhlee','ghjeong'],
   pts:['고효율 광대역 초음파 전력증폭기·구동회로','RF 기술 휴대용 금속탐지기','솔더 접합부 균열 감시 온칩 센서, RF 신호 기반 결함 진단'],svg:icRad}
 ];
@@ -943,7 +943,7 @@ $('contacts').innerHTML=ORDER.map(k=>{const p=P[k];return `<div><b>${p.ko} ${p.t
 /* 모집: 배우는 일, 공정, 졸업생 진로, 지원서 */
 const LEARN=[['fem','RF 프런트엔드 MMIC',['GaAs·GaN 공정으로 PA·LNA·스위치·리미터 설계','레이아웃과 전자기 시뮬레이션','S-파라미터·출력·잡음지수 측정']],
  ['bf','밀리미터파 · 빔포밍 IC',['CMOS 위상변위기·가변이득증폭기 설계','이중대역 프런트엔드와 배열 모듈','밀리미터파 측정']],
- ['cryo','Cryo-CMOS · RF 송수신기',['CMOS RF 송수신기 회로','극저온 환경의 회로 동작','저전력 IoT PA와 선형화']],
+ ['cryo','Cryo-CMOS · RF 송수신기',['CMOS RF 송수신기 회로','극저온 환경의 회로 동작']],
  ['sys','RF · 초음파 응용 시스템',['PCB 모듈과 구동회로 설계','레이더·센서 시스템 시제품','산학 과제로 실제 제품 개발']]];
 {const L=LEARN;
  $('learn').innerHTML=L.map(([k,t,pts])=>`<div><h3>${t}</h3><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
