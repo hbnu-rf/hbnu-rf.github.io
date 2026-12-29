@@ -316,6 +316,17 @@ service cloud.firestore {
       allow delete: if isMaster() || (crew() && resource.data.email == me());
     }
 
+    // 시간표 사람 조합: 교수만 만들고, 만든 본인만 봄 (마스터도 못 봄)
+    match /ttg/{id} {
+      allow read, delete: if isAdmin() && resource.data.email == me();
+      allow create, update: if isAdmin() && request.resource.data.email == me()
+        && (resource == null || resource.data.email == me())
+        && request.resource.data.keys().hasOnly(['email', 'name', 'ids', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && request.resource.data.ids is list && request.resource.data.ids.size() > 0 && request.resource.data.ids.size() <= 100
+        && request.resource.data.updatedAt is int;
+    }
+
     // ---------- 건의사항 ----------
     function sugText(d) {
       return d.title is string && d.title.size() > 0 && d.title.size() <= 80
