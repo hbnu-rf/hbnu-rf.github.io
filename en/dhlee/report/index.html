@@ -820,19 +820,21 @@ ${[0,1,2,3].map(n=>`<path class="rad i${n%2?3:2}" style="animation-delay:${-(n*.
 <circle class="tgt i2" cx="88" cy="32" r="3.2"/>`);
 /* 연구 분야 상세 화면(/research/<주소>/): 칩 분류와 논문·과제 제목 검색어로 자동 구성 */
 const TSLUG=['frontend','beamforming','cryo-cmos','systems'],TKEY=['fem','bf','cryo','sys'];
-const TMATCH=[
- /GaAs|GaN|MMIC|limiter|리미터|SPDT|switch|스위치|Doherty|도허티|LNA|저잡음|power amplifier|전력\s?증폭/i,
- /beam|phase shift|위상|빔포밍|mm-?wave|millimeter|밀리미터|28\s?GHz|37\s?GHz|Ka[- ]band|Ka 대역|E-MIMO|NB-IoT|NTN/i,
- /cryo|극저온|qubit|큐비트|CMOS|IoT|transmitter|transceiver|RF-DAC|송수신/i,
- /ultrason|초음파|radar|레이더|sensor|센서|metal|금속|fault|결함|고장|spectroscop|분광|수경|hydropon/i];
-const TCHIP=[c=>['pa','lna'].includes(c.c)&&/GaAs|GaN|HEMT/i.test(c.p),c=>c.c==='bf',c=>c.c==='trx'||(/CMOS|SOI/i.test(c.p)&&c.c==='pa'),c=>c.c==='sens'||c.md];
+/* 논문·칩·과제를 제목으로 한 분야에만 넣는다(위에서부터 먼저 맞는 분야). 어느 것도 아니면 연구 분야 화면에 넣지 않는다.
+   Cryo 는 극저온·큐비트가 제목에 있을 때만. 일반 CMOS 회로는 여기에 넣지 않는다. */
+const TRULE=[
+ ['cryo-cmos',/cryo|극저온|qubit|큐비트|quantum|양자/i],
+ ['systems',/ultrason|초음파|radar|레이더|sensor(?!\/actuator)|센서|금속\s?탐지|투과영상|crack|결함|고장|spectroscop|분광|permittivity|유전율|수경/i],
+ ['beamforming',/beamform|빔포밍|phase[- ](shift|invariant)|위상\s?(변위|천이)|mm-?wave|millimeter|밀리미터|\b(28|37)[\s-]?GHz|28\/37|24–30 GHz|\bKa[- ](band|대역)|E-MIMO|NTN/i],
+ ['frontend',/GaAs|GaN|MMIC|limiter|리미터|SPDT|스위치|doherty|도허티|LNA|저잡음|low[- ]noise[- ]amp|power[- ]amp|전력\s?증폭|버퍼 증폭|\bPA\b|front-?end|프런트엔드|transmitter|RF-DAC|power detector/i]];
+const topicOf=t=>(TRULE.find(([,re])=>re.test(t||''))||[''])[0];
 const TOPICS=[
  {t:'RF 전력증폭기 · 프런트엔드 MMIC',s:'GaAs pHEMT와 GaN 공정으로 송신단 전력증폭기(PA)와 수신단 저잡음증폭기(LNA), 스위치, 리미터를 설계하고 측정합니다.',tags:['GaAs','GaN','X-band','PA','LNA','Limiter'],by:['dhlee','ghjeong','jhlee'],
-  pts:['적응형 바이어스·적응형 결합 전력증폭기','6–18 GHz 쇼트키 다이오드 리미터, 고출력 SPDT 스위치','0.15 µm GaAs 광대역 LNA (NF 1 dB 내외)'],svg:icFEM},
+  pts:['적응형 바이어스·적응형 결합 전력증폭기','6–18 GHz 쇼트키 다이오드 리미터, 고출력 SPDT 스위치','0.15 µm GaAs 광대역 LNA (NF 1 dB 내외)','IoT용 저전력 다중모드 CMOS PA와 선형화 기법'],svg:icFEM},
  {t:'밀리미터파 · 빔포밍 IC',s:'5G NR 28/37 GHz 이중대역 프런트엔드와 위상변위기, Upper-mid band E-MIMO 기지국 빔포밍 모듈, 위성 NB-IoT용 L대역 빔포밍 프런트엔드를 연구합니다.',tags:['mmWave','Beamforming','Phase shifter','5G NR','NTN'],by:['jhlee','dhlee','ghjeong'],
   pts:['주파수 재구성 이중대역 빔포밍 프런트엔드 IC','가변이득 위상변위기','Upper-mid band E-MIMO 빔포밍 모듈 (IITP)','위성 NB-IoT(NB-NTN) 단말용 L대역 빔포밍 프런트엔드 (RIIA)'],svg:icBF},
  {t:'Cryo-CMOS · 양자컴퓨터용 극저온 집적회로',s:'양자컴퓨터의 큐비트를 제어하고 판독하려면 극저온(수 K)에서 동작하는 회로가 필요합니다. 극저온 환경에 맞춘 CMOS 회로를 설계하고, 그 기반이 되는 CMOS RF 송수신기 기술을 함께 연구합니다.',tags:['Cryo-CMOS','Quantum computing','4 K','Qubit control','CMOS RFIC'],by:['ghjeong','jhlee'],
-  pts:['큐비트 제어·판독용 극저온 CMOS 회로 (중점 연구 방향)','극저온 GaAs LNA·PA 등 극저온 프런트엔드 회로','IoT용 저전력 다중모드 CMOS PA와 선형화 기법','180 nm CMOS 플랫폼 설계 인력 양성 (NNFC)'],svg:icCryo},
+  pts:['큐비트 제어·판독용 극저온 CMOS 회로 (중점 연구 방향)','극저온 GaAs LNA·PA 등 극저온 프런트엔드 회로','180 nm CMOS 플랫폼 설계 인력 양성 (NNFC)'],svg:icCryo},
  {t:'RF·초음파 응용 시스템',s:'초음파 구동회로, 레이더, 금속탐지기, RF 신호 기반 고장 예측처럼 RF 기술을 실제 제품과 산업 문제에 적용합니다.',tags:['Ultrasonic','Radar','Sensor','산학협력'],by:['dhlee','ghjeong'],
   pts:['고효율 광대역 초음파 전력증폭기·구동회로','RF 기술 휴대용 금속탐지기','솔더 접합부 균열 감시 온칩 센서, RF 신호 기반 결함 진단'],svg:icRad}
 ];
@@ -1276,10 +1278,10 @@ addEventListener('scroll',()=>{const on=CURV==='publications'&&scrollY>900;$('to
 $('totop').onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});
 
 function drawTopic(slug){
-  const i=TSLUG.indexOf(slug),t=TOPICS[i],re=TMATCH[i],key=TKEY[i],lr=LEARN.find(x=>x[0]===key);
-  const chips=(window.CHIPS||[]).filter(TCHIP[i]).slice(0,4);
-  const pubs=PUBS.filter(p=>['j','c'].includes(p.k)&&p.y&&re.test(p.t)).sort((a,b)=>(b.y||0)-(a.y||0)).slice(0,5);
-  const pjs=PJ.filter(x=>re.test(x[3]||'')).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
+  const i=TSLUG.indexOf(slug),t=TOPICS[i],key=TKEY[i],lr=LEARN.find(x=>x[0]===key);
+  const chips=(window.CHIPS||[]).filter(c=>topicOf(c.t)===slug).slice(0,4);
+  const pubs=PUBS.filter(p=>['j','c'].includes(p.k)&&p.y&&topicOf(p.t)===slug).sort((a,b)=>(b.y||0)-(a.y||0)).filter((p,n,L)=>L.findIndex(q=>q.t===p.t)===n).slice(0,5);
+  const pjs=PJ.filter(x=>topicOf(x[3])===slug).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
   $('tp-body').innerHTML=`<a class="back" href="/research/">← 연구 분야</a>
    <div class="tp-hd">${t.svg('tp'+i)}<div><h1>${esc(t.t)}</h1><div class="tags" style="margin-top:10px">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div></div>
    <p class="tp-lead">${esc(t.s)}</p><ul class="cv" style="margin-top:14px">${t.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>

@@ -56,8 +56,8 @@ TOPIC_PAGES = {
                           'RF Power Amplifiers & Front-End MMICs · HBNU-RF Group', 'GaAs pHEMT and GaN power amplifiers, low-noise amplifiers, switches and limiter MMICs: chips, papers and projects of HBNU-RF Group.'),
     'research/beamforming': ('밀리미터파 · 빔포밍 IC · HBNU-RF Group', '5G NR 28/37 GHz 이중대역 프런트엔드, 위상변위기, 빔포밍 모듈, 위성 NB-IoT 빔포밍 프런트엔드 연구.',
                              'mmWave & Beamforming ICs · HBNU-RF Group', '5G NR 28/37 GHz dual-band front-ends, phase shifters, beamforming modules and satellite NB-IoT beamforming front-ends.'),
-    'research/cryo-cmos': ('Cryo-CMOS · 양자컴퓨터용 극저온 집적회로 · HBNU-RF Group', '큐비트 제어·판독용 극저온 CMOS 회로와 CMOS RF 송수신기, IoT용 CMOS 전력증폭기 연구.',
-                           'Cryo-CMOS for Quantum Computers · HBNU-RF Group', 'Cryogenic CMOS circuits for qubit control and readout, CMOS RF transceivers and CMOS power amplifiers for IoT.'),
+    'research/cryo-cmos': ('Cryo-CMOS · 양자컴퓨터용 극저온 집적회로 · HBNU-RF Group', '큐비트 제어·판독용 극저온 CMOS 회로와 극저온 프런트엔드 회로 연구.',
+                           'Cryo-CMOS for Quantum Computers · HBNU-RF Group', 'Cryogenic CMOS circuits for qubit control and readout, and cryogenic front-end circuits.'),
     'research/systems': ('RF · 초음파 응용 시스템 · HBNU-RF Group', '초음파 구동회로, 레이더, 금속탐지기, RF 신호 기반 고장 진단 등 RF 응용 시스템 연구와 산학 과제.',
                          'RF & Ultrasonic Systems · HBNU-RF Group', 'Ultrasonic drivers, radar, metal detectors and RF-signal-based fault diagnosis: application systems and industry projects.'),
 }
