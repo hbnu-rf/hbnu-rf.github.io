@@ -397,7 +397,7 @@ time-pick{display:block;position:relative;font-weight:400}
     </div>
     <div id="tt-me" hidden>
       <div class="card">
-        <div class="row"><h2 style="margin:0" id="tt-mh"></h2><span class="sp"></span><span class="muted" id="tt-ms" style="font-size:13.5px"></span></div>
+        <div class="row"><h2 style="margin:0" id="tt-mh"></h2><select id="tt-as" style="width:auto" aria-label="누구 시간표" hidden></select><span class="sp"></span><span class="muted" id="tt-ms" style="font-size:13.5px"></span></div>
         <div class="row" style="margin-top:8px"><p class="muted" style="font-size:13.5px">수업 시간을 모두 누른 뒤 과목명을 적으세요. 등록한 과목은 누르면 고칠 수 있습니다. 연구실 구성원 모두에게 보입니다.</p><span class="sp"></span><button class="btn ghost sm" type="button" id="tt-zero">이번 학기 수업 없음</button></div>
         <p class="msg" id="tt-msg" hidden></p>
         <div class="tt-w"><table class="ttt mine" id="tt-grid"></table></div>
@@ -1929,7 +1929,10 @@ const semNow=()=>{const t=todayS(),y=+t.slice(0,4),d=t.slice(5);return d>='12-15
 const semAdd=(s,n)=>{const [y,k]=s.split('-').map(Number),i=y*2+k-1+n;return `${Math.floor(i/2)}-${i%2+1}`};
 let TT_SEM='',TT_DOCS=[],TT_UN=null,TT_MODE='all',TT_SEL=new Set(),TT_ED=null,TT_OFF=new Set(),TT_ONE='',TT_G=[],TT_GC='',TT_C=null,TT_DOWN='',TT_DRAG=null;
 const ttItems=d=>(d&&Array.isArray(d.items)?d.items:[]).filter(x=>x&&Array.isArray(x.s)).map(x=>({t:String(x.t||''),r:String(x.r||''),s:x.s.filter(k=>/^[1-5]-(1[0-3]|[1-9])$/.test(k))}));
-const ttMine=()=>TT_DOCS.find(d=>d.email===ME.email);
+/* 마스터는 다른 교수님 시간표를 대신 넣을 수 있다(TT_AS = 그 교수의 id, 비면 본인) */
+let TT_AS='';const ttAs=()=>TT_AS&&isMaster()&&ME.admin?ttPeople().find(p=>p.id===TT_AS&&p.prof):null;
+const ttMail=()=>{const p=ttAs();if(!p)return ME.email;const d=TT_DOCS.filter(x=>p.em.includes(x.email)).sort((a,b)=>b.updatedAt-a.updatedAt)[0];return d?d.email:p.em[0]};
+const ttMine=()=>{const m=ttMail();return TT_DOCS.find(d=>d.email===m)};
 /* '월 2–4교시 (10:00–12:50)' */
 function ttSpan(S){const o=[];for(let d=1;d<6;d++){let a=0;for(let p=1;p<=14;p++){const h=p<14&&S.has(d+'-'+p);if(h&&!a)a=p;if(!h&&a){o.push([d,a,p-1]);a=0}}}return o}
 const spL=([d,a,b])=>`${TD[d]} ${a===b?a:a+'–'+b}교시`,spT=([d,a,b])=>`${TP[a-1][0]}–${TP[b-1][1]}`;
@@ -1952,18 +1955,20 @@ function ttCells(items,sel){const m={};items.forEach((x,i)=>x.s.forEach(k=>m[k]=
 
 /* ----- 내 시간표 ----- */
 function ttClear(){say($('tt-fm'),'');TT_SEL=new Set();TT_ED=null;$('tt-t').value='';$('tt-r').value=''}
-function drawTtMe(){const d=ttMine(),I=ttItems(d);if(TT_ED!=null&&!I[TT_ED])ttClear();
-  $('tt-mh').textContent=`${semL(TT_SEM)} · ${ME.name}`;$('tt-ms').textContent=!d?'아직 등록하지 않았습니다':I.length?`${I.length}과목 등록됨`:'수업 없음으로 등록됨';
+function drawTtMe(){{const on=isMaster()&&ME.admin,a=$('tt-as');a.hidden=!on;if(on){a.innerHTML=ttPeople().filter(p=>p.prof).map(p=>{const v=p.em.includes(ME.email)?'':p.id;return `<option value="${esc(v)}"${v===TT_AS?' selected':''}>${esc(p.n)}</option>`}).join('')}}
+  const d=ttMine(),I=ttItems(d);if(TT_ED!=null&&!I[TT_ED])ttClear();
+  $('tt-mh').textContent=$('tt-as').hidden?`${semL(TT_SEM)} · ${ME.name}`:semL(TT_SEM);$('tt-ms').textContent=!d?'아직 등록하지 않았습니다':I.length?`${I.length}과목 등록됨`:'수업 없음으로 등록됨';
   $('tt-grid').innerHTML=ttCells(I,TT_SEL);const sp=ttSpan(TT_SEL);
   $('tt-f').hidden=!sp.length&&TT_ED==null;$('tt-pick').textContent=sp.length?sp.map(x=>`${spL(x)} (${spT(x)})`).join(', '):'수업 시간을 고르세요';
   $('tt-ok').textContent=TT_ED==null?'넣기':'고치기';$('tt-del').hidden=TT_ED==null;$('tt-zero').hidden=!!d}
-async function ttSave(items,msg){try{await F.setDoc(F.doc(db,'tt',`${TT_SEM}__${ME.email}`),{sem:TT_SEM,email:ME.email,name:ME.name.slice(0,40),isProf:!!(ME.admin||ME.test),prof:PROFS[ME.prof]?ME.prof:'',prof2:PROFS[ME.prof2]?ME.prof2:'',items,updatedAt:Date.now()});ttClear();drawTt();say($('tt-msg'),msg,1)}
+async function ttSave(items,msg){try{const p=ttAs(),em=ttMail(),w=p?{name:p.n,admin:true}:ME;await F.setDoc(F.doc(db,'tt',`${TT_SEM}__${em}`),{sem:TT_SEM,email:em,name:w.name.slice(0,40),isProf:!!(w.admin||w.test),prof:PROFS[w.prof]?w.prof:'',prof2:PROFS[w.prof2]?w.prof2:'',items,updatedAt:Date.now()});ttClear();drawTt();say($('tt-msg'),msg,1)}
   catch(err){say($(TT_SEL.size?'tt-fm':'tt-msg'),'저장하지 못했습니다: '+(err.code||err.message))}}
 $('tt-f').onsubmit=e=>{e.preventDefault();const t=$('tt-t').value.trim(),I=ttItems(ttMine());if(!TT_SEL.size)return say($('tt-fm'),'표에서 수업 시간을 먼저 누르세요.');if(!t)return say($('tt-fm'),'과목명을 적어 주세요.');
   const x={t,r:$('tt-r').value.trim(),s:[...TT_SEL].sort((a,b)=>{const [d,p]=a.split('-'),[f,q]=b.split('-');return d-f||p-q})};
   if(TT_ED==null){const i=I.findIndex(k=>k.t===x.t&&k.r===x.r);if(i>=0)x.s=[...new Set([...I[i].s,...x.s])],I[i]=x;else I.push(x)}else I[TT_ED]=x;
   if(I.length>30)return say($('tt-fm'),'과목은 30개까지 넣을 수 있습니다.');ttSave(I,`${t} 저장했습니다.`)};
 $('tt-del').onclick=()=>{const I=ttItems(ttMine()),x=I[TT_ED];if(!x||!confirm(`${x.t} 과목을 지울까요?`))return;I.splice(TT_ED,1);ttSave(I,`${x.t} 지웠습니다.`)};
+$('tt-as').onchange=()=>{TT_AS=$('tt-as').value;ttClear();say($('tt-msg'),'');drawTt()};
 $('tt-cx').onclick=()=>{ttClear();drawTt();say($('tt-msg'),'')};
 $('tt-zero').onclick=()=>{if(confirm(`${semL(TT_SEM)}에 수업이 없다고 등록할까요?`))ttSave([],'수업 없음으로 등록했습니다.')};
 function ttTap(k,drag){const I=ttItems(ttMine()),i=I.findIndex(x=>x.s.includes(k));

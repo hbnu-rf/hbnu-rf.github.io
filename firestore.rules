@@ -305,11 +305,13 @@ service cloud.firestore {
       allow read: if crew();
       allow create, update: if crew()
         && request.resource.data.keys().hasOnly(['sem', 'email', 'name', 'isProf', 'prof', 'prof2', 'items', 'updatedAt'])
-        && request.resource.data.email == me()
+        && ((request.resource.data.email == me() && request.resource.data.isProf == isAdmin())
+          // 마스터는 다른 교수의 시간표를 대신 넣을 수 있음 (학생 것은 안 됨)
+          || (isMaster() && request.resource.data.isProf == true && request.resource.data.email is string
+            && exists(/databases/$(database)/documents/admins/$(request.resource.data.email))))
         && request.resource.data.sem is string && request.resource.data.sem.matches('^20[0-9]{2}-[12]$')
-        && id == request.resource.data.sem + '__' + me()
+        && id == request.resource.data.sem + '__' + request.resource.data.email
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.isProf == isAdmin()
         && request.resource.data.prof in ['', 'dhlee', 'ghjeong', 'jhlee'] && request.resource.data.prof2 in ['', 'dhlee', 'ghjeong', 'jhlee']
         && request.resource.data.items is list && request.resource.data.items.size() <= 30
         && request.resource.data.updatedAt is int;
